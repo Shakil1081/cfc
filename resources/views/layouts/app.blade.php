@@ -63,8 +63,6 @@
             
             <ul class="nav-links" id="mainNavLinks">
                 <li><a href="{{ route('home') }}" class="nav-link {{ request()->routeIs('home') || request()->routeIs('register') ? 'active' : '' }}">আবেদন ফরম</a></li>
-                <li><a href="{{ route('events.index') }}" class="nav-link {{ request()->routeIs('events.*') ? 'active' : '' }}">ইভেন্ট ও তহবিল</a></li>
-                <li><a href="{{ route('committees.index') }}" class="nav-link {{ request()->routeIs('committees.*') || request()->routeIs('committee.apply') ? 'active' : '' }}">কমিটিসমূহ</a></li>
                 <li><a href="{{ route('guidelines') }}" class="nav-link {{ request()->routeIs('guidelines') ? 'active' : '' }}">নির্দেশিকা</a></li>
                 <li><a href="{{ route('status.check') }}" class="nav-link {{ request()->routeIs('status.check') ? 'active' : '' }}">স্ট্যাটাস যাচাই</a></li>
                 <li><a href="{{ route('complaints.index') }}" class="nav-link {{ request()->routeIs('complaints.*') ? 'active' : '' }}">অভিযোগ / মতামত</a></li>
