@@ -137,7 +137,10 @@ Route::prefix('cpanel-deploy')->name('cpanel.')->group(function () {
 
 // Safe Media & Storage Streaming Routes (Guarantees photos & uploads always serve 200 OK without 403 Forbidden on cPanel)
 $serveFileHandler = function ($path) {
-    $filePath = storage_path('app/public/' . $path);
+    // Strip redundant prefix if present in URL (e.g. app/public/ or public/)
+    $cleanPath = preg_replace('#^(app/public/|public/)#i', '', ltrim($path, '/'));
+    $filePath = storage_path('app/public/' . $cleanPath);
+
     if (!file_exists($filePath)) {
         abort(404);
     }
