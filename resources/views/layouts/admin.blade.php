@@ -56,6 +56,12 @@
                         </a>
                     </li>
                     
+                    <li>
+                        <a href="{{ route('admin.settings.index') }}" class="admin-nav-link {{ request()->routeIs('admin.settings.*') ? 'active' : '' }}">
+                            সাইট ও এসইও সেটিংস
+                        </a>
+                    </li>
+                    
                     @if(auth()->user()->isSuperAdmin())
                         <li>
                             <a href="{{ route('admin.users.index') }}" class="admin-nav-link {{ request()->routeIs('admin.users.*') ? 'active' : '' }}">

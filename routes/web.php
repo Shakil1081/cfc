@@ -112,6 +112,10 @@ Route::middleware(['auth', 'role:super_admin|admin|verifier'])->prefix('admin')-
     Route::post('/complaints/{id}/status', [AdminComplaintController::class, 'updateStatus'])->name('complaints.status');
     Route::delete('/complaints/{id}', [AdminComplaintController::class, 'destroy'])->name('complaints.destroy');
 
+    // Site Settings & SEO Configuration
+    Route::get('/settings', [\App\Http\Controllers\AdminSettingController::class, 'index'])->name('settings.index');
+    Route::post('/settings', [\App\Http\Controllers\AdminSettingController::class, 'update'])->name('settings.update');
+
     // Super Admin: Admin Users & Role Permissions
     Route::get('/users', [AdminController::class, 'users'])->name('users.index');
     Route::post('/users', [AdminController::class, 'storeUser'])->name('users.store');

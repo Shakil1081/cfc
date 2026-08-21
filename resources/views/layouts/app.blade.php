@@ -3,8 +3,27 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>@yield('title', 'CF Club - Community Fitness Club (চন্দ্রিমা ফিটনেস ক্লাব)')</title>
-    <meta name="description" content="CF Club (Community Fitness Club) - সুস্থ শরীর, সুন্দর মন, ঐক্যবদ্ধ সমাজ। অনলাইন সদস্যপদ নিবন্ধন ও তথ্য পোর্টাল।">
+    <title>@yield('title', setting('meta_title', 'CF Club - Community Fitness Club (চন্দ্রিমা ফিটনেস ক্লাব)'))</title>
+    
+    <!-- Dynamic SEO Meta Tags -->
+    <meta name="description" content="{{ setting('meta_description', 'CF Club (Community Fitness Club) - সুস্থ শরীর, সুন্দর মন, ঐক্যবদ্ধ সমাজ। অনলাইন সদস্যপদ নিবন্ধন, কমিটি ও ইভেন্ট পোর্টাল।') }}">
+    <meta name="keywords" content="{{ setting('meta_keywords', 'CF Club, চন্দ্রিমা ফিটনেস ক্লাব, ফিটনেস ক্লাব ঢাকা, মোহাম্মদপুর, রানিং ক্লাব, সকালের ব্যায়াম') }}">
+    <meta name="author" content="{{ setting('meta_author', 'CF Club Executive Committee') }}">
+
+    <!-- Open Graph / Social Media Meta -->
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="{{ url()->current() }}">
+    <meta property="og:title" content="@yield('title', setting('meta_title', 'CF Club (সিএফ ক্লাব) - চন্দ্রিমা ফিটনেস ক্লাব'))">
+    <meta property="og:description" content="{{ setting('meta_description', 'চন্দ্রিমা ফিটনেস ক্লাব (CF Club) অনলাইন স্থায়ী সদস্যপদ আবেদন ফরম ও তথ্য পোর্টাল।') }}">
+    @if(setting('og_image'))
+        <meta property="og:image" content="{{ asset('storage/' . setting('og_image')) }}">
+    @endif
+
+    <!-- Dynamic Favicon -->
+    @if(setting('site_favicon'))
+        <link rel="icon" type="image/x-icon" href="{{ asset('storage/' . setting('site_favicon')) }}">
+    @endif
+
     <link rel="stylesheet" href="{{ asset('css/cfclub.css') }}">
     @yield('styles')
 </head>
@@ -15,7 +34,7 @@
         <div class="container notice-wrap">
             <span class="notice-badge">ক্লাব নোটিশ</span>
             <div class="notice-text">
-                ২০২৬ সালের স্থায়ী সদস্যপদ ও কমিটি আবেদন চলছে • সকল ধর্মের ও বয়সের মানুষের জন্য উন্মুক্ত ফিটনেস ক্লাব • গ্রীন সিটি, মোহাম্মদপুর, ঢাকা
+                {{ setting('tagline_bn', 'সুস্থ শরীর, সুন্দর মন, ঐক্যবদ্ধ সমাজ') }} • {{ setting('address_bn', 'গ্রীন সিটি, মোহাম্মদপুর, ঢাকা') }}
             </div>
         </div>
     </div>
@@ -24,12 +43,16 @@
     <header class="navbar">
         <div class="container nav-wrap">
             <a href="{{ route('home') }}" class="brand-logo">
-                <div class="brand-icon">
-                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 5v14M18 5v14M2 9h4M18 9h4M2 15h4M18 15h4M6 12h12"/></svg>
-                </div>
+                @if(setting('site_logo'))
+                    <img src="{{ asset('storage/' . setting('site_logo')) }}" alt="Logo" style="height: 38px; width: auto; object-fit: contain; margin-right: 8px;">
+                @else
+                    <div class="brand-icon">
+                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 5v14M18 5v14M2 9h4M18 9h4M2 15h4M18 15h4M6 12h12"/></svg>
+                    </div>
+                @endif
                 <div class="brand-text">
-                    <h1>CF CLUB</h1>
-                    <span>চন্দ্রিমা ফিটনেস ক্লাব • DHAKA-1207</span>
+                    <h1>{{ setting('site_name_en', 'CF CLUB') }}</h1>
+                    <span>{{ setting('site_name_bn', 'চন্দ্রিমা ফিটনেস ক্লাব') }} • DHAKA</span>
                 </div>
             </a>
 
@@ -102,13 +125,18 @@
         <div class="container">
             <div class="footer-grid">
                 <div class="footer-brand">
-                    <h3>CF Club (চন্দ্রিমা ফিটনেস ক্লাব)</h3>
+                    <h3>{{ setting('site_name_en', 'CF Club') }} ({{ setting('site_name_bn', 'চন্দ্রিমা ফিটনেস ক্লাব') }})</h3>
                     <p style="color: #94a3b8; font-size: 13.5px; margin-bottom: 12px; line-height: 1.5;">
-                        একটি সম্পূর্ণ স্বেচ্ছাসেবী ও কমিউনিটি ভিত্তিক সকালের ফিটনেস ক্লাব। নিয়মিত ব্যায়াম, সুস্থ জীবনযাপন এবং সামাজিক সম্প্রীতি গড়ে তোলাই আমাদের লক্ষ্য।
+                        {{ setting('about_short', 'একটি সম্পূর্ণ স্বেচ্ছাসেবী ও কমিউনিটি ভিত্তিক সকালের ফিটনেস ক্লাব। নিয়মিত ব্যায়াম, সুস্থ জীবনযাপন এবং সামাজিক সম্প্রীতি গড়ে তোলাই আমাদের লক্ষ্য।') }}
                     </p>
                     <p style="color: #cbd5e1; font-weight: 500; font-size: 13px;">
-                        এভিনিউ-০১, গ্রীন সিটি, মোহাম্মদপুর, ঢাকা-১২০৭
+                        {{ setting('address_bn', 'এভিনিউ-০১, গ্রীন সিটি, মোহাম্মদপুর, ঢাকা-১২০৭') }}
                     </p>
+                    @if(setting('contact_phone'))
+                        <p style="color: #a7f3d0; font-size: 12.5px; margin-top: 6px;">
+                            হেল্পলাইন: {{ setting('contact_phone') }} {{ setting('contact_email') ? '• ' . setting('contact_email') : '' }}
+                        </p>
+                    @endif
                 </div>
 
                 <div>
@@ -128,15 +156,15 @@
                 <div>
                     <h4 style="color: #fff; margin-bottom: 12px; font-size: 15px;">ক্লাব শিফট ও সময়</h4>
                     <div style="font-size: 13px; color: #94a3b8; display: flex; flex-direction: column; gap: 6px;">
-                        <div><strong>সকাল:</strong> ৬:০০ - ১০:০০</div>
-                        <div><strong>দুপুর (লেডিস):</strong> ১২:০০ - ৪:০০</div>
-                        <div><strong>বিকাল/সন্ধ্যা:</strong> ৫:০০ - ১০:০০</div>
+                        <div><strong>সকাল:</strong> {{ setting('shift_morning', '৬:০০ - ১০:০০') }}</div>
+                        <div><strong>দুপুর (লেডিস):</strong> {{ setting('shift_ladies', '১২:০০ - ৪:০০') }}</div>
+                        <div><strong>বিকাল/সন্ধ্যা:</strong> {{ setting('shift_evening', '৫:০০ - ১০:০০') }}</div>
                     </div>
                 </div>
             </div>
 
             <div class="footer-bottom">
-                <p>© {{ date('Y') }} CF Club (Community Fitness Club). সর্বস্বত্ব সংরক্ষিত।</p>
+                <p>© {{ date('Y') }} {{ setting('site_name_en', 'CF Club') }}. সর্বস্বত্ব সংরক্ষিত।</p>
             </div>
         </div>
     </footer>

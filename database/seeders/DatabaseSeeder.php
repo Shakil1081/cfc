@@ -117,5 +117,42 @@ class DatabaseSeeder extends Seeder
                 'is_active' => true,
             ]
         );
+
+        // 7. Seed Default Site Settings
+        $defaultSettings = [
+            'site_name_bn' => ['চন্দ্রিমা ফিটনেস ক্লাব', 'general'],
+            'site_name_en' => ['CF Club (Community Fitness Club)', 'general'],
+            'tagline_bn' => ['সুস্থ শরীর, সুন্দর মন, ঐক্যবদ্ধ সমাজ', 'general'],
+            'tagline_en' => ['Healthy Body, Positive Mind, United Community', 'general'],
+            'about_short' => ['একটি সম্পূর্ণ স্বেচ্ছাসেবী ও কমিউনিটি ভিত্তিক সকালের ফিটনেস ক্লাব। নিয়মিত ব্যায়াম, সুস্থ জীবনযাপন এবং সামাজিক সম্প্রীতি গড়ে তোলাই আমাদের লক্ষ্য।', 'general'],
+            'address_bn' => ['এভিনিউ-০১, গ্রীন সিটি, মোহাম্মদপুর, ঢাকা-১২০৭', 'contact'],
+            'contact_phone' => ['01711002233', 'contact'],
+            'contact_email' => ['info@cfclub.org', 'contact'],
+            'shift_morning' => ['সকাল ৬:০০ - ১০:০০', 'shifts'],
+            'shift_ladies' => ['দুপুর ১২:০০ - ৪:০০', 'shifts'],
+            'shift_evening' => ['বিকাল ৫:০০ - ১০:০০', 'shifts'],
+            'membership_fee' => ['1000', 'general'],
+            'meta_title' => ['CF Club (সিএফ ক্লাব) - চন্দ্রিমা ফিটনেস ক্লাব | সুস্থ শরীর, সুন্দর মন', 'seo'],
+            'meta_description' => ['চন্দ্রিমা ফিটনেস ক্লাব (CF Club) এভিনিউ-০১, গ্রীন সিটি, মোহাম্মদপুর, ঢাকা। অনলাইন স্থায়ী সদস্যপদ আবেদন ফরম, পরিচালনা কমিটি, ইভেন্ট ও স্বাস্থ্য নির্দেশিকা।', 'seo'],
+            'meta_keywords' => ['CF Club, চন্দ্রিমা ফিটনেস ক্লাব, ফিটনেস ক্লাব ঢাকা, মোহাম্মদপুর ফিটনেস, রানিং ক্লাব, সকালের ব্যায়াম, গ্রীন সিটি ক্লাব', 'seo'],
+            'meta_author' => ['CF Club Executive Committee', 'seo'],
+            'guidelines_purpose_bn' => ['CF Club একটি সম্পূর্ণ স্বেচ্ছাসেবী ও বিনামূল্যের সকালের ফিটনেস ক্লাব। আমাদের লক্ষ্য হলো নিয়মিত ব্যায়াম, সুস্থ জীবনযাপন, শৃঙ্খলা, পারস্পরিক সম্মান এবং সামাজিক সম্প্রীতি গড়ে তোলা। এই ক্লাবে সকল ধর্ম, বয়স ও পেশার মানুষ সমানভাবে অংশগ্রহণ করতে পারবেন।', 'guidelines'],
+            'guidelines_purpose_en' => ['CF Club is a voluntary and free morning fitness club that promotes regular exercise, a healthy lifestyle, discipline, mutual respect, and community harmony. People of all ages, religions, and backgrounds are welcome.', 'guidelines'],
+            'guidelines_reg_process' => ["সঠিক তথ্য দিয়ে নিবন্ধন করতে হবে।\nনিবন্ধনের পর তথ্য যাচাই করা হবে।\nযাচাই সম্পন্ন হলে সদস্যপদ অনুমোদিত হবে।\nঅনুমোদিত সদস্যকে অফিসিয়াল CF Club ID Card প্রদান করা হবে।", 'guidelines'],
+            'guidelines_member_duties' => ["সময়মতো উপস্থিত থাকতে হবে।\nপ্রশিক্ষকের নির্দেশনা অনুসরণ করতে হবে।\nনিজের শারীরিক সক্ষমতা অনুযায়ী ব্যায়াম করতে হবে।\nঅন্য সদস্যদের প্রতি সম্মানজনক আচরণ করতে হবে।\nক্লাবের পরিবেশ পরিষ্কার-পরিচ্ছন্ন রাখতে সহযোগিতা করতে হবে।", 'guidelines'],
+            'guidelines_safety_bn' => ["ব্যায়াম শুরুর আগে ওয়ার্ম-আপ করুন।\nআরামদায়ক পোশাক ও জুতা পরিধান করুন।\nপর্যাপ্ত পানি পান করুন।\nশরীরের সক্ষমতার বাইরে কোনো ব্যায়াম করবেন না।\nমাথা ঘোরা, বুকে ব্যথা, শ্বাসকষ্ট বা তীব্র ব্যথা অনুভব করলে সঙ্গে সঙ্গে ব্যায়াম বন্ধ করে প্রশিক্ষককে জানান।\nঅনুমতি ছাড়া কোনো ব্যায়াম সরঞ্জাম ব্যবহার করবেন না।", 'guidelines'],
+            'guidelines_safety_en' => ["Warm up before exercising.\nWear comfortable clothing and suitable shoes.\nStay hydrated.\nExercise according to your fitness level.\nStop immediately if you experience chest pain, dizziness, severe pain, or unusual shortness of breath.\nUse equipment only with proper guidance.", 'guidelines'],
+            'guidelines_health_decl_bn' => ['যদি আপনার কোনো শারীরিক সমস্যা, আঘাত বা এমন কোনো অবস্থা থাকে যা ব্যায়ামে প্রভাব ফেলতে পারে, তাহলে অনুগ্রহ করে ক্লাব কর্তৃপক্ষকে জানান।', 'guidelines'],
+            'guidelines_health_decl_en' => ['Please inform the club authority if you have any physical condition, injury, or limitation that may affect your participation.', 'guidelines'],
+            'guidelines_conduct_rules' => ["ধর্ম, বয়স বা লিঙ্গের ভিত্তিতে বৈষম্য।\nঅশালীন ভাষা বা অপমানজনক আচরণ।\nমারামারি বা হুমকি।\nক্লাবের সম্পত্তি নষ্ট করা।\nঅন্যের নিরাপত্তা বিঘ্নিত করে এমন আচরণ।", 'guidelines'],
+            'guidelines_id_policy' => ["শুধুমাত্র যাচাইকৃত সদস্য আইডি কার্ড পাবেন।\nআইডি কার্ড অন্য কাউকে ব্যবহার করতে দেওয়া যাবে না।\nহারিয়ে গেলে দ্রুত ক্লাব কর্তৃপক্ষকে জানাতে হবে।\nনিয়ম ভঙ্গ করলে সদস্যপদ স্থগিত বা বাতিল হতে পারে।", 'guidelines'],
+        ];
+
+        foreach ($defaultSettings as $key => $data) {
+            \App\Models\Setting::updateOrCreate(
+                ['key' => $key],
+                ['value' => $data[0], 'group' => $data[1]]
+            );
+        }
     }
 }

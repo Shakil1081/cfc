@@ -21,5 +21,11 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         Schema::defaultStringLength(191);
+
+        // Load Global Settings Helper
+        $helperPath = app_path('Helpers/settings_helper.php');
+        if (file_exists($helperPath)) {
+            require_once $helperPath;
+        }
     }
 }
