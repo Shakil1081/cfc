@@ -42,7 +42,7 @@
 </div>
 
 <!-- Filters -->
-<div class="form-card" style="margin-bottom: 20px; padding: 16px 20px;">
+<div class="form-card" style="margin-top: 0; margin-bottom: 20px; padding: 16px 20px;">
     <form action="{{ route('admin.events.donations', $event->id) }}" method="GET" style="display: flex; gap: 12px; flex-wrap: wrap; align-items: center;">
         
         <input type="text" name="search" class="input-control" placeholder="রিসিট নং / দাতার নাম / মোবাইল / TrxID..." value="{{ request('search') }}" style="flex: 1; min-width: 220px;">
@@ -60,7 +60,7 @@
 </div>
 
 <!-- Donations Table -->
-<div class="form-card" style="padding: 0; overflow: hidden;">
+<div class="form-card" style="margin-top: 0; margin-bottom: 24px; padding: 0; overflow: hidden;">
     <div style="overflow-x: auto;">
         <table class="table" style="margin: 0; width: 100%; font-size: 13.5px;">
             <thead>
