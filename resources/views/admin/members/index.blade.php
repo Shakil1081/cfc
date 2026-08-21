@@ -1,0 +1,144 @@
+@extends('layouts.admin')
+
+@section('title', 'সদস্য তালিকা - CF Club Admin')
+
+@section('content')
+<div style="margin-bottom: 20px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;">
+    <div>
+        <h1 style="font-size: 24px; color: var(--text-dark); margin-bottom: 4px;">সদস্য তালিকা ও আবেদনসমূহ</h1>
+        <p style="color: var(--text-muted); font-size: 14px;">সকল নিবন্ধিত স্থায়ী সদস্য ও আবেদনকারীর তালিকা</p>
+    </div>
+    <div style="display: flex; gap: 10px;">
+        <a href="{{ route('admin.export.csv') }}" class="btn btn-outline btn-sm">📥 এক্সপোর্ট (CSV)</a>
+        <a href="{{ route('register') }}" target="_blank" class="btn btn-primary btn-sm">+ নতুন সদস্য ফরম</a>
+    </div>
+</div>
+
+<!-- Search & Filter Bar -->
+<div style="background: #fff; border: 1px solid var(--border-color); border-radius: var(--radius-lg); padding: 18px; margin-bottom: 20px; box-shadow: var(--shadow-sm);">
+    <form action="{{ route('admin.members.index') }}" method="GET" style="display: grid; grid-template-columns: 2fr 1fr 1fr 1fr auto; gap: 12px; align-items: end;">
+        
+        <div class="input-group">
+            <label class="input-label" style="font-size: 12.5px;">নাম, আইডি, ফোন বা NID দিয়ে খুঁজুন</label>
+            <input type="text" name="search" class="input-control" placeholder="অনুসন্ধান..." value="{{ request('search') }}">
+        </div>
+
+        <div class="input-group">
+            <label class="input-label" style="font-size: 12.5px;">শিফট (Shift)</label>
+            <select name="shift" class="input-control">
+                <option value="">সকল শিফট</option>
+                <option value="morning" {{ request('shift') == 'morning' ? 'selected' : '' }}>সকাল (৬:০০-১০:০০)</option>
+                <option value="ladies" {{ request('shift') == 'ladies' ? 'selected' : '' }}>দুপুর - লেডিস (১২:০০-৪:০০)</option>
+                <option value="evening" {{ request('shift') == 'evening' ? 'selected' : '' }}>বিকাল (৫:০০-১০:০০)</option>
+            </select>
+        </div>
+
+        <div class="input-group">
+            <label class="input-label" style="font-size: 12.5px;">স্ট্যাটাস (Status)</label>
+            <select name="status" class="input-control">
+                <option value="">সকল স্ট্যাটাস</option>
+                <option value="pending" {{ request('status') == 'pending' ? 'selected' : '' }}>অপেক্ষমাণ (Pending)</option>
+                <option value="verified" {{ request('status') == 'verified' ? 'selected' : '' }}>যাচাইকৃত (Verified)</option>
+                <option value="id_card_issued" {{ request('status') == 'id_card_issued' ? 'selected' : '' }}>কার্ড ইস্যু সম্পন্ন</option>
+                <option value="rejected" {{ request('status') == 'rejected' ? 'selected' : '' }}>বাতিলকৃত (Rejected)</option>
+            </select>
+        </div>
+
+        <div class="input-group">
+            <label class="input-label" style="font-size: 12.5px;">রক্তের গ্রুপ</label>
+            <select name="blood_group" class="input-control">
+                <option value="">সকল গ্রুপ</option>
+                @foreach(['A+', 'A-', 'B+', 'B-', 'O+', 'O-', 'AB+', 'AB-'] as $bg)
+                    <option value="{{ $bg }}" {{ request('blood_group') == $bg ? 'selected' : '' }}>{{ $bg }}</option>
+                @endforeach
+            </select>
+        </div>
+
+        <div>
+            <button type="submit" class="btn btn-primary" style="height: 42px;">ফিল্টার</button>
+            <a href="{{ route('admin.members.index') }}" class="btn btn-secondary" style="height: 42px;">রিসেট</a>
+        </div>
+
+    </form>
+</div>
+
+<!-- Table Card -->
+<div style="background: #fff; border: 1px solid var(--border-color); border-radius: var(--radius-lg); padding: 18px; box-shadow: var(--shadow-sm);">
+    <div class="table-responsive">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>ছবি</th>
+                    <th>আইডি নম্বর</th>
+                    <th>নাম (বাংলা ও English)</th>
+                    <th>মোবাইল</th>
+                    <th>শিফট</th>
+                    <th>রক্ত</th>
+                    <th>ফি / অর্থ</th>
+                    <th>স্ট্যাটাস</th>
+                    <th style="text-align: right;">একশন</th>
+                </tr>
+            </thead>
+            <tbody>
+                @forelse($members as $m)
+                    <tr>
+                        <td style="width: 50px;">
+                            @if($m->photo_path)
+                                <img src="{{ asset('storage/' . $m->photo_path) }}" alt="Photo" style="width: 40px; height: 45px; border-radius: 6px; object-fit: cover; border: 1px solid var(--border-color);">
+                            @else
+                                <div style="width: 40px; height: 45px; border-radius: 6px; background: #ecfdf5; display: flex; align-items: center; justify-content: center; font-size: 18px;">
+                                    🏃
+                                </div>
+                            @endif
+                        </td>
+                        <td>
+                            <strong>{{ $m->form_id }}</strong>
+                            @if($m->member_id)
+                                <br><span style="font-size: 11px; color: var(--primary); font-weight: bold;">{{ $m->member_id }}</span>
+                            @endif
+                        </td>
+                        <td>
+                            <strong>{{ $m->name_bn }}</strong>
+                            <div style="font-size: 12px; color: var(--text-muted);">{{ $m->name_en }}</div>
+                        </td>
+                        <td>{{ $m->phone }}</td>
+                        <td><span class="badge badge-secondary">{{ $m->shift_label }}</span></td>
+                        <td><strong style="color: #b91c1c;">{{ $m->blood_group ?? '-' }}</strong></td>
+                        <td style="font-weight: 600;">৳ {{ number_format($m->paid_amount, 0) }}</td>
+                        <td>
+                            <form action="{{ route('admin.members.status', $m->id) }}" method="POST" style="display: inline;">
+                                @csrf
+                                <select name="status" onchange="this.form.submit()" style="padding: 4px 8px; border-radius: 20px; font-size: 12px; font-weight: 600; cursor: pointer; border: 1px solid var(--border-color); background: {{ $m->status_badge['bg'] }}; color: {{ $m->status_badge['color'] }};">
+                                    <option value="pending" {{ $m->status == 'pending' ? 'selected' : '' }}>⏳ অপেক্ষমাণ</option>
+                                    <option value="verified" {{ $m->status == 'verified' ? 'selected' : '' }}>✓ যাচাইকৃত</option>
+                                    <option value="id_card_issued" {{ $m->status == 'id_card_issued' ? 'selected' : '' }}>🪪 কার্ড ইস্যু</option>
+                                    <option value="rejected" {{ $m->status == 'rejected' ? 'selected' : '' }}>✕ বাতিল</option>
+                                </select>
+                            </form>
+                        </td>
+                        <td style="text-align: right; white-space: nowrap;">
+                            <a href="{{ route('admin.members.show', $m->id) }}" class="btn btn-sm btn-outline" title="বিস্তারিত">👁️</a>
+                            <a href="{{ route('admin.members.edit', $m->id) }}" class="btn btn-sm btn-secondary" title="সম্পাদনা">✏️</a>
+                            <a href="{{ route('print.form', $m->form_id) }}" target="_blank" class="btn btn-sm btn-secondary" title="প্রিন্ট ফরম">📄</a>
+                            @if($m->member_id)
+                                <a href="{{ route('id.card', $m->member_id) }}" target="_blank" class="btn btn-sm btn-primary" title="আইডি কার্ড">🪪</a>
+                            @endif
+                        </td>
+                    </tr>
+                @empty
+                    <tr>
+                        <td colspan="9" style="text-align: center; padding: 30px; color: var(--text-muted);">
+                            কোনো সদস্য পাওয়া যায়নি।
+                        </td>
+                    </tr>
+                @endforelse
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Pagination -->
+    <div style="margin-top: 18px;">
+        {{ $members->links() }}
+    </div>
+</div>
+@endsection

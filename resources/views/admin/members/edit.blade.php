@@ -1,0 +1,232 @@
+@extends('layouts.admin')
+
+@section('title', "তথ্য সম্পাদনা - {$member->name_bn}")
+
+@section('content')
+<div style="margin-bottom: 20px;">
+    <a href="{{ route('admin.members.show', $member->id) }}" style="color: var(--text-muted); font-size: 13.5px;">← প্রোফাইলে ফিরে যান</a>
+    <h1 style="font-size: 24px; color: var(--text-dark); margin-top: 4px;">সদস্য তথ্য সম্পাদনা</h1>
+</div>
+
+<div style="background: #fff; border: 1px solid var(--border-color); border-radius: var(--radius-lg); padding: 32px; box-shadow: var(--shadow-sm); max-width: 960px;">
+    
+    @if ($errors->any())
+        <div class="alert alert-danger">
+            <ul>
+                @foreach ($errors->all() as $error)
+                    <li>{{ $error }}</li>
+                @endforeach
+            </ul>
+        </div>
+    @endif
+
+    <form action="{{ route('admin.members.update', $member->id) }}" method="POST" enctype="multipart/form-data">
+        @csrf
+        @method('PUT')
+
+        <!-- SECTION 1: Personal -->
+        <h3 style="font-size: 16px; color: var(--primary-dark); border-bottom: 2px solid var(--primary-light); padding-bottom: 6px; margin-bottom: 16px;">
+            ১. ব্যক্তিগত তথ্য
+        </h3>
+
+        <div class="form-grid" style="margin-bottom: 24px;">
+            <div class="col-6">
+                <div class="input-group">
+                    <label class="input-label">নাম (বাংলা) <span class="required">*</span></label>
+                    <input type="text" name="name_bn" class="input-control" value="{{ old('name_bn', $member->name_bn) }}" required>
+                </div>
+            </div>
+
+            <div class="col-6">
+                <div class="input-group">
+                    <label class="input-label">Name (English) <span class="required">*</span></label>
+                    <input type="text" name="name_en" class="input-control" value="{{ old('name_en', $member->name_en) }}" required>
+                </div>
+            </div>
+
+            <div class="col-6">
+                <div class="input-group">
+                    <label class="input-label">পিতা / স্বামীর নাম</label>
+                    <input type="text" name="father_husband_name" class="input-control" value="{{ old('father_husband_name', $member->father_husband_name) }}">
+                </div>
+            </div>
+
+            <div class="col-6">
+                <div class="input-group">
+                    <label class="input-label">মাতার নাম</label>
+                    <input type="text" name="mother_name" class="input-control" value="{{ old('mother_name', $member->mother_name) }}">
+                </div>
+            </div>
+
+            <div class="col-4">
+                <div class="input-group">
+                    <label class="input-label">জন্ম তারিখ</label>
+                    <input type="date" name="dob" class="input-control" value="{{ old('dob', $member->dob ? $member->dob->format('Y-m-d') : '') }}">
+                </div>
+            </div>
+
+            <div class="col-4">
+                <div class="input-group">
+                    <label class="input-label">রক্তের গ্রুপ</label>
+                    <select name="blood_group" class="input-control">
+                        <option value="">নির্বাচন করুন</option>
+                        @foreach(['A+', 'A-', 'B+', 'B-', 'O+', 'O-', 'AB+', 'AB-'] as $bg)
+                            <option value="{{ $bg }}" {{ old('blood_group', $member->blood_group) == $bg ? 'selected' : '' }}>{{ $bg }}</option>
+                        @endforeach
+                    </select>
+                </div>
+            </div>
+
+            <div class="col-4">
+                <div class="input-group">
+                    <label class="input-label">পেশা</label>
+                    <input type="text" name="occupation" class="input-control" value="{{ old('occupation', $member->occupation) }}">
+                </div>
+            </div>
+
+            <div class="col-6">
+                <div class="input-group">
+                    <label class="input-label">NID / পাসপোর্ট নম্বর</label>
+                    <input type="text" name="nid_passport" class="input-control" value="{{ old('nid_passport', $member->nid_passport) }}">
+                </div>
+            </div>
+
+            <div class="col-6">
+                <div class="input-group">
+                    <label class="input-label">নতুন ছবি পরিবর্তন (ঐচ্ছিক)</label>
+                    <input type="file" name="photo" class="input-control" accept="image/*">
+                </div>
+            </div>
+        </div>
+
+        <!-- SECTION 2: Contact -->
+        <h3 style="font-size: 16px; color: var(--primary-dark); border-bottom: 2px solid var(--primary-light); padding-bottom: 6px; margin-bottom: 16px;">
+            ২. যোগাযোগের তথ্য
+        </h3>
+
+        <div class="form-grid" style="margin-bottom: 24px;">
+            <div class="col-6">
+                <div class="input-group">
+                    <label class="input-label">মোবাইল নম্বর <span class="required">*</span></label>
+                    <input type="tel" name="phone" class="input-control" value="{{ old('phone', $member->phone) }}" required>
+                </div>
+            </div>
+
+            <div class="col-6">
+                <div class="input-group">
+                    <label class="input-label">ই-মেইল</label>
+                    <input type="email" name="email" class="input-control" value="{{ old('email', $member->email) }}">
+                </div>
+            </div>
+
+            <div class="col-6">
+                <div class="input-group">
+                    <label class="input-label">বর্তমান ঠিকানা <span class="required">*</span></label>
+                    <textarea name="present_address" rows="2" class="input-control" required>{{ old('present_address', $member->present_address) }}</textarea>
+                </div>
+            </div>
+
+            <div class="col-6">
+                <div class="input-group">
+                    <label class="input-label">স্থায়ী ঠিকানা</label>
+                    <textarea name="permanent_address" rows="2" class="input-control">{{ old('permanent_address', $member->permanent_address) }}</textarea>
+                </div>
+            </div>
+
+            <div class="col-4">
+                <div class="input-group">
+                    <label class="input-label">জরুরী যোগাযোগ (ব্যক্তি)</label>
+                    <input type="text" name="emergency_contact_person" class="input-control" value="{{ old('emergency_contact_person', $member->emergency_contact_person) }}">
+                </div>
+            </div>
+
+            <div class="col-4">
+                <div class="input-group">
+                    <label class="input-label">সম্পর্ক</label>
+                    <input type="text" name="emergency_contact_relation" class="input-control" value="{{ old('emergency_contact_relation', $member->emergency_contact_relation) }}">
+                </div>
+            </div>
+
+            <div class="col-4">
+                <div class="input-group">
+                    <label class="input-label">জরুরী ফোন নম্বর</label>
+                    <input type="tel" name="emergency_contact_phone" class="input-control" value="{{ old('emergency_contact_phone', $member->emergency_contact_phone) }}">
+                </div>
+            </div>
+        </div>
+
+        <!-- SECTION 3: Shift & Admin Verification -->
+        <h3 style="font-size: 16px; color: var(--primary-dark); border-bottom: 2px solid var(--primary-light); padding-bottom: 6px; margin-bottom: 16px;">
+            ৩. শিফট ও অফিস যাচাইকরণ
+        </h3>
+
+        <div class="form-grid" style="margin-bottom: 24px;">
+            <div class="col-4">
+                <div class="input-group">
+                    <label class="input-label">শিফট (Shift) <span class="required">*</span></label>
+                    <select name="shift" class="input-control" required>
+                        <option value="morning" {{ old('shift', $member->shift) == 'morning' ? 'selected' : '' }}>সকাল (৬:০০ - ১০:০০)</option>
+                        <option value="ladies" {{ old('shift', $member->shift) == 'ladies' ? 'selected' : '' }}>দুপুর - লেডিস (১২:০০ - ৪:০০)</option>
+                        <option value="evening" {{ old('shift', $member->shift) == 'evening' ? 'selected' : '' }}>বিকাল/সন্ধ্যা (৫:০০ - ১০:০০)</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="col-4">
+                <div class="input-group">
+                    <label class="input-label">আবেদনের স্ট্যাটাস <span class="required">*</span></label>
+                    <select name="status" class="input-control" required>
+                        <option value="pending" {{ old('status', $member->status) == 'pending' ? 'selected' : '' }}>⏳ অপেক্ষমাণ (Pending)</option>
+                        <option value="verified" {{ old('status', $member->status) == 'verified' ? 'selected' : '' }}>✓ যাচাইকৃত (Verified)</option>
+                        <option value="id_card_issued" {{ old('status', $member->status) == 'id_card_issued' ? 'selected' : '' }}>🪪 কার্ড ইস্যু সম্পন্ন (ID Issued)</option>
+                        <option value="rejected" {{ old('status', $member->status) == 'rejected' ? 'selected' : '' }}>✕ বাতিলকৃত (Rejected)</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="col-4">
+                <div class="input-group">
+                    <label class="input-label">মেম্বার আইডি (Member ID)</label>
+                    <input type="text" name="member_id" class="input-control" value="{{ old('member_id', $member->member_id) }}" placeholder="e.g. CFC-PERM-1001">
+                </div>
+            </div>
+
+            <div class="col-4">
+                <div class="input-group">
+                    <label class="input-label">প্রদানকৃত অর্থ (৳)</label>
+                    <input type="number" name="paid_amount" class="input-control" value="{{ old('paid_amount', $member->paid_amount) }}">
+                </div>
+            </div>
+
+            <div class="col-4">
+                <div class="input-group">
+                    <label class="input-label">রশিদ নম্বর (Receipt No)</label>
+                    <input type="text" name="receipt_no" class="input-control" value="{{ old('receipt_no', $member->receipt_no) }}" placeholder="REC-2026-XXXX">
+                </div>
+            </div>
+
+            <div class="col-4">
+                <div class="input-group">
+                    <label class="input-label">অনুমোদনকারী (Approved By)</label>
+                    <input type="text" name="approved_by" class="input-control" value="{{ old('approved_by', $member->approved_by) }}">
+                </div>
+            </div>
+
+            <div class="col-12">
+                <div class="input-group">
+                    <label class="input-label">অ্যাডমিন নোটস (অভ্যন্তরীণ মন্তব্য)</label>
+                    <textarea name="admin_notes" rows="2" class="input-control">{{ old('admin_notes', $member->admin_notes) }}</textarea>
+                </div>
+            </div>
+        </div>
+
+        <div style="display: flex; justify-content: flex-end; gap: 12px;">
+            <a href="{{ route('admin.members.show', $member->id) }}" class="btn btn-secondary">বাতিল</a>
+            <button type="submit" class="btn btn-primary">
+                💾 পরিবর্তন সংরক্ষণ করুন (Save Changes)
+            </button>
+        </div>
+
+    </form>
+</div>
+@endsection

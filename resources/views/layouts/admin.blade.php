@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>@yield('title', 'অ্যাডমিন প্যানেল - CF Club')</title>
+    <link rel="stylesheet" href="{{ asset('css/cfclub.css') }}">
+    @yield('styles')
+</head>
+<body>
+
+    <div class="admin-layout">
+        
+        <!-- Sidebar Navigation -->
+        <aside class="admin-sidebar">
+            <div>
+                <div class="admin-brand">
+                    <div class="brand-icon" style="width: 36px; height: 36px; font-size: 18px;">🏋️‍♂️</div>
+                    <div>
+                        <h2>CF CLUB ADMIN</h2>
+                        <span style="font-size: 11px; color: #a7f3d0;">কন্ট্রোল প্যানেল • ২০২৬</span>
+                    </div>
+                </div>
+
+                <ul class="admin-nav">
+                    <li>
+                        <a href="{{ route('admin.dashboard') }}" class="admin-nav-link {{ request()->routeIs('admin.dashboard') || request()->routeIs('admin.index') ? 'active' : '' }}">
+                            <span>📊</span> ড্যাশবোর্ড
+                        </a>
+                    </li>
+                    <li>
+                        <a href="{{ route('admin.members.index') }}" class="admin-nav-link {{ request()->routeIs('admin.members.*') ? 'active' : '' }}">
+                            <span>👥</span> সদস্য তালিকা ও আবেদন
+                        </a>
+                    </li>
+                    <li>
+                        <a href="{{ route('admin.committees.index') }}" class="admin-nav-link {{ request()->routeIs('admin.committees.*') ? 'active' : '' }}">
+                            <span>🏛️</span> কমিটি ও পরিষদ
+                        </a>
+                    </li>
+                    <li>
+                        <a href="{{ route('admin.committee.applications') }}" class="admin-nav-link {{ request()->routeIs('admin.committee.applications') ? 'active' : '' }}">
+                            <span>📩</span> কমিটি আবেদনসমূহ
+                        </a>
+                    </li>
+                    
+                    @if(auth()->user()->isSuperAdmin())
+                        <li>
+                            <a href="{{ route('admin.users.index') }}" class="admin-nav-link {{ request()->routeIs('admin.users.*') ? 'active' : '' }}">
+                                <span>🛡️</span> অ্যাডমিন ও রোল পারমিশন
+                            </a>
+                        </li>
+                    @endif
+
+                    <li>
+                        <a href="{{ route('admin.export.csv') }}" class="admin-nav-link">
+                            <span>📥</span> ডাটা এক্সপোর্ট (CSV)
+                        </a>
+                    </li>
+                    <li>
+                        <a href="{{ route('home') }}" target="_blank" class="admin-nav-link">
+                            <span>🌐</span> মূল ওয়েবসাইট
+                        </a>
+                    </li>
+                </ul>
+            </div>
+
+            <!-- Logged in Admin Info & Logout -->
+            <div style="border-top: 1px solid rgba(255,255,255,0.15); padding-top: 16px; margin-top: 20px;">
+                <div style="font-size: 13px; margin-bottom: 8px;">
+                    <div style="font-weight: 700; color: #fff;">{{ auth()->user()->name }}</div>
+                    <div style="font-size: 11.5px; color: #a7f3d0;">
+                        {{ auth()->user()->role_badge['label_bn'] }}
+                    </div>
+                </div>
+
+                <form action="{{ route('admin.logout') }}" method="POST">
+                    @csrf
+                    <button type="submit" class="btn btn-sm btn-outline" style="width: 100%; border-color: #f87171; color: #fee2e2;">
+                        🚪 লগআউট
+                    </button>
+                </form>
+            </div>
+        </aside>
+
+        <!-- Main Content Area -->
+        <main class="admin-main">
+            @if(session('success'))
+                <div class="alert alert-success" style="margin-bottom: 20px;">
+                    <span>✅ {{ session('success') }}</span>
+                    <button onclick="this.parentElement.remove()" style="background:none;border:none;cursor:pointer;font-weight:bold;">&times;</button>
+                </div>
+            @endif
+
+            @if(session('error'))
+                <div class="alert alert-danger" style="margin-bottom: 20px;">
+                    <span>⚠️ {{ session('error') }}</span>
+                    <button onclick="this.parentElement.remove()" style="background:none;border:none;cursor:pointer;font-weight:bold;">&times;</button>
+                </div>
+            @endif
+
+            @yield('content')
+        </main>
+
+    </div>
+
+    @yield('scripts')
+</body>
+</html>

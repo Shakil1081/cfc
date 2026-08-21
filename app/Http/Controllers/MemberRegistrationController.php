@@ -1,0 +1,213 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\Member;
+use App\Models\User;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Storage;
+use Spatie\Permission\Models\Role;
+
+class MemberRegistrationController extends Controller
+{
+    /**
+     * Show registration landing page.
+     */
+    public function index()
+    {
+        return view('public.register');
+    }
+
+    /**
+     * Show dedicated registration form.
+     */
+    public function create()
+    {
+        return view('public.register');
+    }
+
+    /**
+     * Show club guidelines page.
+     */
+    public function guidelines()
+    {
+        return view('public.guidelines');
+    }
+
+    /**
+     * Handle public registration submission.
+     */
+    public function store(Request $request)
+    {
+        $validated = $request->validate([
+            // 1. Personal Information
+            'name_bn' => 'required|string|max:255',
+            'name_en' => 'required|string|max:255',
+            'father_husband_name' => 'nullable|string|max:255',
+            'mother_name' => 'nullable|string|max:255',
+            'dob' => 'nullable|date',
+            'blood_group' => 'nullable|string|max:10',
+            'nid_passport' => 'nullable|string|max:50',
+            'occupation' => 'nullable|string|max:255',
+
+            // 2. Contact Details
+            'present_address' => 'required|string',
+            'permanent_address' => 'nullable|string',
+            'phone' => 'required|string|max:20',
+            'email' => 'nullable|email|max:255',
+            'emergency_contact_person' => 'nullable|string|max:255',
+            'emergency_contact_phone' => 'nullable|string|max:20',
+            'emergency_contact_relation' => 'nullable|string|max:100',
+
+            // 3. Health & Fitness Details
+            'height' => 'nullable|string|max:50',
+            'weight' => 'nullable|string|max:50',
+            'fitness_experience' => 'nullable|string|max:255',
+            'has_medical_issue' => 'nullable|in:0,1,yes,no',
+            'medical_issue_details' => 'nullable|string|max:1000',
+
+            // 4. Membership & Shift
+            'shift' => 'required|in:morning,ladies,evening',
+
+            // 5. Account Password (for Member Dashboard login)
+            'password' => 'nullable|string|min:6|confirmed',
+
+            // Photo & Consent
+            'photo' => 'nullable|image|mimes:jpeg,png,jpg,webp|max:3072',
+            'terms_accepted' => 'required|accepted',
+            'rules_agreed' => 'required|accepted',
+        ]);
+
+        // Generate Sequential Unique Form ID: CFC-2026-XXXX
+        $year = date('Y');
+        $lastMember = Member::latest('id')->first();
+        $nextNum = $lastMember ? ($lastMember->id + 1001) : 1001;
+        $formId = "CFC-{$year}-" . str_pad($nextNum, 4, '0', STR_PAD_LEFT);
+
+        // Process Photo Upload
+        $photoPath = null;
+        if ($request->hasFile('photo')) {
+            $photoPath = $request->file('photo')->store('members/photos', 'public');
+        }
+
+        $hasMedical = ($request->input('has_medical_issue') == '1' || $request->input('has_medical_issue') == 'yes');
+
+        // Create or Link User Account for Member Login
+        $userEmail = $validated['email'] ?? ($validated['phone'] . '@cfclub.local');
+        $rawPassword = $validated['password'] ?? $validated['phone']; // Use custom password or phone as default password
+        
+        $user = User::where('email', $userEmail)->orWhere('phone', $validated['phone'])->first();
+
+        if (!$user) {
+            $user = User::create([
+                'name' => $validated['name_en'],
+                'email' => $userEmail,
+                'phone' => $validated['phone'],
+                'role' => 'member',
+                'is_active' => true,
+                'password' => Hash::make($rawPassword),
+            ]);
+
+            // Ensure Spatie Role exists and assign
+            Role::firstOrCreate(['name' => 'member', 'guard_name' => 'web']);
+            $user->syncRoles(['member']);
+        }
+
+        // Create Member Record
+        $member = Member::create([
+            'user_id' => $user->id,
+            'form_id' => $formId,
+            'name_bn' => $validated['name_bn'],
+            'name_en' => $validated['name_en'],
+            'father_husband_name' => $validated['father_husband_name'] ?? null,
+            'mother_name' => $validated['mother_name'] ?? null,
+            'dob' => $validated['dob'] ?? null,
+            'blood_group' => $validated['blood_group'] ?? null,
+            'nid_passport' => $validated['nid_passport'] ?? null,
+            'occupation' => $validated['occupation'] ?? null,
+            'present_address' => $validated['present_address'],
+            'permanent_address' => $validated['permanent_address'] ?? null,
+            'phone' => $validated['phone'],
+            'email' => $validated['email'] ?? null,
+            'emergency_contact_person' => $validated['emergency_contact_person'] ?? null,
+            'emergency_contact_phone' => $validated['emergency_contact_phone'] ?? null,
+            'emergency_contact_relation' => $validated['emergency_contact_relation'] ?? null,
+            'height' => $validated['height'] ?? null,
+            'weight' => $validated['weight'] ?? null,
+            'fitness_experience' => $validated['fitness_experience'] ?? null,
+            'has_medical_issue' => $hasMedical,
+            'medical_issue_details' => $hasMedical ? ($validated['medical_issue_details'] ?? null) : null,
+            'membership_type' => 'Permanent Membership',
+            'shift' => $validated['shift'],
+            'membership_fee' => 1000.00,
+            'paid_amount' => 0.00, // Admin will verify and approve
+            'paid_amount_words' => null,
+            'status' => 'pending',
+            'photo_path' => $photoPath,
+            'terms_accepted' => true,
+            'rules_agreed' => true,
+        ]);
+
+        // Auto login member if not already logged in as admin
+        if (!Auth::check()) {
+            Auth::login($user);
+        }
+
+        return redirect()->route('registration.success', ['form_id' => $member->form_id])
+            ->with('success', 'আপনার আবেদনটি সফলভাবে জমা নেওয়া হয়েছে এবং সদস্য অ্যাকাউন্ট তৈরি হয়েছে!');
+    }
+
+    /**
+     * Registration Success confirmation page.
+     */
+    public function success($form_id)
+    {
+        $member = Member::where('form_id', $form_id)->firstOrFail();
+        return view('public.success', compact('member'));
+    }
+
+    /**
+     * Check application status.
+     */
+    public function status(Request $request)
+    {
+        $member = null;
+        $searched = false;
+
+        if ($request->has('query') && filled($request->input('query'))) {
+            $query = trim($request->input('query'));
+            $searched = true;
+            $member = Member::where('form_id', $query)
+                ->orWhere('member_id', $query)
+                ->orWhere('phone', $query)
+                ->orWhere('nid_passport', $query)
+                ->first();
+        }
+
+        return view('public.status', compact('member', 'searched'));
+    }
+
+    /**
+     * Printable Official Application Form.
+     */
+    public function printForm($form_id)
+    {
+        $member = Member::where('form_id', $form_id)->firstOrFail();
+        return view('public.print_form', compact('member'));
+    }
+
+    /**
+     * Digital ID Card View.
+     */
+    public function idCard($id)
+    {
+        $member = Member::where('id', $id)
+            ->orWhere('member_id', $id)
+            ->orWhere('form_id', $id)
+            ->firstOrFail();
+
+        return view('public.id_card', compact('member'));
+    }
+}

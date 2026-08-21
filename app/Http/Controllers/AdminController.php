@@ -1,0 +1,400 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\Member;
+use App\Models\User;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Storage;
+use Symfony\Component\HttpFoundation\StreamedResponse;
+
+class AdminController extends Controller
+{
+    /**
+     * Admin Dashboard with overview statistics.
+     */
+    public function dashboard()
+    {
+        $stats = [
+            'total' => Member::count(),
+            'pending' => Member::where('status', 'pending')->count(),
+            'verified' => Member::where('status', 'verified')->count(),
+            'id_issued' => Member::where('status', 'id_card_issued')->count(),
+            'rejected' => Member::where('status', 'rejected')->count(),
+            'total_funds' => Member::sum('paid_amount'),
+            
+            // Shift Breakdown
+            'morning_count' => Member::where('shift', 'morning')->count(),
+            'ladies_count' => Member::where('shift', 'ladies')->count(),
+            'evening_count' => Member::where('shift', 'evening')->count(),
+        ];
+
+        $recentMembers = Member::latest()->take(8)->get();
+        $pendingMembers = Member::where('status', 'pending')->latest()->take(5)->get();
+
+        return view('admin.dashboard', compact('stats', 'recentMembers', 'pendingMembers'));
+    }
+
+    /**
+     * Searchable & filterable member list.
+     */
+    public function members(Request $request)
+    {
+        $query = Member::query();
+
+        // Search Keyword (Name, Form ID, Member ID, Phone, NID)
+        if ($request->filled('search')) {
+            $search = trim($request->input('search'));
+            $query->where(function ($q) use ($search) {
+                $q->where('name_bn', 'like', "%{$search}%")
+                  ->orWhere('name_en', 'like', "%{$search}%")
+                  ->orWhere('form_id', 'like', "%{$search}%")
+                  ->orWhere('member_id', 'like', "%{$search}%")
+                  ->orWhere('phone', 'like', "%{$search}%")
+                  ->orWhere('nid_passport', 'like', "%{$search}%");
+            });
+        }
+
+        // Filter by Shift
+        if ($request->filled('shift')) {
+            $query->where('shift', $request->input('shift'));
+        }
+
+        // Filter by Status
+        if ($request->filled('status')) {
+            $query->where('status', $request->input('status'));
+        }
+
+        // Filter by Blood Group
+        if ($request->filled('blood_group')) {
+            $query->where('blood_group', $request->input('blood_group'));
+        }
+
+        $members = $query->latest()->paginate(15)->withQueryString();
+
+        return view('admin.members.index', compact('members'));
+    }
+
+    /**
+     * Show member details.
+     */
+    public function show($id)
+    {
+        $member = Member::findOrFail($id);
+        return view('admin.members.show', compact('member'));
+    }
+
+    /**
+     * Edit member form.
+     */
+    public function edit($id)
+    {
+        $member = Member::findOrFail($id);
+        return view('admin.members.edit', compact('member'));
+    }
+
+    /**
+     * Update member information.
+     */
+    public function update(Request $request, $id)
+    {
+        $member = Member::findOrFail($id);
+
+        $validated = $request->validate([
+            'name_bn' => 'required|string|max:255',
+            'name_en' => 'required|string|max:255',
+            'father_husband_name' => 'nullable|string|max:255',
+            'mother_name' => 'nullable|string|max:255',
+            'dob' => 'nullable|date',
+            'blood_group' => 'nullable|string|max:10',
+            'nid_passport' => 'nullable|string|max:50',
+            'occupation' => 'nullable|string|max:255',
+            'present_address' => 'required|string',
+            'permanent_address' => 'nullable|string',
+            'phone' => 'required|string|max:20',
+            'email' => 'nullable|email|max:255',
+            'emergency_contact_person' => 'nullable|string|max:255',
+            'emergency_contact_phone' => 'nullable|string|max:20',
+            'emergency_contact_relation' => 'nullable|string|max:100',
+            'height' => 'nullable|string|max:50',
+            'weight' => 'nullable|string|max:50',
+            'fitness_experience' => 'nullable|string|max:255',
+            'has_medical_issue' => 'nullable|boolean',
+            'medical_issue_details' => 'nullable|string',
+            'shift' => 'required|in:morning,ladies,evening',
+            'membership_fee' => 'nullable|numeric|min:0',
+            'paid_amount' => 'nullable|numeric|min:0',
+            'paid_amount_words' => 'nullable|string|max:255',
+            'status' => 'required|in:pending,verified,id_card_issued,rejected',
+            'member_id' => 'nullable|string|max:50',
+            'receipt_no' => 'nullable|string|max:50',
+            'approved_by' => 'nullable|string|max:255',
+            'admin_notes' => 'nullable|string',
+            'photo' => 'nullable|image|mimes:jpeg,png,jpg,webp|max:3072',
+        ]);
+
+        if ($request->hasFile('photo')) {
+            if ($member->photo_path) {
+                Storage::disk('public')->delete($member->photo_path);
+            }
+            $validated['photo_path'] = $request->file('photo')->store('members/photos', 'public');
+        }
+
+        // Auto-assign member ID if verified / ID issued and not set
+        if (in_array($validated['status'], ['verified', 'id_card_issued']) && empty($validated['member_id']) && empty($member->member_id)) {
+            $validated['member_id'] = 'CFC-PERM-' . str_pad($member->id + 1000, 4, '0', STR_PAD_LEFT);
+            $validated['approved_at'] = now();
+            $validated['approved_by'] = $validated['approved_by'] ?? auth()->user()->name;
+        }
+
+        $member->update($validated);
+
+        return redirect()->route('admin.members.show', $member->id)
+            ->with('success', 'সদস্য তথ্য সফলভাবে আপডেট করা হয়েছে!');
+    }
+
+    /**
+     * Dedicated Member Verification & Payment Approval Action.
+     */
+    public function verifyMember(Request $request, $id)
+    {
+        $member = Member::findOrFail($id);
+
+        $validated = $request->validate([
+            'status' => 'required|in:pending,verified,id_card_issued,rejected',
+            'paid_amount' => 'required|numeric|min:0',
+            'paid_amount_words' => 'nullable|string|max:255',
+            'receipt_no' => 'nullable|string|max:50',
+            'approved_by' => 'required|string|max:255',
+            'admin_notes' => 'nullable|string|max:1000',
+        ]);
+
+        // Auto-generate Member ID if moving to verified / id_card_issued and doesn't exist
+        $memberId = $member->member_id;
+        if (in_array($validated['status'], ['verified', 'id_card_issued']) && empty($memberId)) {
+            $memberId = 'CFC-PERM-' . str_pad($member->id + 1000, 4, '0', STR_PAD_LEFT);
+        }
+
+        // Auto receipt number if empty and payment is made
+        $receiptNo = $validated['receipt_no'];
+        if (empty($receiptNo) && $validated['paid_amount'] > 0) {
+            $receiptNo = 'REC-2026-' . str_pad($member->id + 100, 4, '0', STR_PAD_LEFT);
+        }
+
+        $member->update([
+            'status' => $validated['status'],
+            'member_id' => $memberId,
+            'paid_amount' => $validated['paid_amount'],
+            'paid_amount_words' => $validated['paid_amount_words'] ?? ($validated['paid_amount'] == 1000 ? 'এক হাজার টাকা মাত্র' : null),
+            'receipt_no' => $receiptNo,
+            'approved_by' => $validated['approved_by'],
+            'approved_at' => now(),
+            'admin_notes' => $validated['admin_notes'],
+        ]);
+
+        return redirect()->route('admin.members.show', $member->id)
+            ->with('success', "সদস্যপদ সফলভাবে যাচাই ও অনুমোদন করা হয়েছে! (মেম্বার আইডি: {$member->member_id})");
+    }
+
+    /**
+     * Quick status update action from member list.
+     */
+    public function updateStatus(Request $request, $id)
+    {
+        $member = Member::findOrFail($id);
+        $status = $request->input('status');
+
+        if (!in_array($status, ['pending', 'verified', 'id_card_issued', 'rejected'])) {
+            return back()->with('error', 'অবৈধ স্ট্যাটাস নির্বাচন করা হয়েছে!');
+        }
+
+        $updates = ['status' => $status];
+
+        if (in_array($status, ['verified', 'id_card_issued']) && empty($member->member_id)) {
+            $updates['member_id'] = 'CFC-PERM-' . str_pad($member->id + 1000, 4, '0', STR_PAD_LEFT);
+            $updates['approved_at'] = now();
+            $updates['approved_by'] = auth()->user()->name ?? 'CF Club Admin';
+            if ($member->paid_amount == 0) {
+                $updates['paid_amount'] = 1000.00;
+                $updates['paid_amount_words'] = 'এক হাজার টাকা মাত্র';
+                $updates['receipt_no'] = 'REC-2026-' . str_pad($member->id + 100, 4, '0', STR_PAD_LEFT);
+            }
+        }
+
+        $member->update($updates);
+
+        return back()->with('success', "স্ট্যাটাস পরিবর্তন করে '{$member->status_badge['label_bn']}' করা হয়েছে!");
+    }
+
+    /**
+     * Delete a member.
+     */
+    public function destroy($id)
+    {
+        $member = Member::findOrFail($id);
+        if ($member->photo_path) {
+            Storage::disk('public')->delete($member->photo_path);
+        }
+        $member->delete();
+
+        return redirect()->route('admin.members.index')
+            ->with('success', 'সদস্য সফলভাবে মুছে ফেলা হয়েছে!');
+    }
+
+    /**
+     * Export members list to CSV.
+     */
+    public function exportCsv()
+    {
+        $members = Member::all();
+        $fileName = 'cf_club_members_' . date('Y_m_d_His') . '.csv';
+
+        $response = new StreamedResponse(function () use ($members) {
+            $handle = fopen('php://output', 'w');
+            fputs($handle, chr(0xEF) . chr(0xBB) . chr(0xBF)); // BOM for UTF-8 Excel support
+            fputcsv($handle, [
+                'Form ID', 'Member ID', 'Name (Bengali)', 'Name (English)', 'Phone', 'Email',
+                'Blood Group', 'Shift', 'Status', 'NID / Passport', 'Date of Birth',
+                'Present Address', 'Permanent Address', 'Emergency Contact', 'Emergency Phone',
+                'Fee Amount', 'Paid Amount', 'Receipt No', 'Approved By', 'Registration Date'
+            ]);
+
+            foreach ($members as $m) {
+                fputcsv($handle, [
+                    $m->form_id,
+                    $m->member_id ?? 'N/A',
+                    $m->name_bn,
+                    $m->name_en,
+                    $m->phone,
+                    $m->email,
+                    $m->blood_group,
+                    $m->shift_label,
+                    $m->status_badge['label_bn'],
+                    $m->nid_passport,
+                    $m->dob ? $m->dob->format('d/m/Y') : '',
+                    $m->present_address,
+                    $m->permanent_address,
+                    $m->emergency_contact_person,
+                    $m->emergency_contact_phone,
+                    $m->membership_fee,
+                    $m->paid_amount,
+                    $m->receipt_no ?? 'N/A',
+                    $m->approved_by ?? 'N/A',
+                    $m->created_at->format('d/m/Y H:i')
+                ]);
+            }
+            fclose($handle);
+        });
+
+        $response->headers->set('Content-Type', 'text/csv; charset=utf-8');
+        $response->headers->set('Content-Disposition', "attachment; filename=\"{$fileName}\"");
+
+        return $response;
+    }
+
+    // ==========================================
+    // Super Admin: User & Permission Management
+    // ==========================================
+
+    /**
+     * Admin users list.
+     */
+    public function users()
+    {
+        $users = User::latest()->paginate(10);
+        return view('admin.users.index', compact('users'));
+    }
+
+    /**
+     * Store new admin user.
+     */
+    public function storeUser(Request $request)
+    {
+        if (!auth()->user()->isSuperAdmin()) {
+            abort(403, 'অননুমোদিত এক্সেস! শুধুমাত্র সুপার অ্যাডমিন এই কাজটি করতে পারেন।');
+        }
+
+        $validated = $request->validate([
+            'name' => 'required|string|max:255',
+            'email' => 'required|email|unique:users,email',
+            'role' => 'required|in:super_admin,admin,verifier',
+            'phone' => 'nullable|string|max:20',
+            'password' => 'required|string|min:6',
+        ]);
+
+        $user = User::create([
+            'name' => $validated['name'],
+            'email' => $validated['email'],
+            'role' => $validated['role'],
+            'phone' => $validated['phone'] ?? null,
+            'is_active' => true,
+            'password' => Hash::make($validated['password']),
+        ]);
+
+        $user->syncRoles([$validated['role']]);
+
+        return redirect()->route('admin.users.index')
+            ->with('success', 'নতুন অ্যাডমিন/স্টাফ সফলভাবে তৈরি করা হয়েছে!');
+    }
+
+    /**
+     * Update user role / details.
+     */
+    public function updateUser(Request $request, $id)
+    {
+        if (!auth()->user()->isSuperAdmin()) {
+            abort(403, 'অননুমোদিত এক্সেস!');
+        }
+
+        $user = User::findOrFail($id);
+
+        $validated = $request->validate([
+            'name' => 'required|string|max:255',
+            'email' => "required|email|unique:users,email,{$user->id}",
+            'role' => 'required|in:super_admin,admin,verifier',
+            'phone' => 'nullable|string|max:20',
+            'is_active' => 'nullable|boolean',
+            'password' => 'nullable|string|min:6',
+        ]);
+
+        $updates = [
+            'name' => $validated['name'],
+            'email' => $validated['email'],
+            'role' => $validated['role'],
+            'phone' => $validated['phone'] ?? null,
+            'is_active' => $request->has('is_active') ? true : false,
+        ];
+
+        if (!empty($validated['password'])) {
+            $updates['password'] = Hash::make($validated['password']);
+        }
+
+        $user->update($updates);
+        $user->syncRoles([$validated['role']]);
+
+        return redirect()->route('admin.users.index')
+            ->with('success', 'ব্যবহারকারীর রোল ও তথ্য সফলভাবে আপডেট করা হয়েছে!');
+    }
+
+    /**
+     * Delete an admin user.
+     */
+    public function destroyUser($id)
+    {
+        if (!auth()->user()->isSuperAdmin()) {
+            abort(403, 'অননুমোদিত এক্সেস!');
+        }
+
+        $user = User::findOrFail($id);
+
+        if ($user->id === auth()->id()) {
+            return back()->with('error', 'আপনি নিজের অ্যাকাউন্টটি মুছে ফেলতে পারবেন না!');
+        }
+
+        $user->delete();
+
+        return redirect()->route('admin.users.index')
+            ->with('success', 'অ্যাডমিন অ্যাকাউন্ট সফলভাবে মুছে ফেলা হয়েছে!');
+    }
+}

@@ -1,0 +1,210 @@
+@extends('layouts.admin')
+
+@section('title', "সদস্য প্রোফাইল - {$member->name_bn}")
+
+@section('content')
+<div style="margin-bottom: 20px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;">
+    <div>
+        <a href="{{ route('admin.members.index') }}" style="color: var(--text-muted); font-size: 13.5px;">← সদস্য তালিকায় ফিরে যান</a>
+        <h1 style="font-size: 24px; color: var(--text-dark); margin-top: 4px;">সদস্য বিস্তারিত তথ্য ও যাচাইকরণ</h1>
+    </div>
+    
+    <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+        <a href="{{ route('print.form', $member->form_id) }}" target="_blank" class="btn btn-outline btn-sm">
+            🖨️ প্রিন্ট আবেদন ফরম
+        </a>
+        @if($member->member_id)
+            <a href="{{ route('id.card', $member->member_id) }}" target="_blank" class="btn btn-primary btn-sm">
+                🪪 ডিজিটাল আইডি কার্ড
+            </a>
+        @endif
+        <a href="{{ route('admin.members.edit', $member->id) }}" class="btn btn-secondary btn-sm">
+            ✏️ তথ্য সম্পাদনা
+        </a>
+    </div>
+</div>
+
+<div style="display: grid; grid-template-columns: 1fr 2fr; gap: 24px;">
+    
+    <!-- Left Column: Photo, Status & Verification Action -->
+    <div>
+        <!-- Profile Card -->
+        <div style="background: #fff; border: 1px solid var(--border-color); border-radius: var(--radius-lg); padding: 24px; text-align: center; box-shadow: var(--shadow-sm); margin-bottom: 20px;">
+            <div style="width: 140px; height: 160px; border-radius: 12px; border: 3px solid var(--primary); margin: 0 auto 16px auto; overflow: hidden; background: #ecfdf5; display: flex; align-items: center; justify-content: center; font-size: 48px;">
+                @if($member->photo_path)
+                    <img src="{{ asset('storage/' . $member->photo_path) }}" alt="Photo" style="width: 100%; height: 100%; object-fit: cover;">
+                @else
+                    🏃
+                @endif
+            </div>
+
+            <h2 style="font-size: 20px; color: var(--text-dark); margin-bottom: 2px;">{{ $member->name_bn }}</h2>
+            <div style="font-size: 14px; color: var(--text-muted); margin-bottom: 12px;">{{ $member->name_en }}</div>
+
+            <div style="margin-bottom: 16px;">
+                <span class="badge {{ $member->status_badge['class'] }}" style="font-size: 13.5px; padding: 6px 14px;">
+                    ● {{ $member->status_badge['label_bn'] }} ({{ $member->status_badge['label_en'] }})
+                </span>
+            </div>
+
+            <div style="background: #f8fafc; border: 1px dashed var(--border-color); padding: 12px; border-radius: 8px; font-size: 13px; text-align: left; margin-bottom: 16px;">
+                <div style="margin-bottom: 6px;"><strong>আবেদন আইডি:</strong> {{ $member->form_id }}</div>
+                <div style="margin-bottom: 6px;"><strong>অফিসিয়াল মেম্বার আইডি:</strong> <span style="color: var(--primary); font-weight: bold;">{{ $member->member_id ?? 'অনুমোদনের পর তৈরি হবে' }}</span></div>
+                <div style="margin-bottom: 6px;"><strong>নিবন্ধন তারিখ:</strong> {{ $member->created_at->format('d/m/Y h:i A') }}</div>
+                @if($member->approved_at)
+                    <div><strong>যাচাইয়ের তারিখ:</strong> {{ $member->approved_at->format('d/m/Y h:i A') }}</div>
+                @endif
+            </div>
+        </div>
+
+        <!-- Verification & Payment Approval Card (ADMIN OPTION) -->
+        <div style="background: #ffffff; border: 2px solid var(--primary); border-radius: var(--radius-lg); padding: 22px; box-shadow: var(--shadow-md); margin-bottom: 20px;">
+            <h3 style="font-size: 16px; color: var(--primary-dark); margin-bottom: 14px; display: flex; align-items: center; gap: 8px;">
+                <span>✅</span> সদস্যপদ যাচাই ও ফি অনুমোদন
+            </h3>
+
+            <form action="{{ route('admin.members.verify', $member->id) }}" method="POST">
+                @csrf
+
+                <div class="input-group" style="margin-bottom: 12px;">
+                    <label class="input-label" style="font-size: 13px;">অনুমোদনের স্ট্যাটাস <span class="required">*</span></label>
+                    <select name="status" class="input-control" required>
+                        <option value="verified" {{ in_array($member->status, ['verified']) ? 'selected' : '' }}>✓ যাচাই সম্পন্ন (Verified)</option>
+                        <option value="id_card_issued" {{ in_array($member->status, ['id_card_issued']) ? 'selected' : '' }}>🪪 আইডি কার্ড ইস্যু (ID Card Issued)</option>
+                        <option value="pending" {{ $member->status == 'pending' ? 'selected' : '' }}>⏳ অপেক্ষমাণ (Pending)</option>
+                        <option value="rejected" {{ $member->status == 'rejected' ? 'selected' : '' }}>✕ আবেদন বাতিল (Rejected)</option>
+                    </select>
+                </div>
+
+                <div class="input-group" style="margin-bottom: 12px;">
+                    <label class="input-label" style="font-size: 13px;">মোট প্রদানকৃত অর্থ (৳) <span class="required">*</span></label>
+                    <input type="number" name="paid_amount" class="input-control" value="{{ old('paid_amount', $member->paid_amount > 0 ? $member->paid_amount : 1000) }}" required placeholder="1000">
+                    <span class="input-help">এককালীন সদস্যপদ ফি: ১,০০০ টাকা</span>
+                </div>
+
+                <div class="input-group" style="margin-bottom: 12px;">
+                    <label class="input-label" style="font-size: 13px;">অর্থ (কথায়)</label>
+                    <input type="text" name="paid_amount_words" class="input-control" value="{{ old('paid_amount_words', $member->paid_amount_words ?? 'এক হাজার টাকা মাত্র') }}" placeholder="এক হাজার টাকা মাত্র">
+                </div>
+
+                <div class="input-group" style="margin-bottom: 12px;">
+                    <label class="input-label" style="font-size: 13px;">মানি রসিদ নম্বর (Receipt No)</label>
+                    <input type="text" name="receipt_no" class="input-control" value="{{ old('receipt_no', $member->receipt_no ?? ('REC-2026-' . str_pad($member->id + 100, 4, '0', STR_PAD_LEFT))) }}" placeholder="REC-2026-XXXX">
+                </div>
+
+                <div class="input-group" style="margin-bottom: 12px;">
+                    <label class="input-label" style="font-size: 13px;">অনুমোদনকারী কর্মকর্তা <span class="required">*</span></label>
+                    <input type="text" name="approved_by" class="input-control" value="{{ old('approved_by', $member->approved_by ?? auth()->user()->name) }}" required>
+                </div>
+
+                <div class="input-group" style="margin-bottom: 16px;">
+                    <label class="input-label" style="font-size: 13px;">অফিসিয়াল মন্তব্য / ভেরিফিকেশন নোট</label>
+                    <textarea name="admin_notes" rows="2" class="input-control" placeholder="যেমন: ফি নগদ পরিশোধিত, জাতীয় পরিচয়পত্র যাচাই সম্পন্ন">{{ old('admin_notes', $member->admin_notes) }}</textarea>
+                </div>
+
+                <button type="submit" class="btn btn-primary" style="width: 100%; justify-content: center;">
+                    💾 যাচাই ও ফি অনুমোদন সম্পন্ন করুন
+                </button>
+            </form>
+        </div>
+
+        <!-- Danger Zone: Delete -->
+        @if(auth()->user()->isAdmin())
+        <div style="background: #fff; border: 1px solid #fecaca; border-radius: var(--radius-lg); padding: 18px;">
+            <h4 style="font-size: 14px; color: #dc2626; margin-bottom: 8px;">সদস্য মুছে ফেলুন</h4>
+            <p style="font-size: 12px; color: var(--text-muted); margin-bottom: 12px;">এই সদস্যের সকল তথ্য ও ছবি স্থায়ীভাবে মুছে যাবে।</p>
+            <form action="{{ route('admin.members.destroy', $member->id) }}" method="POST" onsubmit="return confirm('আপনি কি নিশ্চিত যে এই সদস্যকে মুছে ফেলতে চান?')">
+                @csrf
+                @method('DELETE')
+                <button type="submit" class="btn btn-sm btn-secondary" style="color: #dc2626; border-color: #fca5a5; width: 100%;">
+                    🗑️ রেকর্ড মুছুন
+                </button>
+            </form>
+        </div>
+        @endif
+    </div>
+
+    <!-- Right Column: Full Details -->
+    <div style="display: flex; flex-direction: column; gap: 20px;">
+        
+        <!-- Personal Information -->
+        <div style="background: #fff; border: 1px solid var(--border-color); border-radius: var(--radius-lg); padding: 22px; box-shadow: var(--shadow-sm);">
+            <h3 style="font-size: 16px; color: var(--primary-dark); border-bottom: 2px solid var(--primary-light); padding-bottom: 8px; margin-bottom: 14px;">
+                ১. ব্যক্তিগত ও যোগাযোগের তথ্য
+            </h3>
+            
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; font-size: 14px;">
+                <div><span style="color: var(--text-muted);">পিতা / স্বামীর নাম:</span> <strong>{{ $member->father_husband_name ?? '-' }}</strong></div>
+                <div><span style="color: var(--text-muted);">মাতার নাম:</span> <strong>{{ $member->mother_name ?? '-' }}</strong></div>
+                <div><span style="color: var(--text-muted);">জন্ম তারিখ:</span> <strong>{{ $member->dob ? $member->dob->format('d F, Y') : '-' }}</strong></div>
+                <div><span style="color: var(--text-muted);">রক্তের গ্রুপ:</span> <strong style="color: #b91c1c;">{{ $member->blood_group ?? '-' }}</strong></div>
+                <div><span style="color: var(--text-muted);">পেশা:</span> <strong>{{ $member->occupation ?? '-' }}</strong></div>
+                <div><span style="color: var(--text-muted);">NID / পাসপোর্ট:</span> <strong>{{ $member->nid_passport ?? '-' }}</strong></div>
+                <div><span style="color: var(--text-muted);">মোবাইল নম্বর:</span> <strong>{{ $member->phone }}</strong></div>
+                <div><span style="color: var(--text-muted);">ই-মেইল:</span> <strong>{{ $member->email ?? '-' }}</strong></div>
+                <div style="grid-column: span 2;"><span style="color: var(--text-muted);">বর্তমান ঠিকানা:</span> <strong>{{ $member->present_address }}</strong></div>
+                <div style="grid-column: span 2;"><span style="color: var(--text-muted);">স্থায়ী ঠিকানা:</span> <strong>{{ $member->permanent_address ?? '-' }}</strong></div>
+            </div>
+        </div>
+
+        <!-- Emergency Contact -->
+        <div style="background: #fff; border: 1px solid var(--border-color); border-radius: var(--radius-lg); padding: 22px; box-shadow: var(--shadow-sm);">
+            <h3 style="font-size: 16px; color: var(--primary-dark); border-bottom: 2px solid var(--primary-light); padding-bottom: 8px; margin-bottom: 14px;">
+                ২. জরুরী যোগাযোগ
+            </h3>
+            
+            <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; font-size: 14px;">
+                <div><span style="color: var(--text-muted);">ব্যক্তির নাম:</span> <strong>{{ $member->emergency_contact_person ?? '-' }}</strong></div>
+                <div><span style="color: var(--text-muted);">সম্পর্ক:</span> <strong>{{ $member->emergency_contact_relation ?? '-' }}</strong></div>
+                <div><span style="color: var(--text-muted);">ফোন নম্বর:</span> <strong>{{ $member->emergency_contact_phone ?? '-' }}</strong></div>
+            </div>
+        </div>
+
+        <!-- Health & Fitness Details -->
+        <div style="background: #fff; border: 1px solid var(--border-color); border-radius: var(--radius-lg); padding: 22px; box-shadow: var(--shadow-sm);">
+            <h3 style="font-size: 16px; color: var(--primary-dark); border-bottom: 2px solid var(--primary-light); padding-bottom: 8px; margin-bottom: 14px;">
+                ৩. স্বাস্থ্য ও ফিটনেস সংক্রান্ত তথ্য
+            </h3>
+            
+            <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; font-size: 14px; margin-bottom: 14px;">
+                <div><span style="color: var(--text-muted);">উচ্চতা:</span> <strong>{{ $member->height ?? '-' }}</strong></div>
+                <div><span style="color: var(--text-muted);">ওজন:</span> <strong>{{ $member->weight ?? '-' }}</strong></div>
+                <div><span style="color: var(--text-muted);">পূর্ব অভিজ্ঞতা:</span> <strong>{{ $member->fitness_experience ?? '-' }}</strong></div>
+            </div>
+
+            <div style="background: {{ $member->has_medical_issue ? '#fffbeb' : '#f0fdf4' }}; border: 1px solid {{ $member->has_medical_issue ? '#fde68a' : '#bbf7d0' }}; border-radius: 8px; padding: 12px 16px; font-size: 13.5px;">
+                <strong>শারীরিক সমস্যা বা সীমাবদ্ধতা:</strong> 
+                {{ $member->has_medical_issue ? 'হ্যাঁ — ' . ($member->medical_issue_details ?? 'বিবরণ নেই') : 'কোনো দীর্ঘমেয়াদী সমস্যা নেই' }}
+            </div>
+        </div>
+
+        <!-- Membership & Fee Details -->
+        <div style="background: #fff; border: 1px solid var(--border-color); border-radius: var(--radius-lg); padding: 22px; box-shadow: var(--shadow-sm);">
+            <h3 style="font-size: 16px; color: var(--primary-dark); border-bottom: 2px solid var(--primary-light); padding-bottom: 8px; margin-bottom: 14px;">
+                ৪. সদস্যপদ, ফি ও রসিদ বিবরণী
+            </h3>
+            
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; font-size: 14px;">
+                <div><span style="color: var(--text-muted);">শিফট:</span> <strong>{{ $member->shift_label }}</strong></div>
+                <div><span style="color: var(--text-muted);">সদস্যপদ ধরন:</span> <strong>{{ $member->membership_type }}</strong></div>
+                <div><span style="color: var(--text-muted);">এককালীন ফি:</span> <strong>৳ {{ number_format($member->membership_fee, 2) }}</strong></div>
+                <div>
+                    <span style="color: var(--text-muted);">মোট প্রদানকৃত অর্থ:</span> 
+                    <strong style="color: {{ $member->paid_amount > 0 ? 'var(--primary)' : '#dc2626' }}; font-size: 16px;">
+                        ৳ {{ number_format($member->paid_amount, 2) }}
+                    </strong>
+                    @if($member->paid_amount == 0)
+                        <span class="badge badge-warning" style="font-size: 11px; margin-left: 6px;">বকেয়া / যাচাই অপেক্ষমাণ</span>
+                    @else
+                        <span class="badge badge-success" style="font-size: 11px; margin-left: 6px;">পরিশোধিত</span>
+                    @endif
+                </div>
+                <div><span style="color: var(--text-muted);">রশিদ নম্বর:</span> <strong>{{ $member->receipt_no ?? 'এখনো দেওয়া হয়নি' }}</strong></div>
+                <div><span style="color: var(--text-muted);">অনুমোদনকারী:</span> <strong>{{ $member->approved_by ?? 'প্রক্রিয়াধীন' }}</strong></div>
+            </div>
+        </div>
+
+    </div>
+
+</div>
+@endsection

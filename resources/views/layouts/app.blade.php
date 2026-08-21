@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>@yield('title', 'CF Club - Community Fitness Club (চন্দ্রিমা ফিটনেস ক্লাব)')</title>
+    <meta name="description" content="CF Club (Community Fitness Club) - সুস্থ শরীর, সুন্দর মন, ঐক্যবদ্ধ সমাজ। অনলাইন সদস্যপদ নিবন্ধন ও তথ্য পোর্টাল।">
+    <link rel="stylesheet" href="{{ asset('css/cfclub.css') }}">
+    @yield('styles')
+</head>
+<body>
+
+    <!-- Top Community Notice Ticker Bar -->
+    <div class="notice-bar">
+        <div class="container notice-wrap">
+            <span class="notice-badge">📢 ক্লাব নোটিশ</span>
+            <div class="notice-text">
+                🏃 ২০২৬ সালের স্থায়ী সদস্যপদ ও কমিটি আবেদন চলছে • সকল ধর্মের ও বয়সের মানুষের জন্য উন্মুক্ত ফিটনেস ক্লাব • 📍 গ্রীন সিটি, মোহাম্মদপুর, ঢাকা
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Navigation Bar -->
+    <header class="navbar">
+        <div class="container nav-wrap">
+            <a href="{{ route('home') }}" class="brand-logo">
+                <div class="brand-icon">🏋️‍♂️</div>
+                <div class="brand-text">
+                    <h1>CF CLUB</h1>
+                    <span>চন্দ্রিমা ফিটনেস ক্লাব • DHAKA-1207</span>
+                </div>
+            </a>
+
+            <!-- Mobile Hamburger Toggle -->
+            <button class="mobile-nav-toggle" onclick="toggleMobileNav()" aria-label="Toggle navigation">
+                ☰
+            </button>
+            
+            <ul class="nav-links" id="mainNavLinks">
+                <li><a href="{{ route('home') }}" class="nav-link {{ request()->routeIs('home') || request()->routeIs('register') ? 'active' : '' }}">আবেদন ফরম</a></li>
+                <li><a href="{{ route('committees.index') }}" class="nav-link {{ request()->routeIs('committees.*') || request()->routeIs('committee.apply') ? 'active' : '' }}">🏛️ কমিটিসমূহ</a></li>
+                <li><a href="{{ route('guidelines') }}" class="nav-link {{ request()->routeIs('guidelines') ? 'active' : '' }}">নির্দেশিকা</a></li>
+                <li><a href="{{ route('status.check') }}" class="nav-link {{ request()->routeIs('status.check') ? 'active' : '' }}">স্ট্যাটাস যাচাই</a></li>
+                
+                @auth
+                    @if(auth()->user()->isAdmin() || auth()->user()->hasRole('super_admin') || auth()->user()->hasRole('admin') || auth()->user()->hasRole('verifier'))
+                        <li><a href="{{ route('admin.dashboard') }}" class="btn btn-primary btn-sm">⚙️ অ্যাডমিন প্যানেল</a></li>
+                    @else
+                        <li><a href="{{ route('member.dashboard') }}" class="btn btn-primary btn-sm">👤 আমার ড্যাশবোর্ড</a></li>
+                    @endif
+                    <li>
+                        <form action="{{ route('logout') }}" method="POST" style="display: inline;">
+                            @csrf
+                            <button type="submit" class="btn btn-outline btn-sm" style="border-color: #ef4444; color: #dc2626; width: 100%;">🚪 লগআউট</button>
+                        </form>
+                    </li>
+                @else
+                    <li><a href="{{ route('login') }}" class="btn btn-primary btn-sm" style="width: 100%;">🔑 লগইন (Login)</a></li>
+                @endauth
+            </ul>
+        </div>
+    </header>
+
+    <!-- Content Area -->
+    <main>
+        @if(session('success'))
+            <div class="container" style="margin-top: 16px;">
+                <div class="alert alert-success">
+                    <span>✅ {{ session('success') }}</span>
+                    <button onclick="this.parentElement.remove()" style="background:none;border:none;cursor:pointer;font-weight:bold;font-size:18px;">&times;</button>
+                </div>
+            </div>
+        @endif
+
+        @if(session('info'))
+            <div class="container" style="margin-top: 16px;">
+                <div class="alert alert-warning">
+                    <span>ℹ️ {{ session('info') }}</span>
+                    <button onclick="this.parentElement.remove()" style="background:none;border:none;cursor:pointer;font-weight:bold;font-size:18px;">&times;</button>
+                </div>
+            </div>
+        @endif
+
+        @if(session('error'))
+            <div class="container" style="margin-top: 16px;">
+                <div class="alert alert-danger">
+                    <span>⚠️ {{ session('error') }}</span>
+                    <button onclick="this.parentElement.remove()" style="background:none;border:none;cursor:pointer;font-weight:bold;font-size:18px;">&times;</button>
+                </div>
+            </div>
+        @endif
+
+        @yield('content')
+    </main>
+
+    <!-- Footer -->
+    <footer class="site-footer">
+        <div class="container">
+            <div class="footer-grid">
+                <div class="footer-brand">
+                    <h3>🏋️‍♂️ CF Club (চন্দ্রিমা ফিটনেস ক্লাব)</h3>
+                    <p style="color: #94a3b8; font-size: 13.5px; margin-bottom: 12px; line-height: 1.5;">
+                        একটি সম্পূর্ণ স্বেচ্ছাসেবী ও কমিউনিটি ভিত্তিক সকালের ফিটনেস ক্লাব। নিয়মিত ব্যায়াম, সুস্থ জীবনযাপন এবং সামাজিক সম্প্রীতি গড়ে তোলাই আমাদের লক্ষ্য।
+                    </p>
+                    <p style="color: #cbd5e1; font-weight: 500; font-size: 13px;">
+                        📍 এভিনিউ-০১, গ্রীন সিটি, মোহাম্মদপুর, ঢাকা-১২০৭
+                    </p>
+                </div>
+
+                <div>
+                    <h4 style="color: #fff; margin-bottom: 12px; font-size: 15px;">গুরুত্বপূর্ণ লিংক</h4>
+                    <ul style="list-style: none; display: flex; flex-direction: column; gap: 8px;">
+                        <li><a href="{{ route('home') }}" style="color: #94a3b8;">সদস্যপদ রেজিস্ট্রেশন</a></li>
+                        <li><a href="{{ route('committees.index') }}" style="color: #94a3b8;">ক্লাব পরিচালনা কমিটি</a></li>
+                        <li><a href="{{ route('committee.apply') }}" style="color: #94a3b8;">কমিটি সদস্যপদ আবেদন</a></li>
+                        <li><a href="{{ route('guidelines') }}" style="color: #94a3b8;">নিয়ম ও নিরাপত্তা নির্দেশিকা</a></li>
+                        <li><a href="{{ route('status.check') }}" style="color: #94a3b8;">সদস্যপদ স্ট্যাটাস যাচাই</a></li>
+                        <li><a href="{{ route('login') }}" style="color: #94a3b8;">সদস্য / অ্যাডমিন লগইন</a></li>
+                    </ul>
+                </div>
+
+                <div>
+                    <h4 style="color: #fff; margin-bottom: 12px; font-size: 15px;">ক্লাব শিফট ও সময়</h4>
+                    <div style="font-size: 13px; color: #94a3b8; display: flex; flex-direction: column; gap: 6px;">
+                        <div>🌅 <strong>সকাল:</strong> ৬:০০ - ১০:০০</div>
+                        <div>☀️ <strong>দুপুর (লেডিস):</strong> ১২:০০ - ৪:০০</div>
+                        <div>🌆 <strong>বিকাল/সন্ধ্যা:</strong> ৫:০০ - ১০:০০</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="footer-bottom">
+                <p>© {{ date('Y') }} CF Club (Community Fitness Club). সর্বস্বত্ব সংরক্ষিত।</p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+    function toggleMobileNav() {
+        const nav = document.getElementById('mainNavLinks');
+        nav.classList.toggle('show');
+    }
+    </script>
+    @yield('scripts')
+</body>
+</html>

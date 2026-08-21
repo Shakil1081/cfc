@@ -1,0 +1,126 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+
+class Member extends Model
+{
+    use HasFactory;
+
+    protected $fillable = [
+        'user_id',
+        'form_id',
+        'member_id',
+        'name_bn',
+        'name_en',
+        'father_husband_name',
+        'mother_name',
+        'dob',
+        'blood_group',
+        'nid_passport',
+        'occupation',
+        'present_address',
+        'permanent_address',
+        'phone',
+        'email',
+        'emergency_contact_person',
+        'emergency_contact_phone',
+        'emergency_contact_relation',
+        'height',
+        'weight',
+        'fitness_experience',
+        'has_medical_issue',
+        'medical_issue_details',
+        'membership_type',
+        'shift',
+        'membership_fee',
+        'paid_amount',
+        'paid_amount_words',
+        'status',
+        'receipt_no',
+        'approved_by',
+        'approved_at',
+        'photo_path',
+        'terms_accepted',
+        'rules_agreed',
+        'admin_notes',
+    ];
+
+    protected $casts = [
+        'dob' => 'date',
+        'has_medical_issue' => 'boolean',
+        'terms_accepted' => 'boolean',
+        'rules_agreed' => 'boolean',
+        'membership_fee' => 'decimal:2',
+        'paid_amount' => 'decimal:2',
+        'approved_at' => 'datetime',
+    ];
+
+    /**
+     * Relationship to linked User account.
+     */
+    public function user(): BelongsTo
+    {
+        return $this->belongsTo(User::class);
+    }
+
+    /**
+     * Get the formatted Shift label in Bengali.
+     */
+    public function getShiftLabelAttribute(): string
+    {
+        return match ($this->shift) {
+            'morning' => 'সকাল (৬:০০ - ১০:০০)',
+            'ladies' => 'দুপুর - লেডিস (১২:০০ - ৪:০০)',
+            'evening' => 'বিকেল/সন্ধ্যা (৫:০০ - ১০:০০)',
+            default => $this->shift ?? 'সকাল',
+        };
+    }
+
+    /**
+     * Get status badge in Bengali & English.
+     */
+    public function getStatusBadgeAttribute(): array
+    {
+        return match ($this->status) {
+            'pending' => [
+                'label_bn' => 'অপেক্ষমাণ',
+                'label_en' => 'Pending Verification',
+                'class' => 'badge-warning',
+                'color' => '#d97706',
+                'bg' => '#fef3c7',
+            ],
+            'verified' => [
+                'label_bn' => 'যাচাইকৃত',
+                'label_en' => 'Verified Member',
+                'class' => 'badge-info',
+                'color' => '#2563eb',
+                'bg' => '#dbeafe',
+            ],
+            'id_card_issued' => [
+                'label_bn' => 'কার্ড ইস্যু সম্পন্ন',
+                'label_en' => 'ID Card Issued',
+                'class' => 'badge-success',
+                'color' => '#059669',
+                'bg' => '#d1fae5',
+            ],
+            'rejected' => [
+                'label_bn' => 'বাতিলকৃত',
+                'label_en' => 'Rejected',
+                'class' => 'badge-danger',
+                'color' => '#dc2626',
+                'bg' => '#fee2e2',
+            ],
+            default => [
+                'label_bn' => 'অজ্ঞাত',
+                'label_en' => 'Unknown',
+                'class' => 'badge-secondary',
+                'color' => '#6b7280',
+                'bg' => '#f3f4f6',
+            ],
+        };
+    }
+}
