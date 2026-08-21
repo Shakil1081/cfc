@@ -214,6 +214,14 @@
 
             <div class="col-12">
                 <div class="input-group">
+                    <label class="input-label">সদস্য লগইন পাসওয়ার্ড সেট/রিসেট (ঐচ্ছিক)</label>
+                    <input type="password" name="password" class="input-control" placeholder="নতুন পাসওয়ার্ড লিখুন (পরিবর্তন না করতে চাইলে খালি রাখুন)">
+                    <span class="input-help">খালি রাখলে আগের পাসওয়ার্ড বা ডিফল্ট পাসওয়ার্ড বহাল থাকবে</span>
+                </div>
+            </div>
+
+            <div class="col-12">
+                <div class="input-group">
                     <label class="input-label">অ্যাডমিন নোটস (অভ্যন্তরীণ মন্তব্য)</label>
                     <textarea name="admin_notes" rows="2" class="input-control">{{ old('admin_notes', $member->admin_notes) }}</textarea>
                 </div>

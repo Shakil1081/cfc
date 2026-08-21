@@ -50,6 +50,13 @@ class AuthController extends Controller
         }
 
         if ($user && Auth::attempt(['email' => $user->email, 'password' => $password], $request->filled('remember'))) {
+            if ($user->role === 'member' && !$user->is_active) {
+                Auth::logout();
+                return back()->withErrors([
+                    'login' => 'আপনার আবেদনটি বর্তমানে অপেক্ষমাণ (Pending)। ক্লাবের অফিসে তথ্য যাচাই ও অনুমোদনের পর আপনার অ্যাকাউন্ট সক্রিয় হলে লগইন করতে পারবেন।',
+                ])->onlyInput('login');
+            }
+
             $request->session()->regenerate();
             return $this->redirectAuthenticatedUser($user)
                 ->with('success', 'স্বাগতম, ' . $user->name . '! আপনি সফলভাবে লগইন করেছেন।');

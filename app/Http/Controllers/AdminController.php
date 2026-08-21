@@ -150,6 +150,21 @@ class AdminController extends Controller
 
         $member->update($validated);
 
+        // Sync linked User account status and optional password
+        if ($member->user) {
+            $userUpdates = [
+                'name' => $validated['name_en'],
+                'phone' => $validated['phone'],
+                'email' => $validated['email'] ?? $member->user->email,
+                'is_active' => in_array($validated['status'], ['verified', 'id_card_issued']),
+            ];
+            if ($request->filled('password')) {
+                $request->validate(['password' => 'string|min:6']);
+                $userUpdates['password'] = Hash::make($request->input('password'));
+            }
+            $member->user->update($userUpdates);
+        }
+
         return redirect()->route('admin.members.show', $member->id)
             ->with('success', 'সদস্য তথ্য সফলভাবে আপডেট করা হয়েছে!');
     }
@@ -168,6 +183,7 @@ class AdminController extends Controller
             'receipt_no' => 'nullable|string|max:50',
             'approved_by' => 'required|string|max:255',
             'admin_notes' => 'nullable|string|max:1000',
+            'password' => 'nullable|string|min:6',
         ]);
 
         // Auto-generate Member ID if moving to verified / id_card_issued and doesn't exist
@@ -192,6 +208,17 @@ class AdminController extends Controller
             'approved_at' => now(),
             'admin_notes' => $validated['admin_notes'],
         ]);
+
+        // Activate User Account and optionally set password upon verification
+        if ($member->user) {
+            $userUpdates = [
+                'is_active' => in_array($validated['status'], ['verified', 'id_card_issued']),
+            ];
+            if (!empty($validated['password'])) {
+                $userUpdates['password'] = Hash::make($validated['password']);
+            }
+            $member->user->update($userUpdates);
+        }
 
         return redirect()->route('admin.members.show', $member->id)
             ->with('success', "সদস্যপদ সফলভাবে যাচাই ও অনুমোদন করা হয়েছে! (মেম্বার আইডি: {$member->member_id})");
@@ -223,6 +250,12 @@ class AdminController extends Controller
         }
 
         $member->update($updates);
+
+        if ($member->user) {
+            $member->user->update([
+                'is_active' => in_array($status, ['verified', 'id_card_issued']),
+            ]);
+        }
 
         return back()->with('success', "স্ট্যাটাস পরিবর্তন করে '{$member->status_badge['label_bn']}' করা হয়েছে!");
     }

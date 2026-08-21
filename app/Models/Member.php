@@ -59,6 +59,12 @@ class Member extends Model
         'approved_at' => 'datetime',
     ];
 
+    protected $attributes = [
+        'shift' => 'morning',
+        'membership_type' => 'Permanent Membership',
+        'status' => 'pending',
+    ];
+
     /**
      * Relationship to linked User account.
      */

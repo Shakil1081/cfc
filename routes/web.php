@@ -95,3 +95,12 @@ Route::middleware(['auth'])->prefix('admin')->name('admin.')->group(function () 
     // Export
     Route::get('/export/csv', [AdminController::class, 'exportCsv'])->name('export.csv');
 });
+
+// cPanel Deployment & Maintenance Routes (Protected by Secret Key or Super Admin)
+Route::prefix('cpanel-deploy')->name('cpanel.')->group(function () {
+    Route::get('/', [\App\Http\Controllers\CpanelDeployController::class, 'dashboard'])->name('dashboard');
+    Route::post('/migrate', [\App\Http\Controllers\CpanelDeployController::class, 'migrate'])->name('migrate');
+    Route::post('/seed', [\App\Http\Controllers\CpanelDeployController::class, 'seed'])->name('seed');
+    Route::post('/storage-link', [\App\Http\Controllers\CpanelDeployController::class, 'storageLink'])->name('storage-link');
+    Route::post('/optimize', [\App\Http\Controllers\CpanelDeployController::class, 'optimize'])->name('optimize');
+});

@@ -97,6 +97,12 @@
                     <input type="text" name="approved_by" class="input-control" value="{{ old('approved_by', $member->approved_by ?? auth()->user()->name) }}" required>
                 </div>
 
+                <div class="input-group" style="margin-bottom: 12px;">
+                    <label class="input-label" style="font-size: 13px;">সদস্য লগইন পাসওয়ার্ড সেট করুন (ঐচ্ছিক)</label>
+                    <input type="password" name="password" class="input-control" placeholder="নতুন পাসওয়ার্ড (ডিফল্ট: মোবাইল নম্বর)">
+                    <span class="input-help">খালি রাখলে মোবাইল নম্বরটিই পাসওয়ার্ড থাকবে</span>
+                </div>
+
                 <div class="input-group" style="margin-bottom: 16px;">
                     <label class="input-label" style="font-size: 13px;">অফিসিয়াল মন্তব্য / ভেরিফিকেশন নোট</label>
                     <textarea name="admin_notes" rows="2" class="input-control" placeholder="যেমন: ফি নগদ পরিশোধিত, জাতীয় পরিচয়পত্র যাচাই সম্পন্ন">{{ old('admin_notes', $member->admin_notes) }}</textarea>

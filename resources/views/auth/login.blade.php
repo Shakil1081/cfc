@@ -55,13 +55,6 @@
             <a href="{{ route('register') }}" style="font-weight: 700; color: var(--primary);">এখানে আবেদন করুন →</a>
         </div>
 
-        <!-- Quick Demo Credentials Box -->
-        <div style="margin-top: 20px; font-size: 12px; color: var(--text-muted); background: #f8fafc; padding: 12px; border-radius: var(--radius-sm); border: 1px dashed var(--border-color);">
-            <div>👑 <strong>সুপার অ্যাডমিন:</strong> <code>shakilaust1@gmail.com</code> | পাসওয়ার্ড: <code>12121990</code></div>
-            <div style="margin-top: 4px;">👤 <strong>সাধারণ অ্যাডমিন:</strong> <code>admin@cfclub.org</code> | পাসওয়ার্ড: <code>password123</code></div>
-            <div style="margin-top: 4px;">🏃 <strong>সদস্য টেস্ট লগইন:</strong> <code>shakil@example.com</code> বা <code>01711002233</code> | পাসওয়ার্ড: <code>01711002233</code></div>
-        </div>
-
     </div>
 </div>
 @endsection

@@ -29,12 +29,12 @@
 
             <div class="input-group" style="margin-bottom: 16px;">
                 <label class="input-label">ইমেইল এড্রেস (Email Address)</label>
-                <input type="email" name="email" class="input-control" value="{{ old('email', 'shakilaust1@gmail.com') }}" required autofocus placeholder="shakilaust1@gmail.com">
+                <input type="email" name="email" class="input-control" value="{{ old('email') }}" required autofocus placeholder="admin@example.com">
             </div>
 
             <div class="input-group" style="margin-bottom: 20px;">
                 <label class="input-label">পাসওয়ার্ড (Password)</label>
-                <input type="password" name="password" class="input-control" required placeholder="••••••••" value="12121990">
+                <input type="password" name="password" class="input-control" required placeholder="••••••••">
             </div>
 
             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; font-size: 13.5px;">
@@ -48,11 +48,6 @@
                 লগইন করুন 🚀
             </button>
         </form>
-
-        <div style="margin-top: 24px; font-size: 12.5px; color: var(--text-muted); background: #f8fafc; padding: 12px; border-radius: var(--radius-sm); border: 1px dashed var(--border-color);">
-            <div>👑 <strong>সুপার অ্যাডমিন:</strong> <code>shakilaust1@gmail.com</code> | পাসওয়ার্ড: <code>12121990</code></div>
-            <div style="margin-top: 4px;">👤 <strong>সাধারণ অ্যাডমিন:</strong> <code>admin@cfclub.org</code> | পাসওয়ার্ড: <code>password123</code></div>
-        </div>
 
     </div>
 </div>

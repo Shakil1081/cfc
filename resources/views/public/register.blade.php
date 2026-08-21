@@ -4,46 +4,18 @@
 
 @section('content')
 <!-- Hero Header -->
-<section class="hero-banner">
+<section class="hero-banner" style="padding: 28px 0 36px 0;">
     <div class="container hero-content">
         <div class="hero-badge">🌿 স্বাস্থ্যই সম্পদ — সুস্থ থাকুন, প্রাণবন্ত থাকুন</div>
-        <h1 class="hero-title">CF Club (Community Fitness Club)</h1>
-        <p class="hero-subtitle">চন্দ্রিমা ফিটনেস ক্লাব — স্থায়ী সদস্যপদ অনলাইন রেজিস্ট্রেশন পোর্টাল</p>
-        <div class="hero-quote">
+        <div class="hero-quote" style="margin-top: 10px;">
             “সুস্থ শরীর, সুন্দর মন, ঐক্যবদ্ধ সমাজ।” • <em>"Healthy Body, Positive Mind, United Community."</em>
         </div>
     </div>
 </section>
 
 <!-- Registration Container -->
-<div class="container" style="margin-bottom: 60px;">
+<div class="container" style="max-width: 900px; margin: -20px auto 60px auto;">
     
-    <!-- COMMUNITY NOTICE BOARD (কমিউনিটি নোটিশ ও দিকনির্দেশনা) -->
-    <div class="community-notice-card">
-        <div class="notice-card-header">
-            <span style="font-size: 22px;">📢</span>
-            <h3 class="notice-card-title">কমিউনিটি নোটিশ ও গুরুত্বপূর্ণ ঘোষণা (Community Notices)</h3>
-        </div>
-        <ul class="notice-card-list">
-            <li>
-                <span>🕒</span>
-                <span><strong>ক্লাব সময়সূচী:</strong> সকাল শিফট (৬:০০ - ১০:০০) • দুপুর লেডিস শিফট (১২:০০ - ৪:০০) • বিকাল/সন্ধ্যা শিফট (৫:০০ - ১০:০০)।</span>
-            </li>
-            <li>
-                <span>🌿</span>
-                <span><strong>উন্মুক্ত অংশগ্রহণ:</strong> CF Club একটি সম্পূর্ণ স্বেচ্ছাসেবী ফিটনেস ক্লাব—এখানে সকল ধর্ম, বর্ণ, পেশা ও বয়সের মানুষ স্বাগত।</span>
-            </li>
-            <li>
-                <span>🪪</span>
-                <span><strong>আইডি কার্ড নীতিমালা:</strong> অনলাইনে আবেদন জমা দেওয়ার পর ক্লাবের অফিসে তথ্য যাচাই শেষে অফিসিয়াল <strong>CF Club ID Card</strong> প্রদান করা হবে।</span>
-            </li>
-            <li>
-                <span>💡</span>
-                <span><strong>মোবাইল ইউজারদের জন্য:</strong> মোবাইল নম্বরটিই আপনার লগইন আইডি হিসেবে কাজ করবে। নিচের ফরমে একটি সহজ পাসওয়ার্ড সেট করে রাখুন।</span>
-            </li>
-        </ul>
-    </div>
-
     <!-- MAIN REGISTRATION FORM CARD -->
     <div class="form-card">
         
@@ -111,8 +83,8 @@
 
                 <div class="col-4">
                     <div class="input-group">
-                        <label class="input-label">জন্ম তারিখ</label>
-                        <input type="date" name="dob" class="input-control" value="{{ old('dob') }}">
+                        <label class="input-label">জন্ম তারিখ (Date of Birth) <span class="required">*</span></label>
+                        <input type="date" name="dob" class="input-control @error('dob') is-invalid @enderror" value="{{ old('dob') }}" required>
                     </div>
                 </div>
 
@@ -273,72 +245,9 @@
                 </div>
             </div>
 
-            <!-- SECTION 4: Membership Type & Shift (Mobile Touch Friendly) -->
+            <!-- SECTION 4: Rules, Declaration & Consent -->
             <div class="form-section-header">
                 <div class="section-num">৪</div>
-                <h3 class="section-title-text">সদস্যপদের ধরন ও শিফট (Shift Selection)</h3>
-            </div>
-
-            <div style="margin-bottom: 16px;">
-                <label class="input-label" style="margin-bottom: 8px; display: block;">পছন্দের শিফট স্পর্শ করে নির্বাচন করুন <span class="required">*</span></label>
-                <div class="shift-grid">
-                    <label class="shift-card {{ old('shift', 'morning') == 'morning' ? 'selected' : '' }}" onclick="selectShift(this)">
-                        <input type="radio" name="shift" value="morning" {{ old('shift', 'morning') == 'morning' ? 'checked' : '' }} required>
-                        <div class="shift-title">🌅 সকাল (Morning)</div>
-                        <div class="shift-time">⏰ সময়: ০৬:০০ - ১০:০০</div>
-                    </label>
-
-                    <label class="shift-card {{ old('shift') == 'ladies' ? 'selected' : '' }}" onclick="selectShift(this)">
-                        <input type="radio" name="shift" value="ladies" {{ old('shift') == 'ladies' ? 'checked' : '' }}>
-                        <div class="shift-title">☀️ দুপুর - লেডিস (Ladies)</div>
-                        <div class="shift-time">⏰ সময়: ১২:০০ - ০৪:০০</div>
-                    </label>
-
-                    <label class="shift-card {{ old('shift') == 'evening' ? 'selected' : '' }}" onclick="selectShift(this)">
-                        <input type="radio" name="shift" value="evening" {{ old('shift') == 'evening' ? 'checked' : '' }}>
-                        <div class="shift-title">🌆 বিকেল/সন্ধ্যা (Evening)</div>
-                        <div class="shift-time">⏰ সময়: ০৫:০০ - ১০:০০</div>
-                    </label>
-                </div>
-            </div>
-
-            <!-- Membership Fee & Payment Notice -->
-            <div style="background: #fef3c7; border: 1.5px solid #fde68a; border-radius: var(--radius-md); padding: 14px 16px; margin-bottom: 20px;">
-                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
-                    <span style="font-size: 13px; color: #92400e; font-weight: 700;">🏆 স্থায়ী সদস্যপদ (Permanent Membership)</span>
-                    <strong style="font-size: 16px; color: #b45309;">ফি: ৳ ১,০০০</strong>
-                </div>
-                <div style="font-size: 12px; color: #78350f; line-height: 1.4;">
-                    ℹ️ <strong>পেমেন্ট নির্দেশনা:</strong> অনলাইনে আবেদন জমা দেওয়ার পর ক্লাবের অফিসে তথ্য যাচাইয়ের সময় সদস্যপদ ফি পরিশোধ ও রসিদ প্রদান করা হবে।
-                </div>
-            </div>
-
-            <!-- SECTION 5: Account Password (for Member Login) -->
-            <div class="form-section-header">
-                <div class="section-num">৫</div>
-                <h3 class="section-title-text">সদস্য একাউন্ট ও পাসওয়ার্ড (Account Password)</h3>
-            </div>
-
-            <div class="form-grid" style="margin-bottom: 20px;">
-                <div class="col-6">
-                    <div class="input-group">
-                        <label class="input-label">লগইন পাসওয়ার্ড (Password) <span class="required">*</span></label>
-                        <input type="password" name="password" class="input-control @error('password') is-invalid @enderror" placeholder="কমপক্ষে ৬ অক্ষর লিখুন">
-                        <span class="input-help">পরবর্তীতে আইডি কার্ড ও প্রোফাইল দেখতে এই পাসওয়ার্ড লাগবে</span>
-                    </div>
-                </div>
-
-                <div class="col-6">
-                    <div class="input-group">
-                        <label class="input-label">পাসওয়ার্ড নিশ্চিত করুন (Confirm Password) <span class="required">*</span></label>
-                        <input type="password" name="password_confirmation" class="input-control" placeholder="পুনরায় পাসওয়ার্ড লিখুন">
-                    </div>
-                </div>
-            </div>
-
-            <!-- SECTION 6: Rules, Declaration & Consent -->
-            <div class="form-section-header">
-                <div class="section-num">৬</div>
                 <h3 class="section-title-text">অঙ্গীকারনামা ও সম্মতি (Rules & Consent)</h3>
             </div>
 
@@ -385,13 +294,6 @@
 
 @section('scripts')
 <script>
-function selectShift(card) {
-    document.querySelectorAll('.shift-card').forEach(c => c.classList.remove('selected'));
-    card.classList.add('selected');
-    const radio = card.querySelector('input[type="radio"]');
-    if (radio) radio.checked = true;
-}
-
 // Live Mobile Photo Preview
 function previewMobilePhoto(input) {
     if (input.files && input.files[0]) {

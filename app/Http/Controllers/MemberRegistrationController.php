@@ -47,7 +47,7 @@ class MemberRegistrationController extends Controller
             'name_en' => 'required|string|max:255',
             'father_husband_name' => 'nullable|string|max:255',
             'mother_name' => 'nullable|string|max:255',
-            'dob' => 'nullable|date',
+            'dob' => 'required|date',
             'blood_group' => 'nullable|string|max:10',
             'nid_passport' => 'nullable|string|max:50',
             'occupation' => 'nullable|string|max:255',
@@ -68,11 +68,8 @@ class MemberRegistrationController extends Controller
             'has_medical_issue' => 'nullable|in:0,1,yes,no',
             'medical_issue_details' => 'nullable|string|max:1000',
 
-            // 4. Membership & Shift
-            'shift' => 'required|in:morning,ladies,evening',
-
-            // 5. Account Password (for Member Dashboard login)
-            'password' => 'nullable|string|min:6|confirmed',
+            // 4. Membership
+            'shift' => 'nullable|in:morning,ladies,evening',
 
             // Photo & Consent
             'photo' => 'nullable|image|mimes:jpeg,png,jpg,webp|max:3072',
@@ -94,9 +91,9 @@ class MemberRegistrationController extends Controller
 
         $hasMedical = ($request->input('has_medical_issue') == '1' || $request->input('has_medical_issue') == 'yes');
 
-        // Create or Link User Account for Member Login
+        // Create or Link User Account for Member Login (Initial password set to phone number; activated upon verification)
         $userEmail = $validated['email'] ?? ($validated['phone'] . '@cfclub.local');
-        $rawPassword = $validated['password'] ?? $validated['phone']; // Use custom password or phone as default password
+        $rawPassword = $validated['phone']; // Default password is phone number
         
         $user = User::where('email', $userEmail)->orWhere('phone', $validated['phone'])->first();
 
@@ -106,7 +103,7 @@ class MemberRegistrationController extends Controller
                 'email' => $userEmail,
                 'phone' => $validated['phone'],
                 'role' => 'member',
-                'is_active' => true,
+                'is_active' => false, // Activated when verified
                 'password' => Hash::make($rawPassword),
             ]);
 
@@ -140,7 +137,7 @@ class MemberRegistrationController extends Controller
             'has_medical_issue' => $hasMedical,
             'medical_issue_details' => $hasMedical ? ($validated['medical_issue_details'] ?? null) : null,
             'membership_type' => 'Permanent Membership',
-            'shift' => $validated['shift'],
+            'shift' => $validated['shift'] ?? 'morning',
             'membership_fee' => 1000.00,
             'paid_amount' => 0.00, // Admin will verify and approve
             'paid_amount_words' => null,
@@ -150,13 +147,8 @@ class MemberRegistrationController extends Controller
             'rules_agreed' => true,
         ]);
 
-        // Auto login member if not already logged in as admin
-        if (!Auth::check()) {
-            Auth::login($user);
-        }
-
         return redirect()->route('registration.success', ['form_id' => $member->form_id])
-            ->with('success', 'আপনার আবেদনটি সফলভাবে জমা নেওয়া হয়েছে এবং সদস্য অ্যাকাউন্ট তৈরি হয়েছে!');
+            ->with('success', 'আপনার আবেদনটি সফলভাবে জমা নেওয়া হয়েছে! ক্লাবের অফিসে তথ্য যাচাইয়ের পর আপনার সদস্যপদ চূড়ান্ত করা হবে।');
     }
 
     /**
