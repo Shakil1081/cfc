@@ -336,7 +336,7 @@
         </div>
         <div class="photo-box">
           @if($member->photo_path)
-            <img src="{{ asset('storage/' . $member->photo_path) }}" alt="Photo">
+            <img src="{{ $member->photo_url }}" alt="Photo">
           @else
             পাসপোর্ট সাইজের<br>ছবি এখানে<br>সংযুক্ত করুন
           @endif

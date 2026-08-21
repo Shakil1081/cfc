@@ -129,4 +129,16 @@ class Member extends Model
             ],
         };
     }
+
+    /**
+     * Get accessible member photo URL.
+     */
+    public function getPhotoUrlAttribute(): string
+    {
+        if (!empty($this->photo_path)) {
+            return url('media/' . ltrim($this->photo_path, '/'));
+        }
+
+        return "https://ui-avatars.com/api/?name=" . urlencode($this->name_en ?? 'Member') . "&background=059669&color=fff&size=200";
+    }
 }

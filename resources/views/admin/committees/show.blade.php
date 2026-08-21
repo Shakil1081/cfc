@@ -48,9 +48,9 @@
                                 <div style="display: flex; align-items: center; gap: 10px;">
                                     <div style="width: 38px; height: 44px; border-radius: 6px; overflow: hidden; background: #ecfdf5; display: flex; align-items: center; justify-content: center; font-size: 18px; border: 1px solid var(--primary);">
                                         @if($cm->member && $cm->member->photo_path)
-                                            <img src="{{ asset('storage/' . $cm->member->photo_path) }}" alt="Photo" style="width: 100%; height: 100%; object-fit: cover;">
+                                            <img src="{{ $cm->member->photo_url }}" alt="Photo" style="width: 100%; height: 100%; object-fit: cover;">
                                         @else
-                                            👤
+                                            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#059669" stroke-width="1.8"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
                                         @endif
                                     </div>
                                     <div>

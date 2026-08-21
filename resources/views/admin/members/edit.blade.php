@@ -226,11 +226,7 @@
                     <label class="input-label" style="font-weight: 700;">সদস্যের ছবি (Member Photo)</label>
                     <div style="display: flex; align-items: center; gap: 20px; flex-wrap: wrap; margin-top: 8px;">
                         <div style="width: 80px; height: 95px; border-radius: 8px; border: 2px solid var(--border-color); overflow: hidden; background: #e2e8f0; display: flex; align-items: center; justify-content: center;">
-                            @if($member->photo_path)
-                                <img id="memberPhotoPreview" src="{{ asset('storage/' . $member->photo_path) }}" alt="{{ $member->name_bn }}" style="width: 100%; height: 100%; object-fit: cover;">
-                            @else
-                                <img id="memberPhotoPreview" src="https://ui-avatars.com/api/?name={{ urlencode($member->name_en) }}&background=059669&color=fff&size=150" alt="Avatar" style="width: 100%; height: 100%; object-fit: cover;">
-                            @endif
+                            <img id="memberPhotoPreview" src="{{ $member->photo_url }}" alt="{{ $member->name_bn }}" style="width: 100%; height: 100%; object-fit: cover;">
                         </div>
                         <div style="flex: 1; min-width: 240px;">
                             <input type="file" name="photo" id="adminPhotoInput" class="input-control" accept="image/jpeg,image/png,image/jpg,image/webp" onchange="previewAdminPhoto(this)">

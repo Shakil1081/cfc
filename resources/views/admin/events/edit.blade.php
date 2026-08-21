@@ -77,7 +77,7 @@
             <label class="input-label">ইভেন্ট ব্যানার পরিবর্তন (ঐচ্ছিক)</label>
             @if($event->banner_path)
                 <div style="margin-bottom: 8px;">
-                    <img src="{{ asset('storage/' . $event->banner_path) }}" alt="Banner" style="height: 90px; border-radius: 6px;">
+                    <img src="{{ storage_asset($event->banner_path) }}" alt="Banner" style="height: 90px; border-radius: 6px;">
                 </div>
             @endif
             <input type="file" name="banner" class="input-control" accept="image/*">

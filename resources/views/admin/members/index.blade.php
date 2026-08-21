@@ -84,10 +84,10 @@
                     <tr>
                         <td style="width: 50px;">
                             @if($m->photo_path)
-                                <img src="{{ asset('storage/' . $m->photo_path) }}" alt="Photo" style="width: 40px; height: 45px; border-radius: 6px; object-fit: cover; border: 1px solid var(--border-color);">
+                                <img src="{{ $m->photo_url }}" alt="Photo" style="width: 40px; height: 45px; border-radius: 6px; object-fit: cover; border: 1px solid var(--border-color);">
                             @else
                                 <div style="width: 40px; height: 45px; border-radius: 6px; background: #ecfdf5; display: flex; align-items: center; justify-content: center; font-size: 18px;">
-                                    🏃
+                                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#059669" stroke-width="1.8"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
                                 </div>
                             @endif
                         </td>

@@ -36,7 +36,7 @@
                         <!-- Event Banner / Placeholder -->
                         <div style="height: 180px; background: linear-gradient(135deg, #064e3b, #059669); position: relative; overflow: hidden;">
                             @if($event->banner_path)
-                                <img src="{{ asset('storage/' . $event->banner_path) }}" alt="{{ $event->title_bn }}" style="width: 100%; height: 100%; object-fit: cover;">
+                                <img src="{{ storage_asset($event->banner_path) }}" alt="{{ $event->title_bn }}" style="width: 100%; height: 100%; object-fit: cover;">
                             @else
                                 <div style="width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; color: rgba(255,255,255,0.3);">
                                     <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>

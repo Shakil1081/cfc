@@ -33,11 +33,11 @@
     <div>
         <!-- Profile Card -->
         <div style="background: #fff; border: 1px solid var(--border-color); border-radius: var(--radius-lg); padding: 24px; text-align: center; box-shadow: var(--shadow-sm); margin-bottom: 20px;">
-            <div style="width: 140px; height: 160px; border-radius: 12px; border: 3px solid var(--primary); margin: 0 auto 16px auto; overflow: hidden; background: #ecfdf5; display: flex; align-items: center; justify-content: center; font-size: 48px;">
+            <div style="width: 140px; height: 160px; border-radius: 12px; border: 3px solid var(--primary); margin: 0 auto 16px auto; overflow: hidden; background: #ecfdf5; display: flex; align-items: center; justify-content: center;">
                 @if($member->photo_path)
-                    <img src="{{ asset('storage/' . $member->photo_path) }}" alt="Photo" style="width: 100%; height: 100%; object-fit: cover;">
+                    <img src="{{ $member->photo_url }}" alt="Photo" style="width: 100%; height: 100%; object-fit: cover;">
                 @else
-                    🏃
+                    <svg width="60" height="60" viewBox="0 0 24 24" fill="none" stroke="#059669" stroke-width="1.8"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
                 @endif
             </div>
 

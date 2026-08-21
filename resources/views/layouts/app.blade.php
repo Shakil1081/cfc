@@ -16,12 +16,12 @@
     <meta property="og:title" content="@yield('title', setting('meta_title', 'CF Club (সিএফ ক্লাব) - চন্দ্রিমা ফিটনেস ক্লাব'))">
     <meta property="og:description" content="{{ setting('meta_description', 'চন্দ্রিমা ফিটনেস ক্লাব (CF Club) অনলাইন স্থায়ী সদস্যপদ আবেদন ফরম ও তথ্য পোর্টাল।') }}">
     @if(setting('og_image'))
-        <meta property="og:image" content="{{ asset('storage/' . setting('og_image')) }}">
+        <meta property="og:image" content="{{ storage_asset(setting('og_image')) }}">
     @endif
 
     <!-- Dynamic Favicon -->
     @if(setting('site_favicon'))
-        <link rel="icon" type="image/x-icon" href="{{ asset('storage/' . setting('site_favicon')) }}">
+        <link rel="icon" type="image/x-icon" href="{{ storage_asset(setting('site_favicon')) }}">
     @endif
 
     <link rel="stylesheet" href="{{ asset('css/cfclub.css') }}">
@@ -44,7 +44,7 @@
         <div class="container nav-wrap">
             <a href="{{ route('home') }}" class="brand-logo">
                 @if(setting('site_logo'))
-                    <img src="{{ asset('storage/' . setting('site_logo')) }}" alt="Logo" style="height: 38px; width: auto; object-fit: contain; margin-right: 8px;">
+                    <img src="{{ storage_asset(setting('site_logo')) }}" alt="Logo" style="height: 38px; width: auto; object-fit: contain; margin-right: 8px;">
                 @else
                     <div class="brand-icon">
                         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 5v14M18 5v14M2 9h4M18 9h4M2 15h4M18 15h4M6 12h12"/></svg>

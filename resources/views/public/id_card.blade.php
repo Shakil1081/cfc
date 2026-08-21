@@ -260,7 +260,7 @@
       <div class="card-body">
         <div class="avatar-wrap" style="display: flex; align-items: center; justify-content: center;">
           @if($member->photo_path)
-            <img src="{{ asset('storage/' . $member->photo_path) }}" alt="Photo">
+            <img src="{{ $member->photo_url }}" alt="Photo">
           @else
             <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#059669" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
           @endif

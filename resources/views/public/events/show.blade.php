@@ -25,7 +25,7 @@
             <!-- Event Cover Banner -->
             @if($event->banner_path)
                 <div style="border-radius: var(--radius-lg); overflow: hidden; margin-bottom: 24px; box-shadow: var(--shadow-sm); border: 1px solid var(--border-color);">
-                    <img src="{{ asset('storage/' . $event->banner_path) }}" alt="{{ $event->title_bn }}" style="width: 100%; max-height: 380px; object-fit: cover; display: block;">
+                    <img src="{{ storage_asset($event->banner_path) }}" alt="{{ $event->title_bn }}" style="width: 100%; max-height: 380px; object-fit: cover; display: block;">
                 </div>
             @endif
 

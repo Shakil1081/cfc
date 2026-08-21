@@ -35,7 +35,7 @@
                 <div style="display: flex; align-items: center; gap: 14px; margin-top: 6px;">
                     <div style="width: 60px; height: 60px; border-radius: 8px; border: 1.5px dashed #cbd5e1; display: flex; align-items: center; justify-content: center; background: #fff; overflow: hidden;">
                         @if(setting('site_logo'))
-                            <img src="{{ asset('storage/' . setting('site_logo')) }}" alt="Logo" style="max-width: 100%; max-height: 100%; object-fit: contain;">
+                            <img src="{{ storage_asset(setting('site_logo')) }}" alt="Logo" style="max-width: 100%; max-height: 100%; object-fit: contain;">
                         @else
                             <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#059669" stroke-width="2"><path d="M6 5v14M18 5v14M2 9h4M18 9h4M2 15h4M18 15h4M6 12h12"/></svg>
                         @endif
@@ -50,7 +50,7 @@
                 <div style="display: flex; align-items: center; gap: 14px; margin-top: 6px;">
                     <div style="width: 44px; height: 44px; border-radius: 8px; border: 1.5px dashed #cbd5e1; display: flex; align-items: center; justify-content: center; background: #fff; overflow: hidden;">
                         @if(setting('site_favicon'))
-                            <img src="{{ asset('storage/' . setting('site_favicon')) }}" alt="Favicon" style="max-width: 100%; max-height: 100%; object-fit: contain;">
+                            <img src="{{ storage_asset(setting('site_favicon')) }}" alt="Favicon" style="max-width: 100%; max-height: 100%; object-fit: contain;">
                         @else
                             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#059669" stroke-width="2"><path d="M6 5v14M18 5v14M2 9h4M18 9h4M2 15h4M18 15h4M6 12h12"/></svg>
                         @endif
@@ -125,7 +125,7 @@
             <div style="display: flex; align-items: center; gap: 16px; margin-top: 6px;">
                 <div style="width: 100px; height: 55px; border-radius: 6px; border: 1px dashed #cbd5e1; display: flex; align-items: center; justify-content: center; background: #fff; overflow: hidden;">
                     @if(setting('og_image'))
-                        <img src="{{ asset('storage/' . setting('og_image')) }}" alt="OG Image" style="width: 100%; height: 100%; object-fit: cover;">
+                        <img src="{{ storage_asset(setting('og_image')) }}" alt="OG Image" style="width: 100%; height: 100%; object-fit: cover;">
                     @else
                         <span style="font-size: 11px; color: #94a3b8;">1200x630</span>
                     @endif

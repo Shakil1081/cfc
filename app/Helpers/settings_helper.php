@@ -15,3 +15,20 @@ if (!function_exists('setting')) {
         return Setting::get($key, $default);
     }
 }
+
+if (!function_exists('storage_asset')) {
+    /**
+     * Return safe public media URL for uploaded files (works across all hosting environments)
+     *
+     * @param string|null $path
+     * @return string|null
+     */
+    function storage_asset(?string $path)
+    {
+        if (empty($path)) {
+            return null;
+        }
+
+        return url('media/' . ltrim($path, '/'));
+    }
+}

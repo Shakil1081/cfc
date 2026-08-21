@@ -55,7 +55,7 @@
                             <div style="font-size: 11.5px; color: #3b82f6;">ডাউনলোড বা ফুল সাইজে দেখতে লিংকে ক্লিক করুন</div>
                         </div>
                     </div>
-                    <a href="{{ asset('storage/' . $complaint->attachment_path) }}" target="_blank" class="btn btn-primary btn-sm">
+                    <a href="{{ storage_asset($complaint->attachment_path) }}" target="_blank" class="btn btn-primary btn-sm">
                         সংযুক্তি দেখুন ↗
                     </a>
                 </div>

@@ -10,7 +10,7 @@
             <div style="display: flex; align-items: center; gap: 20px;">
                 <div style="width: 80px; height: 90px; border-radius: 12px; border: 3px solid #fff; overflow: hidden; background: #ecfdf5; display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 12px rgba(0,0,0,0.15);">
                     @if($member->photo_path)
-                        <img src="{{ asset('storage/' . $member->photo_path) }}" alt="Photo" style="width: 100%; height: 100%; object-fit: cover;">
+                        <img src="{{ $member->photo_url }}" alt="Photo" style="width: 100%; height: 100%; object-fit: cover;">
                     @else
                         <svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="#059669" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
                     @endif
