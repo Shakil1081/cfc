@@ -267,7 +267,7 @@
                 <label class="consent-item">
                     <input type="checkbox" name="terms_accepted" value="1" {{ old('terms_accepted') ? 'checked' : '' }} required>
                     <span class="consent-text">
-                        আমি নির্দেশনাগুলো পড়েছি ও বুঝেছি। / <em>I have read and understood the participation guidelines.</em> <span class="required">*</span>
+                        আমি <a href="{{ route('guidelines') }}" target="_blank" style="color: var(--primary); font-weight: 700; text-decoration: underline;">নির্দেশনাগুলো</a> পড়েছি ও বুঝেছি। / <em>I have read and understood the <a href="{{ route('guidelines') }}" target="_blank" style="color: var(--primary); font-weight: 700; text-decoration: underline;">participation guidelines</a>.</em> <span class="required">*</span>
                     </span>
                 </label>
 
