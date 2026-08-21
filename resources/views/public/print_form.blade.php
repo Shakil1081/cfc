@@ -329,12 +329,18 @@
         <div class="tagline">স্বাস্থ্যই সম্পদ — সুস্থ থাকুন, প্রাণবন্ত থাকুন</div>
         <div class="address">এভিনিউ-০১, গ্রীন সিটি, মোহাম্মদপুর, ঢাকা-১২০৭</div>
       </div>
-      <div class="photo-box">
-        @if($member->photo_path)
-          <img src="{{ asset('storage/' . $member->photo_path) }}" alt="Photo">
-        @else
-          পাসপোর্ট সাইজের<br>ছবি এখানে<br>সংযুক্ত করুন
-        @endif
+      <div style="display: flex; gap: 12px; align-items: center;">
+        <div style="text-align: center;">
+          <img src="https://api.qrserver.com/v1/create-qr-code/?size=150x150&data={{ urlencode(route('id.card', $member->member_id ?? $member->form_id)) }}" alt="QR Code" style="width: 82px; height: 82px; display: block; border: 1px solid #c2d9cc; padding: 2px; border-radius: 4px; background: #fff;">
+          <span style="font-size: 9px; color: var(--text-muted); font-weight: 600; display: block; margin-top: 2px;">অনলাইন যাচাই</span>
+        </div>
+        <div class="photo-box">
+          @if($member->photo_path)
+            <img src="{{ asset('storage/' . $member->photo_path) }}" alt="Photo">
+          @else
+            পাসপোর্ট সাইজের<br>ছবি এখানে<br>সংযুক্ত করুন
+          @endif
+        </div>
       </div>
     </div>
 

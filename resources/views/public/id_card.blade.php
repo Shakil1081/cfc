@@ -313,14 +313,16 @@
           </ul>
         </div>
 
-        <div>
-          <div class="qr-mock">
-            [ QR Code ]<br>
+        <div style="text-align: center; margin: 8px 0 6px 0;">
+          <div style="display: inline-block; padding: 4px; background: #ffffff; border: 1.5px solid #cbd5e1; border-radius: 6px; box-shadow: 0 1px 3px rgba(0,0,0,0.08);">
+            <img src="https://api.qrserver.com/v1/create-qr-code/?size=150x150&data={{ urlencode(route('id.card', $member->member_id ?? $member->form_id)) }}" alt="QR Code" style="width: 72px; height: 72px; display: block;">
+          </div>
+          <div style="font-size: 10px; font-weight: 700; color: #0f172a; margin-top: 3px; letter-spacing: 0.5px;">
             {{ $member->member_id ?? $member->form_id }}
           </div>
-          <div style="font-size: 9.5px; color: #64748b; text-align: center; margin-top: 4px;">
+          <div style="font-size: 9px; color: #64748b; text-align: center; margin-top: 2px;">
             অনুমোদনকারী: সিএফ ক্লাব কার্যনির্বাহী পরিষদ<br>
-            📍 গ্রীন সিটি, মোহাম্মদপুর, ঢাকা-১২০৭
+            গ্রীন সিটি, মোহাম্মদপুর, ঢাকা-১২০৭
           </div>
         </div>
 
@@ -334,8 +336,13 @@
   </div>
 
   <div class="btn-bar">
-    <button class="btn btn-primary" onclick="window.print()">🖨️ প্রিন্ট করুন (Print ID Card)</button>
-    <a href="{{ route('home') }}" class="btn btn-secondary">🏠 মূল পাতায় ফিরে যান</a>
+    <button class="btn btn-primary" onclick="window.print()" style="display: inline-flex; align-items: center; gap: 6px;">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+      প্রিন্ট করুন (Print ID Card)
+    </button>
+    <a href="{{ route('home') }}" class="btn btn-secondary">
+      মূল পাতায় ফিরে যান
+    </a>
   </div>
 
 </body>
