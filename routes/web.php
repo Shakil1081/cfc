@@ -60,7 +60,7 @@ Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 Route::middleware(['auth'])->prefix('member')->name('member.')->group(function () {
     Route::get('/dashboard', [MemberDashboardController::class, 'dashboard'])->name('dashboard');
     Route::get('/profile', [MemberDashboardController::class, 'profile'])->name('profile');
-    Route::post('/profile', [MemberDashboardController::class, 'updateProfile'])->name('profile.update');
+    Route::match(['post', 'put'], '/profile', [MemberDashboardController::class, 'updateProfile'])->name('profile.update');
     Route::post('/change-password', [MemberDashboardController::class, 'changePassword'])->name('password.change');
 });
 
