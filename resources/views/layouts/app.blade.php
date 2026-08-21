@@ -141,9 +141,6 @@
                     <h4 style="color: #fff; margin-bottom: 12px; font-size: 15px;">গুরুত্বপূর্ণ লিংক</h4>
                     <ul style="list-style: none; display: flex; flex-direction: column; gap: 8px;">
                         <li><a href="{{ route('home') }}" style="color: #94a3b8;">সদস্যপদ রেজিস্ট্রেশন</a></li>
-                        <li><a href="{{ route('events.index') }}" style="color: #94a3b8;">ক্লাব ইভেন্ট ও তহবিল</a></li>
-                        <li><a href="{{ route('committees.index') }}" style="color: #94a3b8;">ক্লাব পরিচালনা কমিটি</a></li>
-                        <li><a href="{{ route('committee.apply') }}" style="color: #94a3b8;">কমিটি সদস্যপদ আবেদন</a></li>
                         <li><a href="{{ route('guidelines') }}" style="color: #94a3b8;">নিয়ম ও নিরাপত্তা নির্দেশিকা</a></li>
                         <li><a href="{{ route('status.check') }}" style="color: #94a3b8;">সদস্যপদ স্ট্যাটাস যাচাই</a></li>
                         <li><a href="{{ route('complaints.index') }}" style="color: #94a3b8;">অভিযোগ ও পরামর্শ বক্স</a></li>
