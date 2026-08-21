@@ -77,6 +77,21 @@ class MemberRegistrationController extends Controller
             'rules_agreed' => 'required|accepted',
         ]);
 
+        // Uniqueness Check: Ensure unique registration with Name, Mobile (Phone), and Date of Birth
+        $existingMember = Member::where('phone', $validated['phone'])
+            ->where(function ($q) use ($validated) {
+                $q->whereDate('dob', $validated['dob'])
+                  ->orWhere('name_bn', $validated['name_bn'])
+                  ->orWhere('name_en', $validated['name_en']);
+            })
+            ->first();
+
+        if ($existingMember) {
+            return back()->withInput()->withErrors([
+                'phone' => "এই নাম, মোবাইল নম্বর ({$validated['phone']}) ও জন্ম তারিখ দিয়ে ইতোমধ্যে একটি আবেদন (ফর্ম আইডি: {$existingMember->form_id}) নিবন্ধিত রয়েছে। আপনি 'স্ট্যাটাস যাচাই' পেজে গিয়ে স্ট্যাটাস দেখতে পারেন।",
+            ]);
+        }
+
         // Generate Sequential Unique Form ID: CFC-2026-XXXX
         $year = date('Y');
         $lastMember = Member::latest('id')->first();
