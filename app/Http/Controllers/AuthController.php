@@ -21,6 +21,21 @@ class AuthController extends Controller
     }
 
     /**
+     * Show dedicated Admin login form.
+     */
+    public function showAdminLoginForm()
+    {
+        if (Auth::check()) {
+            $user = Auth::user();
+            if ($user->isAdmin() || $user->isSuperAdmin() || $user->hasRole('verifier')) {
+                return redirect()->route('admin.dashboard');
+            }
+            return redirect()->route('member.dashboard');
+        }
+        return view('admin.auth.login');
+    }
+
+    /**
      * Handle user/admin login request.
      */
     public function login(Request $request)
@@ -68,18 +83,53 @@ class AuthController extends Controller
     }
 
     /**
+     * Handle dedicated Admin login request.
+     */
+    public function adminLogin(Request $request)
+    {
+        $request->validate([
+            'email' => 'required|string',
+            'password' => 'required|string',
+        ]);
+
+        $email = trim($request->input('email'));
+        $password = $request->input('password');
+
+        $user = User::where('email', $email)
+            ->orWhere('phone', $email)
+            ->first();
+
+        if ($user && Auth::attempt(['email' => $user->email, 'password' => $password], $request->filled('remember'))) {
+            if (!$user->isAdmin() && !$user->isSuperAdmin() && !$user->hasRole('verifier')) {
+                Auth::logout();
+                return back()->withErrors([
+                    'email' => 'এই পোর্টালে প্রবেশের জন্য আপনার প্রশাসনিক পারমিশন নেই।',
+                ])->onlyInput('email');
+            }
+
+            $request->session()->regenerate();
+            return redirect()->route('admin.dashboard')
+                ->with('success', 'স্বাগতম, ' . $user->name . '! অ্যাডমিন প্যানেলে সফলভাবে প্রবেশ করেছেন।');
+        }
+
+        return back()->withErrors([
+            'email' => 'প্রদত্ত অ্যাডমিন ইমেইল অথবা পাসওয়ার্ড সঠিক নয়।',
+        ])->onlyInput('email');
+    }
+
+    /**
      * Redirect authenticated user based on their role.
      */
     protected function redirectAuthenticatedUser($user)
     {
-        if ($user->isAdmin() || $user->hasRole('super_admin') || $user->hasRole('admin') || $user->hasRole('verifier')) {
+        if ($user->isAdmin() || $user->isSuperAdmin() || $user->hasRole('verifier')) {
             return redirect()->intended(route('admin.dashboard'));
         }
         return redirect()->intended(route('member.dashboard'));
     }
 
     /**
-     * Handle logout.
+     * Handle user logout.
      */
     public function logout(Request $request)
     {
@@ -89,5 +139,18 @@ class AuthController extends Controller
 
         return redirect()->route('login')
             ->with('success', 'আপনি সফলভাবে লগআউট করেছেন।');
+    }
+
+    /**
+     * Handle admin logout.
+     */
+    public function adminLogout(Request $request)
+    {
+        Auth::logout();
+        $request->session()->invalidate();
+        $request->session()->regenerateToken();
+
+        return redirect()->route('admin.login')
+            ->with('success', 'অ্যাডমিন অ্যাকাউন্ট থেকে সফলভাবে লগআউট করা হয়েছে।');
     }
 }
