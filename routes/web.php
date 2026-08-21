@@ -134,3 +134,27 @@ Route::prefix('cpanel-deploy')->name('cpanel.')->group(function () {
     Route::post('/storage-link', [\App\Http\Controllers\CpanelDeployController::class, 'storageLink'])->name('storage-link');
     Route::post('/optimize', [\App\Http\Controllers\CpanelDeployController::class, 'optimize'])->name('optimize');
 });
+
+// Safe Storage Fallback Route (Guarantees photos & uploads always serve 200 OK without 403 Forbidden on cPanel)
+Route::get('/storage/{path}', function ($path) {
+    $filePath = storage_path('app/public/' . $path);
+    if (!file_exists($filePath)) {
+        abort(404);
+    }
+    
+    $mimeType = match (strtolower(pathinfo($filePath, PATHINFO_EXTENSION))) {
+        'jpg', 'jpeg' => 'image/jpeg',
+        'png' => 'image/png',
+        'gif' => 'image/gif',
+        'webp' => 'image/webp',
+        'svg' => 'image/svg+xml',
+        'pdf' => 'application/pdf',
+        'ico' => 'image/x-icon',
+        default => @mime_content_type($filePath) ?: 'application/octet-stream',
+    };
+
+    return response()->file($filePath, [
+        'Content-Type' => $mimeType,
+        'Cache-Control' => 'public, max-age=31536000',
+    ]);
+})->where('path', '.*')->name('storage.fallback');

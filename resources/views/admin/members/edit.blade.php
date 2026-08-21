@@ -220,6 +220,26 @@
                 </div>
             </div>
 
+            <!-- Member Photo Upload & Preview -->
+            <div class="col-12">
+                <div class="input-group" style="background: #f8fafc; border: 1.5px dashed var(--border-color); border-radius: var(--radius-md); padding: 18px;">
+                    <label class="input-label" style="font-weight: 700;">সদস্যের ছবি (Member Photo)</label>
+                    <div style="display: flex; align-items: center; gap: 20px; flex-wrap: wrap; margin-top: 8px;">
+                        <div style="width: 80px; height: 95px; border-radius: 8px; border: 2px solid var(--border-color); overflow: hidden; background: #e2e8f0; display: flex; align-items: center; justify-content: center;">
+                            @if($member->photo_path)
+                                <img id="memberPhotoPreview" src="{{ asset('storage/' . $member->photo_path) }}" alt="{{ $member->name_bn }}" style="width: 100%; height: 100%; object-fit: cover;">
+                            @else
+                                <img id="memberPhotoPreview" src="https://ui-avatars.com/api/?name={{ urlencode($member->name_en) }}&background=059669&color=fff&size=150" alt="Avatar" style="width: 100%; height: 100%; object-fit: cover;">
+                            @endif
+                        </div>
+                        <div style="flex: 1; min-width: 240px;">
+                            <input type="file" name="photo" id="adminPhotoInput" class="input-control" accept="image/jpeg,image/png,image/jpg,image/webp" onchange="previewAdminPhoto(this)">
+                            <span class="input-help" style="margin-top: 4px; display: block;">নতুন পাসপোর্ট সাইজ রঙিন ছবি নির্বাচন করুন (JPG, PNG, WebP - সর্বোচ্চ 3MB)। নির্বাচন করলে পূর্বের ছবি প্রতিস্থাপিত হবে।</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
             <div class="col-12">
                 <div class="input-group">
                     <label class="input-label">অ্যাডমিন নোটস (অভ্যন্তরীণ মন্তব্য)</label>
@@ -237,4 +257,18 @@
 
     </form>
 </div>
+@endsection
+
+@section('scripts')
+<script>
+function previewAdminPhoto(input) {
+    if (input.files && input.files[0]) {
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            document.getElementById('memberPhotoPreview').src = e.target.result;
+        };
+        reader.readAsDataURL(input.files[0]);
+    }
+}
+</script>
 @endsection
