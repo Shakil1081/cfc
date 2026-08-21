@@ -1,9 +1,11 @@
 <?php
 
 use App\Http\Controllers\AdminCommitteeController;
+use App\Http\Controllers\AdminComplaintController;
 use App\Http\Controllers\AdminController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\CommitteeController;
+use App\Http\Controllers\ComplaintController;
 use App\Http\Controllers\MemberDashboardController;
 use App\Http\Controllers\MemberRegistrationController;
 use Illuminate\Support\Facades\Auth;
@@ -24,6 +26,12 @@ Route::get('/status', [MemberRegistrationController::class, 'status'])->name('st
 Route::post('/status', [MemberRegistrationController::class, 'status'])->name('status.query');
 Route::get('/guidelines', [MemberRegistrationController::class, 'guidelines'])->name('guidelines');
 
+// Public Complaints & Feedback Portal
+Route::get('/complaints', [ComplaintController::class, 'index'])->name('complaints.index');
+Route::post('/complaints', [ComplaintController::class, 'store'])->name('complaints.store');
+Route::get('/complaints/track', [ComplaintController::class, 'track'])->name('complaints.track');
+Route::get('/complaints/lookup-member', [ComplaintController::class, 'memberLookup'])->name('complaints.lookup.member');
+
 // Printable Form & Digital ID Card
 Route::get('/print-form/{form_id}', [MemberRegistrationController::class, 'printForm'])->name('print.form');
 Route::get('/id-card/{id}', [MemberRegistrationController::class, 'idCard'])->name('id.card');
@@ -38,35 +46,29 @@ Route::get('/committee/apply/success/{app_no}', [CommitteeController::class, 'ap
 // Unified Authentication Routes
 Route::get('/login', [AuthController::class, 'showLoginForm'])->name('login');
 Route::post('/login', [AuthController::class, 'login'])->name('login.submit');
-Route::get('/admin/login', [AuthController::class, 'showLoginForm'])->name('admin.login');
-Route::post('/admin/login', [AuthController::class, 'login'])->name('admin.login.submit');
 Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
-Route::post('/admin/logout', [AuthController::class, 'logout'])->name('admin.logout');
 
-// Authenticated Route Redirection
-Route::get('/dashboard', function () {
-    if (!Auth::check()) return redirect()->route('login');
-    $user = Auth::user();
-    if ($user->isAdmin() || $user->hasRole('super_admin') || $user->hasRole('admin') || $user->hasRole('verifier')) {
-        return redirect()->route('admin.dashboard');
-    }
-    return redirect()->route('member.dashboard');
-})->middleware('auth')->name('dashboard');
-
-// Member Protected Portal Routes
+// Member Portal Protected Routes (For logged-in members)
 Route::middleware(['auth'])->prefix('member')->name('member.')->group(function () {
-    Route::get('/dashboard', [MemberDashboardController::class, 'index'])->name('dashboard');
+    Route::get('/dashboard', [MemberDashboardController::class, 'dashboard'])->name('dashboard');
     Route::get('/profile', [MemberDashboardController::class, 'profile'])->name('profile');
-    Route::put('/profile', [MemberDashboardController::class, 'updateProfile'])->name('profile.update');
-    Route::put('/password', [MemberDashboardController::class, 'updatePassword'])->name('password.update');
+    Route::post('/profile', [MemberDashboardController::class, 'updateProfile'])->name('profile.update');
+    Route::post('/change-password', [MemberDashboardController::class, 'changePassword'])->name('password.change');
 });
 
-// Admin Protected Routes
-Route::middleware(['auth'])->prefix('admin')->name('admin.')->group(function () {
-    Route::get('/', [AdminController::class, 'dashboard'])->name('index');
+// Admin Authentication Routes
+Route::prefix('admin')->name('admin.')->group(function () {
+    Route::get('/login', [AuthController::class, 'showAdminLoginForm'])->name('login');
+    Route::post('/login', [AuthController::class, 'adminLogin'])->name('login.submit');
+    Route::post('/logout', [AuthController::class, 'adminLogout'])->name('logout');
+});
+
+// Admin Panel Routes (Protected by auth and role)
+Route::middleware(['auth', 'role:super_admin|admin|verifier'])->prefix('admin')->name('admin.')->group(function () {
     Route::get('/dashboard', [AdminController::class, 'dashboard'])->name('dashboard');
-    
-    // Members Management & Verification
+    Route::get('/', [AdminController::class, 'dashboard'])->name('index');
+
+    // Member Management & Verification System
     Route::get('/members', [AdminController::class, 'members'])->name('members.index');
     Route::get('/members/{id}', [AdminController::class, 'show'])->name('members.show');
     Route::get('/members/{id}/edit', [AdminController::class, 'edit'])->name('members.edit');
@@ -85,6 +87,12 @@ Route::middleware(['auth'])->prefix('admin')->name('admin.')->group(function () 
     Route::delete('/committees/{id}/members/{member_id}', [AdminCommitteeController::class, 'removeMember'])->name('committees.members.remove');
     Route::get('/committee-applications', [AdminCommitteeController::class, 'applications'])->name('committee.applications');
     Route::post('/committee-applications/{id}/approve', [AdminCommitteeController::class, 'approveApplication'])->name('committee.applications.approve');
+
+    // Complaint & Feedback Management
+    Route::get('/complaints', [AdminComplaintController::class, 'index'])->name('complaints.index');
+    Route::get('/complaints/{id}', [AdminComplaintController::class, 'show'])->name('complaints.show');
+    Route::post('/complaints/{id}/status', [AdminComplaintController::class, 'updateStatus'])->name('complaints.status');
+    Route::delete('/complaints/{id}', [AdminComplaintController::class, 'destroy'])->name('complaints.destroy');
 
     // Super Admin: Admin Users & Role Permissions
     Route::get('/users', [AdminController::class, 'users'])->name('users.index');

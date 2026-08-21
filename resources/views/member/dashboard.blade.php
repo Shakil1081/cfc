@@ -51,7 +51,8 @@
                 </div>
             </div>
             @if($member->member_id)
-                <a href="{{ route('id.card', $member->member_id) }}" target="_blank" class="btn btn-primary btn-sm">
+                <a href="{{ route('id.card', $member->member_id) }}" target="_blank" class="btn btn-primary btn-sm" style="display: inline-flex; align-items: center; gap: 6px;">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="18" rx="2"/><circle cx="8" cy="10" r="2"/><line x1="15" y1="9" x2="19" y2="9"/><line x1="15" y1="13" x2="19" y2="13"/><line x1="6" y1="17" x2="18" y2="17"/></svg>
                     দেখুন / প্রিন্ট
                 </a>
             @else
@@ -66,7 +67,8 @@
                 <h3 style="font-size: 18px; color: var(--text-dark); margin: 4px 0;">আবেদন ফরম</h3>
                 <div style="font-size: 13px; color: var(--text-muted);">আইডি: <strong>{{ $member->form_id }}</strong></div>
             </div>
-            <a href="{{ route('print.form', $member->form_id) }}" target="_blank" class="btn btn-outline btn-sm">
+            <a href="{{ route('print.form', $member->form_id) }}" target="_blank" class="btn btn-outline btn-sm" style="display: inline-flex; align-items: center; gap: 6px;">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
                 ডাউনলোড
             </a>
         </div>
@@ -78,7 +80,8 @@
                 <h3 style="font-size: 18px; color: var(--text-dark); margin: 4px 0;">তথ্য আপডেট</h3>
                 <div style="font-size: 13px; color: var(--text-muted);">ঠিকানা, ছবি ও পাসওয়ার্ড</div>
             </div>
-            <a href="{{ route('member.profile') }}" class="btn btn-secondary btn-sm">
+            <a href="{{ route('member.profile') }}" class="btn btn-secondary btn-sm" style="display: inline-flex; align-items: center; gap: 6px;">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
                 সম্পাদনা
             </a>
         </div>

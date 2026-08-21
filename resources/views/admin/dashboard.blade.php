@@ -41,7 +41,9 @@
     </div>
 
     <div class="stat-card">
-        <div class="stat-icon" style="background: #d1fae5; color: #065f46;">🪪</div>
+        <div class="stat-icon" style="background: #d1fae5; color: #065f46;">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="18" rx="2"/><circle cx="8" cy="10" r="2"/><line x1="15" y1="9" x2="19" y2="9"/><line x1="15" y1="13" x2="19" y2="13"/><line x1="6" y1="17" x2="18" y2="17"/></svg>
+        </div>
         <div>
             <div class="stat-val">{{ $stats['id_issued'] }}</div>
             <div class="stat-label">আইডি কার্ড ইস্যু সম্পন্ন</div>

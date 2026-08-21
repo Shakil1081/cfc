@@ -43,6 +43,7 @@
                 <li><a href="{{ route('committees.index') }}" class="nav-link {{ request()->routeIs('committees.*') || request()->routeIs('committee.apply') ? 'active' : '' }}">কমিটিসমূহ</a></li>
                 <li><a href="{{ route('guidelines') }}" class="nav-link {{ request()->routeIs('guidelines') ? 'active' : '' }}">নির্দেশিকা</a></li>
                 <li><a href="{{ route('status.check') }}" class="nav-link {{ request()->routeIs('status.check') ? 'active' : '' }}">স্ট্যাটাস যাচাই</a></li>
+                <li><a href="{{ route('complaints.index') }}" class="nav-link {{ request()->routeIs('complaints.*') ? 'active' : '' }}">অভিযোগ / মতামত</a></li>
                 
                 @auth
                     @if(auth()->user()->isAdmin() || auth()->user()->hasRole('super_admin') || auth()->user()->hasRole('admin') || auth()->user()->hasRole('verifier'))
@@ -117,6 +118,7 @@
                         <li><a href="{{ route('committee.apply') }}" style="color: #94a3b8;">কমিটি সদস্যপদ আবেদন</a></li>
                         <li><a href="{{ route('guidelines') }}" style="color: #94a3b8;">নিয়ম ও নিরাপত্তা নির্দেশিকা</a></li>
                         <li><a href="{{ route('status.check') }}" style="color: #94a3b8;">সদস্যপদ স্ট্যাটাস যাচাই</a></li>
+                        <li><a href="{{ route('complaints.index') }}" style="color: #94a3b8;">অভিযোগ ও পরামর্শ বক্স</a></li>
                         <li><a href="{{ route('login') }}" style="color: #94a3b8;">সদস্য / অ্যাডমিন লগইন</a></li>
                     </ul>
                 </div>
@@ -137,11 +139,56 @@
         </div>
     </footer>
 
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
     <script>
     function toggleMobileNav() {
         const nav = document.getElementById('mainNavLinks');
         nav.classList.toggle('show');
     }
+
+    // SweetAlert2 Toast Configuration
+    const Toast = Swal.mixin({
+        toast: true,
+        position: 'top-end',
+        showConfirmButton: false,
+        timer: 4000,
+        timerProgressBar: true,
+        didOpen: (toast) => {
+            toast.addEventListener('mouseenter', Swal.stopTimer)
+            toast.addEventListener('mouseleave', Swal.resumeTimer)
+        }
+    });
+
+    @if(session('success'))
+        Toast.fire({
+            icon: 'success',
+            title: @json(session('success'))
+        });
+    @endif
+
+    @if(session('info'))
+        Toast.fire({
+            icon: 'info',
+            title: @json(session('info'))
+        });
+    @endif
+
+    @if(session('warning'))
+        Toast.fire({
+            icon: 'warning',
+            title: @json(session('warning'))
+        });
+    @endif
+
+    @if(session('error'))
+        Swal.fire({
+            icon: 'error',
+            title: 'ত্রুটি',
+            text: @json(session('error')),
+            confirmButtonColor: '#059669',
+            confirmButtonText: 'ঠিক আছে'
+        });
+    @endif
     </script>
     @yield('scripts')
 </body>

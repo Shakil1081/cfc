@@ -117,11 +117,14 @@
                             </form>
                         </td>
                         <td style="text-align: right; white-space: nowrap;">
-                            <a href="{{ route('admin.members.show', $m->id) }}" class="btn btn-sm btn-outline" title="বিস্তারিত">👁️</a>
-                            <a href="{{ route('admin.members.edit', $m->id) }}" class="btn btn-sm btn-secondary" title="সম্পাদনা">✏️</a>
-                            <a href="{{ route('print.form', $m->form_id) }}" target="_blank" class="btn btn-sm btn-secondary" title="প্রিন্ট ফরম">📄</a>
+                            <a href="{{ route('admin.members.show', $m->id) }}" class="btn btn-sm btn-outline" title="বিস্তারিত">বিস্তারিত</a>
+                            <a href="{{ route('admin.members.edit', $m->id) }}" class="btn btn-sm btn-secondary" title="সম্পাদনা">সম্পাদনা</a>
+                            <a href="{{ route('print.form', $m->form_id) }}" target="_blank" class="btn btn-sm btn-secondary" title="প্রিন্ট ফরম">ফরম</a>
                             @if($m->member_id)
-                                <a href="{{ route('id.card', $m->member_id) }}" target="_blank" class="btn btn-sm btn-primary" title="আইডি কার্ড">🪪</a>
+                                <a href="{{ route('id.card', $m->member_id) }}" target="_blank" class="btn btn-sm btn-primary" title="আইডি কার্ড" style="display: inline-flex; align-items: center; gap: 4px;">
+                                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="18" rx="2"/><circle cx="8" cy="10" r="2"/><line x1="15" y1="9" x2="19" y2="9"/><line x1="15" y1="13" x2="19" y2="13"/><line x1="6" y1="17" x2="18" y2="17"/></svg>
+                                    কার্ড
+                                </a>
                             @endif
                         </td>
                     </tr>

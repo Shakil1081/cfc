@@ -45,6 +45,11 @@
                             কমিটি আবেদনসমূহ
                         </a>
                     </li>
+                    <li>
+                        <a href="{{ route('admin.complaints.index') }}" class="admin-nav-link {{ request()->routeIs('admin.complaints.*') ? 'active' : '' }}">
+                            অভিযোগ ও মতামত
+                        </a>
+                    </li>
                     
                     @if(auth()->user()->isSuperAdmin())
                         <li>
@@ -106,6 +111,70 @@
 
     </div>
 
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script>
+    // SweetAlert2 Toast Configuration for Admin
+    const Toast = Swal.mixin({
+        toast: true,
+        position: 'top-end',
+        showConfirmButton: false,
+        timer: 4000,
+        timerProgressBar: true,
+        didOpen: (toast) => {
+            toast.addEventListener('mouseenter', Swal.stopTimer)
+            toast.addEventListener('mouseleave', Swal.resumeTimer)
+        }
+    });
+
+    @if(session('success'))
+        Toast.fire({
+            icon: 'success',
+            title: @json(session('success'))
+        });
+    @endif
+
+    @if(session('info'))
+        Toast.fire({
+            icon: 'info',
+            title: @json(session('info'))
+        });
+    @endif
+
+    @if(session('warning'))
+        Toast.fire({
+            icon: 'warning',
+            title: @json(session('warning'))
+        });
+    @endif
+
+    @if(session('error'))
+        Swal.fire({
+            icon: 'error',
+            title: 'ত্রুটি',
+            text: @json(session('error')),
+            confirmButtonColor: '#059669',
+            confirmButtonText: 'ঠিক আছে'
+        });
+    @endif
+
+    // Global helper for delete confirmations
+    function confirmAction(message, callback) {
+        Swal.fire({
+            title: 'আপনি কি নিশ্চিত?',
+            text: message || 'এই কাজটি সম্পন্ন করতে চান?',
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonColor: '#059669',
+            cancelButtonColor: '#dc2626',
+            confirmButtonText: 'হ্যাঁ, নিশ্চিত!',
+            cancelButtonText: 'বাতিল'
+        }).then((result) => {
+            if (result.isConfirmed && typeof callback === 'function') {
+                callback();
+            }
+        });
+    }
+    </script>
     @yield('scripts')
 </body>
 </html>

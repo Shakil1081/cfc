@@ -10,16 +10,19 @@
     </div>
     
     <div style="display: flex; gap: 10px; flex-wrap: wrap;">
-        <a href="{{ route('print.form', $member->form_id) }}" target="_blank" class="btn btn-outline btn-sm">
-            🖨️ প্রিন্ট আবেদন ফরম
+        <a href="{{ route('print.form', $member->form_id) }}" target="_blank" class="btn btn-outline btn-sm" style="display: inline-flex; align-items: center; gap: 6px;">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+            প্রিন্ট ফরম
         </a>
         @if($member->member_id)
-            <a href="{{ route('id.card', $member->member_id) }}" target="_blank" class="btn btn-primary btn-sm">
-                🪪 ডিজিটাল আইডি কার্ড
+            <a href="{{ route('id.card', $member->member_id) }}" target="_blank" class="btn btn-primary btn-sm" style="display: inline-flex; align-items: center; gap: 6px;">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="18" rx="2"/><circle cx="8" cy="10" r="2"/><line x1="15" y1="9" x2="19" y2="9"/><line x1="15" y1="13" x2="19" y2="13"/><line x1="6" y1="17" x2="18" y2="17"/></svg>
+                ডিজিটাল আইডি কার্ড
             </a>
         @endif
-        <a href="{{ route('admin.members.edit', $member->id) }}" class="btn btn-secondary btn-sm">
-            ✏️ তথ্য সম্পাদনা
+        <a href="{{ route('admin.members.edit', $member->id) }}" class="btn btn-secondary btn-sm" style="display: inline-flex; align-items: center; gap: 6px;">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+            তথ্য সম্পাদনা
         </a>
     </div>
 </div>
