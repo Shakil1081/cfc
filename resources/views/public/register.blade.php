@@ -6,7 +6,7 @@
 <!-- Hero Header -->
 <section class="hero-banner" style="padding: 28px 0 36px 0;">
     <div class="container hero-content">
-        <div class="hero-badge">🌿 স্বাস্থ্যই সম্পদ — সুস্থ থাকুন, প্রাণবন্ত থাকুন</div>
+        <div class="hero-badge">স্বাস্থ্যই সম্পদ — সুস্থ থাকুন, প্রাণবন্ত থাকুন</div>
         <div class="hero-quote" style="margin-top: 10px;">
             “সুস্থ শরীর, সুন্দর মন, ঐক্যবদ্ধ সমাজ।” • <em>"Healthy Body, Positive Mind, United Community."</em>
         </div>
@@ -14,7 +14,7 @@
 </section>
 
 <!-- Registration Container -->
-<div class="container" style="max-width: 900px; margin: -20px auto 60px auto;">
+<div class="container" style="max-width: 900px; margin-top: 24px; margin-bottom: 60px;">
     
     <!-- MAIN REGISTRATION FORM CARD -->
     <div class="form-card">
@@ -125,7 +125,9 @@
                         <label class="input-label">পাসপোর্ট সাইজের ছবি (Photo)</label>
                         <div class="photo-uploader-wrap">
                             <div class="photo-preview-box" id="previewContainer">
-                                <span id="previewPlaceholder">📸</span>
+                                <span id="previewPlaceholder">
+                                    <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#64748b" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+                                </span>
                                 <img id="imagePreview" style="display: none;" alt="Preview">
                             </div>
                             <div style="flex: 1;">
@@ -280,10 +282,10 @@
             <!-- Touch-Friendly Submit Bar -->
             <div class="submit-bar-wrap" style="display: flex; justify-content: space-between; align-items: center;">
                 <span style="font-size: 12.5px; color: var(--text-muted);">
-                    🔒 যাচাই শেষে অফিসিয়াল আইডি কার্ড প্রদান করা হবে।
+                    যাচাই শেষে অফিসিয়াল আইডি কার্ড প্রদান করা হবে।
                 </span>
                 <button type="submit" class="btn btn-primary btn-lg">
-                    <span>আবেদন জমা দিন (Submit)</span> 🚀
+                    <span>আবেদন জমা দিন (Submit)</span>
                 </button>
             </div>
 

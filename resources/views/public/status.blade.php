@@ -3,14 +3,14 @@
 @section('title', 'সদস্যপদ আবেদনের স্ট্যাটাস যাচাই - CF Club')
 
 @section('content')
-<section class="hero-banner" style="padding: 36px 0 54px 0;">
+<section class="hero-banner" style="padding: 28px 0 32px 0;">
     <div class="container hero-content">
-        <h1 class="hero-title" style="font-size: 32px;">আবেদনের স্ট্যাটাস যাচাই</h1>
+        <h1 class="hero-title" style="font-size: 30px;">আবেদনের স্ট্যাটাস যাচাই</h1>
         <p class="hero-subtitle">আপনার ফর্ম আইডি (যেমন: CFC-2026-1001) অথবা মোবাইল নম্বর দিয়ে স্ট্যাটাস জানুন</p>
     </div>
 </section>
 
-<div class="container" style="max-width: 800px; margin: -30px auto 60px auto;">
+<div class="container" style="max-width: 800px; margin-top: 24px; margin-bottom: 60px;">
     
     <!-- Search Card -->
     <div class="form-card" style="padding: 30px; margin-bottom: 24px;">
@@ -19,7 +19,7 @@
             <div style="display: flex; gap: 12px;">
                 <input type="text" name="query" class="input-control" placeholder="ফর্ম আইডি (CFC-2026-XXXX) বা মোবাইল নম্বর লিখুন..." value="{{ request('query') }}" required autofocus>
                 <button type="submit" class="btn btn-primary" style="white-space: nowrap;">
-                    🔍 অনুসন্ধান করুন
+                    অনুসন্ধান করুন
                 </button>
             </div>
         </form>
@@ -99,24 +99,23 @@
                 <!-- Actions -->
                 <div style="display: flex; gap: 12px; flex-wrap: wrap;">
                     <a href="{{ route('print.form', $member->form_id) }}" target="_blank" class="btn btn-primary btn-sm">
-                        📄 আবেদন ফর্ম দেখুন / প্রিন্ট করুন
+                        আবেদন ফর্ম দেখুন / প্রিন্ট করুন
                     </a>
                     @if($member->member_id)
                         <a href="{{ route('id.card', $member->member_id) }}" target="_blank" class="btn btn-outline btn-sm">
-                            🪪 ডিজিটাল আইডি কার্ড দেখুন
+                            ডিজিটাল আইডি কার্ড দেখুন
                         </a>
                     @endif
                 </div>
             </div>
         @else
             <div class="form-card" style="text-align: center; padding: 40px;">
-                <div style="font-size: 40px; margin-bottom: 12px;">🔍</div>
                 <h3 style="color: var(--text-dark); margin-bottom: 8px;">কোনো আবেদন খুঁজে পাওয়া যায়নি!</h3>
                 <p style="color: var(--text-muted); margin-bottom: 20px;">
                     আপনার প্রদত্ত অনুসন্ধান তথ্যের সাথে কোনো সদস্য রেকর্ডের মিল নেই। অনুগ্রহ করে ফর্ম আইডি বা মোবাইল নম্বর পুনরায় সঠিক কিনা যাচাই করুন।
                 </p>
                 <a href="{{ route('register') }}" class="btn btn-primary">
-                    নতুন সদস্য আবেদন করুন 🚀
+                    নতুন সদস্য আবেদন করুন
                 </a>
             </div>
         @endif

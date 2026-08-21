@@ -4,21 +4,20 @@
 
 @section('content')
 <!-- Hero Header -->
-<section class="hero-banner">
+<section class="hero-banner" style="padding: 28px 0 34px 0;">
     <div class="container hero-content">
-        <div class="hero-badge">🏛️ ক্লাবের নিবন্ধিত সদস্যদের জন্য কমিটি আবেদন</div>
-        <h1 class="hero-title">CF Club কমিটি সদস্যপদ আবেদন পোর্টাল</h1>
+        <div class="hero-badge">ক্লাবের নিবন্ধিত সদস্যদের জন্য কমিটি আবেদন</div>
+        <h1 class="hero-title" style="font-size: 30px;">CF Club কমিটি সদস্যপদ আবেদন পোর্টাল</h1>
         <p class="hero-subtitle">শুধুমাত্র ক্লাবের নিবন্ধিত ও সক্রিয় সদস্যদের মধ্য থেকে কমিটি ও উপ-কমিটির দায়িত্ব বণ্টন করা হবে</p>
     </div>
 </section>
 
-<div class="container" style="max-width: 760px; margin: -30px auto 60px auto;">
+<div class="container" style="max-width: 760px; margin-top: 24px; margin-bottom: 60px;">
     <div class="form-card">
 
         <!-- Top Header & Policy Notice -->
         <div style="background: #eff6ff; border: 1.5px solid #bfdbfe; border-radius: var(--radius-md); padding: 16px; margin-bottom: 24px;">
             <div style="display: flex; gap: 12px; align-items: flex-start;">
-                <span style="font-size: 24px;">🔒</span>
                 <div style="font-size: 13.5px; color: #1e40af; line-height: 1.5;">
                     <strong>নীতিমালা:</strong> সিএফ ক্লাবের যেকোনো কমিটি বা পরিষদে যুক্ত হতে হলে <strong>অবশ্যই ক্লাবের নিবন্ধিত সদস্য</strong> হতে হবে। আপনার নিবন্ধিত মোবাইল নম্বর বা মেম্বার আইডি দিয়ে নিচে তথ্য যাচাই করুন।
                 </div>
@@ -141,7 +140,7 @@
             <div class="submit-bar-wrap" style="display: flex; justify-content: space-between; align-items: center;">
                 <a href="{{ route('committees.index') }}" style="color: var(--text-muted); font-size: 13.5px;">← কমিটি তালিকা দেখুন</a>
                 <button type="submit" class="btn btn-primary btn-lg" id="submitAppBtn">
-                    <span>কমিটি আবেদন জমা দিন</span> 🚀
+                    <span>কমিটি আবেদন জমা দিন</span>
                 </button>
             </div>
 
@@ -169,7 +168,6 @@ function checkMemberRegistration() {
                 warnBox.style.display = 'none';
                 statusBox.innerHTML = `
                     <div style="background: #ecfdf5; border: 1.5px solid #a7f3d0; border-radius: var(--radius-md); padding: 14px; display: flex; align-items: center; gap: 14px;">
-                        <span style="font-size: 28px;">✅</span>
                         <div>
                             <strong style="color: #065f46; font-size: 15px;">${data.member.name_bn} (${data.member.name_en})</strong>
                             <div style="font-size: 12.5px; color: #047857;">

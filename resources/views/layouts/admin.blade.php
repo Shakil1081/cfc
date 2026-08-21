@@ -15,7 +15,9 @@
         <aside class="admin-sidebar">
             <div>
                 <div class="admin-brand">
-                    <div class="brand-icon" style="width: 36px; height: 36px; font-size: 18px;">🏋️‍♂️</div>
+                    <div class="brand-icon" style="width: 36px; height: 36px;">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 5v14M18 5v14M2 9h4M18 9h4M2 15h4M18 15h4M6 12h12"/></svg>
+                    </div>
                     <div>
                         <h2>CF CLUB ADMIN</h2>
                         <span style="font-size: 11px; color: #a7f3d0;">কন্ট্রোল প্যানেল • ২০২৬</span>
@@ -25,41 +27,41 @@
                 <ul class="admin-nav">
                     <li>
                         <a href="{{ route('admin.dashboard') }}" class="admin-nav-link {{ request()->routeIs('admin.dashboard') || request()->routeIs('admin.index') ? 'active' : '' }}">
-                            <span>📊</span> ড্যাশবোর্ড
+                            ড্যাশবোর্ড
                         </a>
                     </li>
                     <li>
                         <a href="{{ route('admin.members.index') }}" class="admin-nav-link {{ request()->routeIs('admin.members.*') ? 'active' : '' }}">
-                            <span>👥</span> সদস্য তালিকা ও আবেদন
+                            সদস্য তালিকা ও আবেদন
                         </a>
                     </li>
                     <li>
                         <a href="{{ route('admin.committees.index') }}" class="admin-nav-link {{ request()->routeIs('admin.committees.*') ? 'active' : '' }}">
-                            <span>🏛️</span> কমিটি ও পরিষদ
+                            কমিটি ও পরিষদ
                         </a>
                     </li>
                     <li>
                         <a href="{{ route('admin.committee.applications') }}" class="admin-nav-link {{ request()->routeIs('admin.committee.applications') ? 'active' : '' }}">
-                            <span>📩</span> কমিটি আবেদনসমূহ
+                            কমিটি আবেদনসমূহ
                         </a>
                     </li>
                     
                     @if(auth()->user()->isSuperAdmin())
                         <li>
                             <a href="{{ route('admin.users.index') }}" class="admin-nav-link {{ request()->routeIs('admin.users.*') ? 'active' : '' }}">
-                                <span>🛡️</span> অ্যাডমিন ও রোল পারমিশন
+                                অ্যাডমিন ও রোল পারমিশন
                             </a>
                         </li>
                     @endif
 
                     <li>
                         <a href="{{ route('admin.export.csv') }}" class="admin-nav-link">
-                            <span>📥</span> ডাটা এক্সপোর্ট (CSV)
+                            ডাটা এক্সপোর্ট (CSV)
                         </a>
                     </li>
                     <li>
                         <a href="{{ route('home') }}" target="_blank" class="admin-nav-link">
-                            <span>🌐</span> মূল ওয়েবসাইট
+                            মূল ওয়েবসাইট
                         </a>
                     </li>
                 </ul>
@@ -77,7 +79,7 @@
                 <form action="{{ route('admin.logout') }}" method="POST">
                     @csrf
                     <button type="submit" class="btn btn-sm btn-outline" style="width: 100%; border-color: #f87171; color: #fee2e2;">
-                        🚪 লগআউট
+                        লগআউট
                     </button>
                 </form>
             </div>
@@ -87,14 +89,14 @@
         <main class="admin-main">
             @if(session('success'))
                 <div class="alert alert-success" style="margin-bottom: 20px;">
-                    <span>✅ {{ session('success') }}</span>
+                    <span>{{ session('success') }}</span>
                     <button onclick="this.parentElement.remove()" style="background:none;border:none;cursor:pointer;font-weight:bold;">&times;</button>
                 </div>
             @endif
 
             @if(session('error'))
                 <div class="alert alert-danger" style="margin-bottom: 20px;">
-                    <span>⚠️ {{ session('error') }}</span>
+                    <span>{{ session('error') }}</span>
                     <button onclick="this.parentElement.remove()" style="background:none;border:none;cursor:pointer;font-weight:bold;">&times;</button>
                 </div>
             @endif

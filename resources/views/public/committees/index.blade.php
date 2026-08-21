@@ -4,24 +4,23 @@
 
 @section('content')
 <!-- Hero Header -->
-<section class="hero-banner" style="padding: 36px 0 54px 0;">
+<section class="hero-banner" style="padding: 28px 0 34px 0;">
     <div class="container hero-content">
-        <div class="hero-badge">🏛️ পরিচালনা পরিষদ ও উপ-কমিটি</div>
-        <h1 class="hero-title">CF Club কমিটি ও কার্যনির্বাহী পরিষদ</h1>
+        <div class="hero-badge">পরিচালনা পরিষদ ও উপ-কমিটি</div>
+        <h1 class="hero-title" style="font-size: 30px;">CF Club কমিটি ও কার্যনির্বাহী পরিষদ</h1>
         <p class="hero-subtitle">ক্লাব পরিচালনা, মাঠ ব্যবস্থাপনা ও ফিটনেস কার্যক্রমে নেতৃত্বদানকারী ব্যক্তিবর্গ</p>
         <div style="margin-top: 14px;">
             <a href="{{ route('committee.apply') }}" class="btn btn-primary" style="box-shadow: 0 4px 14px rgba(0,0,0,0.25);">
-                📝 কমিটি সদস্যপদের জন্য আবেদন করুন →
+                কমিটি সদস্যপদের জন্য আবেদন করুন →
             </a>
         </div>
     </div>
 </section>
 
-<div class="container" style="margin: -30px auto 60px auto;">
+<div class="container" style="margin-top: 24px; margin-bottom: 60px;">
 
     @if($activeCommittees->isEmpty())
         <div class="form-card" style="text-align: center; padding: 40px;">
-            <span style="font-size: 40px;">🏛️</span>
             <h3 style="margin: 12px 0; color: var(--text-dark);">বর্তমানে কোনো সক্রিয় কমিটি পাওয়া যায়নি</h3>
             <p style="color: var(--text-muted); margin-bottom: 20px;">নতুন কমিটি গঠন প্রক্রিয়াধীন রয়েছে।</p>
             <a href="{{ route('committee.apply') }}" class="btn btn-primary">কমিটিতে যুক্ত হতে আবেদন করুন</a>
@@ -58,11 +57,11 @@
                     @forelse($committee->members as $cm)
                         <div style="background: #fff; border: 1.5px solid var(--border-color); border-radius: var(--radius-lg); padding: 18px 14px; text-align: center; box-shadow: var(--shadow-sm); transition: all 0.2s ease; position: relative;">
                             
-                            <div style="width: 80px; height: 90px; border-radius: 12px; border: 2px solid var(--primary); margin: 0 auto 12px auto; overflow: hidden; background: #ecfdf5; display: flex; align-items: center; justify-content: center; font-size: 32px;">
+                            <div style="width: 80px; height: 90px; border-radius: 12px; border: 2px solid var(--primary); margin: 0 auto 12px auto; overflow: hidden; background: #ecfdf5; display: flex; align-items: center; justify-content: center;">
                                 @if($cm->member && $cm->member->photo_path)
                                     <img src="{{ asset('storage/' . $cm->member->photo_path) }}" alt="Photo" style="width: 100%; height: 100%; object-fit: cover;">
                                 @else
-                                    👤
+                                    <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#059669" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
                                 @endif
                             </div>
 
@@ -100,7 +99,7 @@
     <!-- Past Committees Section (if any) -->
     @if($pastCommittees->isNotEmpty())
         <div style="margin-top: 40px;">
-            <h3 style="font-size: 18px; color: var(--text-dark); margin-bottom: 16px;">📜 পূর্ববর্তী কমিটিসমূহ (Former Committees)</h3>
+            <h3 style="font-size: 18px; color: var(--text-dark); margin-bottom: 16px;">পূর্ববর্তী কমিটিসমূহ (Former Committees)</h3>
             <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px;">
                 @foreach($pastCommittees as $past)
                     <div style="background: #fff; border: 1px solid var(--border-color); border-radius: var(--radius-lg); padding: 18px; box-shadow: var(--shadow-sm);">

@@ -3,17 +3,17 @@
 @section('title', 'সিএফ ক্লাব – নিবন্ধন ও অংশগ্রহণ নির্দেশিকা | Registration Guidelines')
 
 @section('content')
-<section class="hero-banner" style="padding: 40px 0 54px 0;">
+<section class="hero-banner" style="padding: 28px 0 32px 0;">
     <div class="container hero-content">
-        <h1 class="hero-title" style="font-size: 34px;">CF Club — Registration & Participation Guidelines</h1>
+        <h1 class="hero-title" style="font-size: 30px;">CF Club — Registration & Participation Guidelines</h1>
         <p class="hero-subtitle">সিএফ ক্লাব – নিবন্ধন ও অংশগ্রহণ নির্দেশিকা (বাংলা ও ইংরেজি)</p>
-        <div class="hero-quote">
+        <div class="hero-quote" style="margin-top: 10px;">
             “সুস্থ শরীর, সুন্দর মন, ঐক্যবদ্ধ সমাজ।” • <em>"Healthy Body, Positive Mind, United Community."</em>
         </div>
     </div>
 </section>
 
-<div class="container" style="max-width: 900px; margin: -30px auto 60px auto;">
+<div class="container" style="max-width: 900px; margin-top: 24px; margin-bottom: 60px;">
     <div class="form-card" style="padding: 40px;">
         
         <!-- SECTION 1 -->

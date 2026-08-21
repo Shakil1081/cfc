@@ -4,15 +4,15 @@
 
 @section('content')
 <!-- Member Hero Banner -->
-<section class="hero-banner" style="padding: 36px 0 54px 0;">
+<section class="hero-banner" style="padding: 30px 0 34px 0;">
     <div class="container">
         <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 20px;">
             <div style="display: flex; align-items: center; gap: 20px;">
-                <div style="width: 80px; height: 90px; border-radius: 12px; border: 3px solid #fff; overflow: hidden; background: #ecfdf5; display: flex; align-items: center; justify-content: center; font-size: 36px; box-shadow: 0 4px 12px rgba(0,0,0,0.15);">
+                <div style="width: 80px; height: 90px; border-radius: 12px; border: 3px solid #fff; overflow: hidden; background: #ecfdf5; display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 12px rgba(0,0,0,0.15);">
                     @if($member->photo_path)
                         <img src="{{ asset('storage/' . $member->photo_path) }}" alt="Photo" style="width: 100%; height: 100%; object-fit: cover;">
                     @else
-                        🏃
+                        <svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="#059669" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
                     @endif
                 </div>
                 <div>
@@ -32,7 +32,7 @@
     </div>
 </section>
 
-<div class="container" style="margin: -30px auto 60px auto;">
+<div class="container" style="margin-top: 24px; margin-bottom: 60px;">
     
     <!-- Quick Action Banner -->
     <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; margin-bottom: 24px;">
@@ -52,10 +52,10 @@
             </div>
             @if($member->member_id)
                 <a href="{{ route('id.card', $member->member_id) }}" target="_blank" class="btn btn-primary btn-sm">
-                    🪪 দেখুন / প্রিন্ট
+                    দেখুন / প্রিন্ট
                 </a>
             @else
-                <button class="btn btn-secondary btn-sm" disabled title="অনুমোদনের অপেক্ষায়">⏳ অপেক্ষমাণ</button>
+                <button class="btn btn-secondary btn-sm" disabled title="অনুমোদনের অপেক্ষায়">অপেক্ষমাণ</button>
             @endif
         </div>
 
@@ -67,7 +67,7 @@
                 <div style="font-size: 13px; color: var(--text-muted);">আইডি: <strong>{{ $member->form_id }}</strong></div>
             </div>
             <a href="{{ route('print.form', $member->form_id) }}" target="_blank" class="btn btn-outline btn-sm">
-                📄 ডাউনলোড
+                ডাউনলোড
             </a>
         </div>
 
@@ -79,7 +79,7 @@
                 <div style="font-size: 13px; color: var(--text-muted);">ঠিকানা, ছবি ও পাসওয়ার্ড</div>
             </div>
             <a href="{{ route('member.profile') }}" class="btn btn-secondary btn-sm">
-                ✏️ সম্পাদনা
+                সম্পাদনা
             </a>
         </div>
 
@@ -134,7 +134,7 @@
             <!-- Personal & Shift Details -->
             <div style="background: #fff; border: 1px solid var(--border-color); border-radius: var(--radius-lg); padding: 24px; box-shadow: var(--shadow-sm);">
                 <h3 style="font-size: 16px; color: var(--primary-dark); border-bottom: 2px solid var(--primary-light); padding-bottom: 8px; margin-bottom: 16px;">
-                    📋 ব্যক্তিগত ও ক্লাব শিফট বিবরণী
+                    ব্যক্তিগত ও ক্লাব শিফট বিবরণী
                 </h3>
 
                 <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 14px; font-size: 14px;">
@@ -151,7 +151,7 @@
             <!-- Health & Emergency Contact -->
             <div style="background: #fff; border: 1px solid var(--border-color); border-radius: var(--radius-lg); padding: 24px; box-shadow: var(--shadow-sm);">
                 <h3 style="font-size: 16px; color: var(--primary-dark); border-bottom: 2px solid var(--primary-light); padding-bottom: 8px; margin-bottom: 16px;">
-                    🏥 স্বাস্থ্য ও জরুরী যোগাযোগ
+                    স্বাস্থ্য ও জরুরী যোগাযোগ
                 </h3>
 
                 <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 14px; font-size: 14px; margin-bottom: 14px;">
@@ -173,7 +173,7 @@
             
             <!-- Fee & Receipt Box -->
             <div style="background: #fff; border: 1px solid var(--border-color); border-radius: var(--radius-lg); padding: 22px; box-shadow: var(--shadow-sm);">
-                <h3 style="font-size: 16px; color: var(--text-dark); margin-bottom: 14px;">💰 সদস্যপদ ফি স্ট্যাটাস</h3>
+                <h3 style="font-size: 16px; color: var(--text-dark); margin-bottom: 14px;">সদস্যপদ ফি স্ট্যাটাস</h3>
                 
                 <div style="background: #f8fafc; border: 1px dashed var(--border-color); border-radius: var(--radius-md); padding: 16px; text-align: center; margin-bottom: 16px;">
                     <div style="font-size: 13px; color: var(--text-muted);">এককালীন স্থায়ী সদস্যপদ ফি</div>
@@ -182,7 +182,7 @@
                     @if($member->paid_amount > 0)
                         <span class="badge badge-success">✓ পরিশোধিত (৳ {{ number_format($member->paid_amount, 2) }})</span>
                     @else
-                        <span class="badge badge-warning">⏳ যাচাই ও পেমেন্ট অপেক্ষমাণ</span>
+                        <span class="badge badge-warning">যাচাই ও পেমেন্ট অপেক্ষমাণ</span>
                     @endif
                 </div>
 
@@ -196,7 +196,7 @@
 
             <!-- Club Rules Reminder -->
             <div style="background: #ecfdf5; border: 1px solid #a7f3d0; border-radius: var(--radius-lg); padding: 20px;">
-                <h4 style="color: var(--primary-dark); font-size: 15px; margin-bottom: 10px;">📌 ক্লাবের গুরুত্বপূর্ণ নিয়ম</h4>
+                <h4 style="color: var(--primary-dark); font-size: 15px; margin-bottom: 10px;">ক্লাবের গুরুত্বপূর্ণ নিয়ম</h4>
                 <ul style="padding-left: 18px; font-size: 13px; color: #064e3b; display: flex; flex-direction: column; gap: 6px;">
                     <li>ক্লাবে নির্ধারিত সময়ে উপস্থিত থাকুন।</li>
                     <li>আরামদায়ক স্পোর্টস ড্রেস ও কেডস পরিধান করুন।</li>

@@ -7,8 +7,8 @@
     <div class="form-card" style="padding: 36px;">
         
         <div style="text-align: center; margin-bottom: 24px;">
-            <div style="width: 56px; height: 56px; background: var(--primary-light); color: var(--primary-dark); border-radius: 16px; display: inline-flex; align-items: center; justify-content: center; font-size: 28px; margin-bottom: 12px;">
-                🏋️‍♂️
+            <div style="width: 56px; height: 56px; background: var(--primary-light); color: var(--primary-dark); border-radius: 16px; display: inline-flex; align-items: center; justify-content: center; margin-bottom: 12px;">
+                <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
             </div>
             <h2 style="font-size: 22px; color: var(--text-dark);">CF Club লগইন পোর্টাল</h2>
             <p style="font-size: 13.5px; color: var(--text-muted);">সদস্য ও অ্যাডমিন একাউন্টে প্রবেশ করুন</p>
@@ -46,7 +46,7 @@
             </div>
 
             <button type="submit" class="btn btn-primary" style="width: 100%; justify-content: center; font-size: 16px; padding: 12px;">
-                লগইন করুন 🚀
+                লগইন করুন
             </button>
         </form>
 
