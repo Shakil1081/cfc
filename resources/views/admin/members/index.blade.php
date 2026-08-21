@@ -111,7 +111,7 @@
                                 <select name="status" onchange="this.form.submit()" style="padding: 4px 8px; border-radius: 20px; font-size: 12px; font-weight: 600; cursor: pointer; border: 1px solid var(--border-color); background: {{ $m->status_badge['bg'] }}; color: {{ $m->status_badge['color'] }};">
                                     <option value="pending" {{ $m->status == 'pending' ? 'selected' : '' }}>⏳ অপেক্ষমাণ</option>
                                     <option value="verified" {{ $m->status == 'verified' ? 'selected' : '' }}>✓ যাচাইকৃত</option>
-                                    <option value="id_card_issued" {{ $m->status == 'id_card_issued' ? 'selected' : '' }}>🪪 কার্ড ইস্যু</option>
+                                    <option value="id_card_issued" {{ $m->status == 'id_card_issued' ? 'selected' : '' }}>💳 কার্ড ইস্যু</option>
                                     <option value="rejected" {{ $m->status == 'rejected' ? 'selected' : '' }}>✕ বাতিল</option>
                                 </select>
                             </form>

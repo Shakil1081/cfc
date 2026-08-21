@@ -178,7 +178,7 @@
                     <select name="status" class="input-control" required>
                         <option value="pending" {{ old('status', $member->status) == 'pending' ? 'selected' : '' }}>⏳ অপেক্ষমাণ (Pending)</option>
                         <option value="verified" {{ old('status', $member->status) == 'verified' ? 'selected' : '' }}>✓ যাচাইকৃত (Verified)</option>
-                        <option value="id_card_issued" {{ old('status', $member->status) == 'id_card_issued' ? 'selected' : '' }}>🪪 কার্ড ইস্যু সম্পন্ন (ID Issued)</option>
+                        <option value="id_card_issued" {{ old('status', $member->status) == 'id_card_issued' ? 'selected' : '' }}>💳 কার্ড ইস্যু সম্পন্ন (ID Issued)</option>
                         <option value="rejected" {{ old('status', $member->status) == 'rejected' ? 'selected' : '' }}>✕ বাতিলকৃত (Rejected)</option>
                     </select>
                 </div>

@@ -73,7 +73,7 @@
                     <label class="input-label" style="font-size: 13px;">অনুমোদনের স্ট্যাটাস <span class="required">*</span></label>
                     <select name="status" class="input-control" required>
                         <option value="verified" {{ in_array($member->status, ['verified']) ? 'selected' : '' }}>✓ যাচাই সম্পন্ন (Verified)</option>
-                        <option value="id_card_issued" {{ in_array($member->status, ['id_card_issued']) ? 'selected' : '' }}>🪪 আইডি কার্ড ইস্যু (ID Card Issued)</option>
+                        <option value="id_card_issued" {{ in_array($member->status, ['id_card_issued']) ? 'selected' : '' }}>💳 আইডি কার্ড ইস্যু (ID Card Issued)</option>
                         <option value="pending" {{ $member->status == 'pending' ? 'selected' : '' }}>⏳ অপেক্ষমাণ (Pending)</option>
                         <option value="rejected" {{ $member->status == 'rejected' ? 'selected' : '' }}>✕ আবেদন বাতিল (Rejected)</option>
                     </select>
