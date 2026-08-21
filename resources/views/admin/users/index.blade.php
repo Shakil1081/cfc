@@ -48,16 +48,22 @@
                                 @endif
                             </td>
                             <td style="text-align: right; white-space: nowrap;">
-                                <button type="button" class="btn btn-sm btn-secondary" onclick="openEditUserModal({{ json_encode($u) }})" style="margin-right: 4px;">
-                                    ✏️ সম্পাদনা
-                                </button>
-                                
-                                @if($u->id !== auth()->id())
-                                    <form action="{{ route('admin.users.destroy', $u->id) }}" method="POST" style="display: inline;" onsubmit="return confirm('আপনি কি নিশ্চিত যে এই অ্যাকাউন্টটি মুছে ফেলতে চান?')">
-                                        @csrf
-                                        @method('DELETE')
-                                        <button type="submit" class="btn btn-sm btn-secondary" style="color: #dc2626; border-color: #fca5a5;">🗑️</button>
-                                    </form>
+                                @if($u->role === 'super_admin' && $u->id !== auth()->id())
+                                    <span class="badge badge-secondary" style="font-size: 11.5px; padding: 4px 8px; color: #475569; background: #e2e8f0;" title="সুপার অ্যাডমিনের তথ্য অন্য কেউ সম্পাদনা করতে পারবেন না">
+                                        🔒 সুরক্ষিত
+                                    </span>
+                                @else
+                                    <button type="button" class="btn btn-sm btn-secondary" onclick="openEditUserModal({{ json_encode($u) }})" style="margin-right: 4px;">
+                                        ✏️ সম্পাদনা
+                                    </button>
+                                    
+                                    @if($u->id !== auth()->id() && $u->role !== 'super_admin')
+                                        <form action="{{ route('admin.users.destroy', $u->id) }}" method="POST" style="display: inline;" onsubmit="return confirm('আপনি কি নিশ্চিত যে এই অ্যাকাউন্টটি মুছে ফেলতে চান?')">
+                                            @csrf
+                                            @method('DELETE')
+                                            <button type="submit" class="btn btn-sm btn-secondary" style="color: #dc2626; border-color: #fca5a5;" title="মুছুন">🗑️</button>
+                                        </form>
+                                    @endif
                                 @endif
                             </td>
                         </tr>

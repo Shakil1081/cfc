@@ -386,6 +386,11 @@ class AdminController extends Controller
 
         $user = User::findOrFail($id);
 
+        // Security: No one can change Super Admin information except the Super Admin himself
+        if ($user->role === 'super_admin' && auth()->id() !== $user->id) {
+            return back()->with('error', 'নিরাপত্তাজনিত কারণে সুপার অ্যাডমিনের তথ্য অন্য কেউ পরিবর্তন করতে পারবেন না! শুধুমাত্র সুপার অ্যাডমিন নিজে তার তথ্য সম্পাদনা করতে পারেন।');
+        }
+
         $validated = $request->validate([
             'name' => 'required|string|max:255',
             'email' => "required|email|unique:users,email,{$user->id}",
@@ -434,13 +439,13 @@ class AdminController extends Controller
 
         $user = User::findOrFail($id);
 
-        if ($user->id === auth()->id()) {
-            return back()->with('error', 'আপনি নিজের অ্যাকাউন্টটি মুছে ফেলতে পারবেন না!');
+        if ($user->role === 'super_admin' || $user->id === auth()->id()) {
+            return back()->with('error', 'সুপার অ্যাডমিন অ্যাকাউন্ট মুছে ফেলা নিষিদ্ধ!');
         }
 
         $user->delete();
 
         return redirect()->route('admin.users.index')
-            ->with('success', 'অ্যাডমিন অ্যাকাউন্ট সফলভাবে মুছে ফেলা হয়েছে!');
+            ->with('success', 'ব্যবহারকারী অ্যাকাউন্ট সফলভাবে মুছে ফেলা হয়েছে!');
     }
 }
