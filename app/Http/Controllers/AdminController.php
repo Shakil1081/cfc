@@ -389,7 +389,7 @@ class AdminController extends Controller
         $validated = $request->validate([
             'name' => 'required|string|max:255',
             'email' => "required|email|unique:users,email,{$user->id}",
-            'role' => 'required|in:super_admin,admin,verifier',
+            'role' => 'required|in:super_admin,admin,verifier,member',
             'phone' => 'nullable|string|max:20',
             'is_active' => 'nullable|boolean',
             'password' => 'nullable|string|min:6',
@@ -410,8 +410,17 @@ class AdminController extends Controller
         $user->update($updates);
         $user->syncRoles([$validated['role']]);
 
+        // Sync with linked Member record if exists
+        if ($user->member) {
+            $user->member->update([
+                'name_en' => $validated['name'],
+                'email' => $validated['email'],
+                'phone' => $validated['phone'] ?? $user->member->phone,
+            ]);
+        }
+
         return redirect()->route('admin.users.index')
-            ->with('success', 'ব্যবহারকারীর রোল ও তথ্য সফলভাবে আপডেট করা হয়েছে!');
+            ->with('success', 'ব্যবহারকারীর অ্যাকাউন্ট ও তথ্য সফলভাবে আপডেট করা হয়েছে!');
     }
 
     /**

@@ -6,7 +6,7 @@
 <div style="margin-bottom: 24px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;">
     <div>
         <h1 style="font-size: 24px; color: var(--text-dark); margin-bottom: 4px;">🛡️ অ্যাডমিন ও রোল পারমিশন ব্যবস্থাপনা</h1>
-        <p style="color: var(--text-muted); font-size: 14px;">সুপার অ্যাডমিন ও অন্যান্য কর্মকর্তা/স্টাফদের অ্যাকাউন্ট ও এক্সেস নিয়ন্ত্রণ</p>
+        <p style="color: var(--text-muted); font-size: 14px;">সুপার অ্যাডমিন ও অন্যান্য কর্মকর্তা/স্টাফদের অ্যাকাউন্ট, পাসওয়ার্ড ও এক্সেস নিয়ন্ত্রণ</p>
     </div>
 </div>
 
@@ -14,10 +14,10 @@
     
     <!-- Left: Existing Users List -->
     <div style="background: #fff; border: 1px solid var(--border-color); border-radius: var(--radius-lg); padding: 22px; box-shadow: var(--shadow-sm);">
-        <h3 style="font-size: 17px; color: var(--text-dark); margin-bottom: 16px;">👥 সকল অ্যাডমিন ও স্টাফদের তালিকা</h3>
+        <h3 style="font-size: 17px; color: var(--text-dark); margin-bottom: 16px;">👥 সকল অ্যাডমিন ও ব্যবহারকারীদের তালিকা</h3>
 
         <div class="table-responsive">
-            <table class="data-table">
+            <table class="data-table" style="width: 100%; font-size: 13.5px;">
                 <thead>
                     <tr>
                         <th>নাম ও ইমেইল</th>
@@ -48,20 +48,26 @@
                                 @endif
                             </td>
                             <td style="text-align: right; white-space: nowrap;">
+                                <button type="button" class="btn btn-sm btn-secondary" onclick="openEditUserModal({{ json_encode($u) }})" style="margin-right: 4px;">
+                                    ✏️ সম্পাদনা
+                                </button>
+                                
                                 @if($u->id !== auth()->id())
                                     <form action="{{ route('admin.users.destroy', $u->id) }}" method="POST" style="display: inline;" onsubmit="return confirm('আপনি কি নিশ্চিত যে এই অ্যাকাউন্টটি মুছে ফেলতে চান?')">
                                         @csrf
                                         @method('DELETE')
-                                        <button type="submit" class="btn btn-sm btn-secondary" style="color: #dc2626; border-color: #fca5a5;">🗑️ মুছুন</button>
+                                        <button type="submit" class="btn btn-sm btn-secondary" style="color: #dc2626; border-color: #fca5a5;">🗑️</button>
                                     </form>
-                                @else
-                                    <span style="font-size: 12px; color: var(--text-muted); font-weight: 600;">(আপনার অ্যাকাউন্ট)</span>
                                 @endif
                             </td>
                         </tr>
                     @endforeach
                 </tbody>
             </table>
+        </div>
+
+        <div style="margin-top: 16px;">
+            {{ $users->links() }}
         </div>
     </div>
 
@@ -95,6 +101,7 @@
                     <option value="admin">অ্যাডমিন (Admin - সদস্য যাচাই, ফি ও কার্ড প্রদান)</option>
                     <option value="verifier">যাচাইকারী / স্টাফ (Verifier - তথ্য যাচাই ও প্রিন্ট)</option>
                     <option value="super_admin">সুপার অ্যাডমিন (Super Admin - সম্পূর্ণ নিয়ন্ত্রণ)</option>
+                    <option value="member">সাধারণ সদস্য (General Member)</option>
                 </select>
             </div>
 
@@ -110,4 +117,90 @@
     </div>
 
 </div>
+
+<!-- EDIT USER MODAL -->
+<div id="editUserModal" style="display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.55); z-index: 1000; align-items: center; justify-content: center; padding: 20px;">
+    <div style="background: #fff; width: 100%; max-width: 520px; border-radius: var(--radius-lg); box-shadow: var(--shadow-xl); overflow: hidden; animation: fadeIn 0.2s ease;">
+        <div style="padding: 18px 24px; background: #f8fafc; border-bottom: 1px solid var(--border-color); display: flex; justify-content: space-between; align-items: center;">
+            <h3 style="font-size: 17px; color: var(--text-dark); margin: 0;">✏️ ব্যবহারকারীর তথ্য সম্পাদনা</h3>
+            <button type="button" onclick="closeEditUserModal()" style="background: none; border: none; font-size: 22px; cursor: pointer; color: var(--text-muted);">&times;</button>
+        </div>
+
+        <form id="editUserForm" method="POST" style="padding: 24px;">
+            @csrf
+            @method('PUT')
+
+            <div class="input-group" style="margin-bottom: 14px;">
+                <label class="input-label">পুরো নাম <span class="required">*</span></label>
+                <input type="text" name="name" id="editUserName" class="input-control" required>
+            </div>
+
+            <div class="input-group" style="margin-bottom: 14px;">
+                <label class="input-label">ইমেইল এড্রেস <span class="required">*</span></label>
+                <input type="email" name="email" id="editUserEmail" class="input-control" required>
+            </div>
+
+            <div class="input-group" style="margin-bottom: 14px;">
+                <label class="input-label">মোবাইল নম্বর</label>
+                <input type="tel" name="phone" id="editUserPhone" class="input-control">
+            </div>
+
+            <div class="input-group" style="margin-bottom: 14px;">
+                <label class="input-label">রোল / পারমিশন <span class="required">*</span></label>
+                <select name="role" id="editUserRole" class="input-control" required>
+                    <option value="super_admin">সুপার অ্যাডমিন (Super Admin - সম্পূর্ণ নিয়ন্ত্রণ)</option>
+                    <option value="admin">অ্যাডমিন (Admin - সদস্য যাচাই, ফি ও কার্ড প্রদান)</option>
+                    <option value="verifier">যাচাইকারী / স্টাফ (Verifier - তথ্য যাচাই ও প্রিন্ট)</option>
+                    <option value="member">সাধারণ সদস্য (General Member)</option>
+                </select>
+            </div>
+
+            <div class="input-group" style="margin-bottom: 14px;">
+                <label class="input-label">নতুন পাসওয়ার্ড রিসেট (ঐচ্ছিক)</label>
+                <input type="password" name="password" class="input-control" placeholder="পরিবর্তন না করতে চাইলে খালি রাখুন">
+                <span class="input-help">খালি রাখলে পূর্বের পাসওয়ার্ড বহাল থাকবে</span>
+            </div>
+
+            <div style="margin-bottom: 20px; display: flex; align-items: center; gap: 8px;">
+                <input type="checkbox" name="is_active" id="editUserActive" value="1" style="width: 18px; height: 18px; accent-color: var(--primary);">
+                <label for="editUserActive" style="font-size: 13.5px; font-weight: 600; cursor: pointer;">অ্যাকাউন্ট সক্রিয় রাখুন (Active)</label>
+            </div>
+
+            <div style="display: flex; justify-content: flex-end; gap: 10px;">
+                <button type="button" class="btn btn-secondary" onclick="closeEditUserModal()">বাতিল</button>
+                <button type="submit" class="btn btn-primary">💾 পরিবর্তন সংরক্ষণ করুন</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+@endsection
+
+@section('scripts')
+<script>
+function openEditUserModal(user) {
+    const modal = document.getElementById('editUserModal');
+    const form = document.getElementById('editUserForm');
+    
+    form.action = `/admin/users/${user.id}`;
+    document.getElementById('editUserName').value = user.name || '';
+    document.getElementById('editUserEmail').value = user.email || '';
+    document.getElementById('editUserPhone').value = user.phone || '';
+    document.getElementById('editUserRole').value = user.role || 'admin';
+    document.getElementById('editUserActive').checked = Boolean(user.is_active);
+    
+    modal.style.display = 'flex';
+}
+
+function closeEditUserModal() {
+    document.getElementById('editUserModal').style.display = 'none';
+}
+
+window.addEventListener('click', function(e) {
+    const modal = document.getElementById('editUserModal');
+    if (e.target === modal) {
+        closeEditUserModal();
+    }
+});
+</script>
 @endsection
