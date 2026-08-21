@@ -85,7 +85,14 @@ class User extends Authenticatable
      */
     public function getRoleBadgeAttribute(): array
     {
-        $roleName = $this->getRoleNames()->first() ?? $this->role ?? 'member';
+        $roleName = null;
+        try {
+            $roleName = $this->getRoleNames()->first();
+        } catch (\Throwable $e) {
+            // In case roles table is empty or uninitialized
+        }
+
+        $roleName = $roleName ?? $this->role ?? 'member';
 
         return match ($roleName) {
             'super_admin' => [

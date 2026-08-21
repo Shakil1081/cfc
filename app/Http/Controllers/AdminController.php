@@ -22,7 +22,7 @@ class AdminController extends Controller
             'verified' => Member::where('status', 'verified')->count(),
             'id_issued' => Member::where('status', 'id_card_issued')->count(),
             'rejected' => Member::where('status', 'rejected')->count(),
-            'total_funds' => Member::sum('paid_amount'),
+            'total_funds' => (float)(Member::sum('paid_amount') ?? 0),
             
             // Shift Breakdown
             'morning_count' => Member::where('shift', 'morning')->count(),
