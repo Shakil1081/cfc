@@ -3,9 +3,11 @@
 use App\Http\Controllers\AdminCommitteeController;
 use App\Http\Controllers\AdminComplaintController;
 use App\Http\Controllers\AdminController;
+use App\Http\Controllers\AdminEventController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\CommitteeController;
 use App\Http\Controllers\ComplaintController;
+use App\Http\Controllers\EventController;
 use App\Http\Controllers\MemberDashboardController;
 use App\Http\Controllers\MemberRegistrationController;
 use Illuminate\Support\Facades\Auth;
@@ -25,6 +27,12 @@ Route::get('/registration/success/{form_id}', [MemberRegistrationController::cla
 Route::get('/status', [MemberRegistrationController::class, 'status'])->name('status.check');
 Route::post('/status', [MemberRegistrationController::class, 'status'])->name('status.query');
 Route::get('/guidelines', [MemberRegistrationController::class, 'guidelines'])->name('guidelines');
+
+// Public Events & Event-wise Fund Collection Portal
+Route::get('/events', [EventController::class, 'index'])->name('events.index');
+Route::get('/events/{slug}', [EventController::class, 'show'])->name('events.show');
+Route::post('/events/{slug}/donate', [EventController::class, 'donate'])->name('events.donate');
+Route::get('/events/receipt/{receipt_no}', [EventController::class, 'receipt'])->name('events.receipt');
 
 // Public Complaints & Feedback Portal
 Route::get('/complaints', [ComplaintController::class, 'index'])->name('complaints.index');
@@ -87,6 +95,16 @@ Route::middleware(['auth', 'role:super_admin|admin|verifier'])->prefix('admin')-
     Route::delete('/committees/{id}/members/{member_id}', [AdminCommitteeController::class, 'removeMember'])->name('committees.members.remove');
     Route::get('/committee-applications', [AdminCommitteeController::class, 'applications'])->name('committee.applications');
     Route::post('/committee-applications/{id}/approve', [AdminCommitteeController::class, 'approveApplication'])->name('committee.applications.approve');
+
+    // Event & Fund Collection Management
+    Route::get('/events', [AdminEventController::class, 'index'])->name('events.index');
+    Route::get('/events/create', [AdminEventController::class, 'create'])->name('events.create');
+    Route::post('/events', [AdminEventController::class, 'store'])->name('events.store');
+    Route::get('/events/{id}/edit', [AdminEventController::class, 'edit'])->name('events.edit');
+    Route::put('/events/{id}', [AdminEventController::class, 'update'])->name('events.update');
+    Route::delete('/events/{id}', [AdminEventController::class, 'destroy'])->name('events.destroy');
+    Route::get('/events/{id}/donations', [AdminEventController::class, 'donations'])->name('events.donations');
+    Route::post('/donations/{id}/status', [AdminEventController::class, 'updateDonationStatus'])->name('donations.status');
 
     // Complaint & Feedback Management
     Route::get('/complaints', [AdminComplaintController::class, 'index'])->name('complaints.index');

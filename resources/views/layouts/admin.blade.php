@@ -46,6 +46,11 @@
                         </a>
                     </li>
                     <li>
+                        <a href="{{ route('admin.events.index') }}" class="admin-nav-link {{ request()->routeIs('admin.events.*') ? 'active' : '' }}">
+                            ইভেন্ট ও তহবিল
+                        </a>
+                    </li>
+                    <li>
                         <a href="{{ route('admin.complaints.index') }}" class="admin-nav-link {{ request()->routeIs('admin.complaints.*') ? 'active' : '' }}">
                             অভিযোগ ও মতামত
                         </a>

@@ -40,6 +40,7 @@
             
             <ul class="nav-links" id="mainNavLinks">
                 <li><a href="{{ route('home') }}" class="nav-link {{ request()->routeIs('home') || request()->routeIs('register') ? 'active' : '' }}">আবেদন ফরম</a></li>
+                <li><a href="{{ route('events.index') }}" class="nav-link {{ request()->routeIs('events.*') ? 'active' : '' }}">ইভেন্ট ও তহবিল</a></li>
                 <li><a href="{{ route('committees.index') }}" class="nav-link {{ request()->routeIs('committees.*') || request()->routeIs('committee.apply') ? 'active' : '' }}">কমিটিসমূহ</a></li>
                 <li><a href="{{ route('guidelines') }}" class="nav-link {{ request()->routeIs('guidelines') ? 'active' : '' }}">নির্দেশিকা</a></li>
                 <li><a href="{{ route('status.check') }}" class="nav-link {{ request()->routeIs('status.check') ? 'active' : '' }}">স্ট্যাটাস যাচাই</a></li>
@@ -114,6 +115,7 @@
                     <h4 style="color: #fff; margin-bottom: 12px; font-size: 15px;">গুরুত্বপূর্ণ লিংক</h4>
                     <ul style="list-style: none; display: flex; flex-direction: column; gap: 8px;">
                         <li><a href="{{ route('home') }}" style="color: #94a3b8;">সদস্যপদ রেজিস্ট্রেশন</a></li>
+                        <li><a href="{{ route('events.index') }}" style="color: #94a3b8;">ক্লাব ইভেন্ট ও তহবিল</a></li>
                         <li><a href="{{ route('committees.index') }}" style="color: #94a3b8;">ক্লাব পরিচালনা কমিটি</a></li>
                         <li><a href="{{ route('committee.apply') }}" style="color: #94a3b8;">কমিটি সদস্যপদ আবেদন</a></li>
                         <li><a href="{{ route('guidelines') }}" style="color: #94a3b8;">নিয়ম ও নিরাপত্তা নির্দেশিকা</a></li>

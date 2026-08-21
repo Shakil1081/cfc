@@ -1,0 +1,119 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+
+class Event extends Model
+{
+    use HasFactory;
+
+    protected $fillable = [
+        'title_bn',
+        'title_en',
+        'slug',
+        'description',
+        'venue',
+        'event_date',
+        'event_time',
+        'target_fund',
+        'min_donation',
+        'banner_path',
+        'bkash_number',
+        'nagad_number',
+        'rocket_number',
+        'bank_details',
+        'status',
+        'is_published',
+    ];
+
+    protected $casts = [
+        'event_date' => 'date',
+        'target_fund' => 'decimal:2',
+        'min_donation' => 'decimal:2',
+        'is_published' => 'boolean',
+    ];
+
+    /**
+     * Relationship to Donations
+     */
+    public function donations(): HasMany
+    {
+        return $this->hasMany(EventDonation::class);
+    }
+
+    /**
+     * Total verified funds raised
+     */
+    public function getRaisedFundAttribute(): float
+    {
+        return (float) $this->donations()->where('status', 'verified')->sum('amount');
+    }
+
+    /**
+     * Total pending funds
+     */
+    public function getPendingFundAttribute(): float
+    {
+        return (float) $this->donations()->where('status', 'pending')->sum('amount');
+    }
+
+    /**
+     * Progress percentage (0 - 100)
+     */
+    public function getProgressPercentageAttribute(): int
+    {
+        if ($this->target_fund <= 0) {
+            return 100;
+        }
+
+        $percentage = ($this->raised_fund / $this->target_fund) * 100;
+        return (int) min(round($percentage), 100);
+    }
+
+    /**
+     * Status Badges
+     */
+    public function getStatusBadgeAttribute(): array
+    {
+        return match ($this->status) {
+            'upcoming' => [
+                'label_bn' => 'আসন্ন ইভেন্ট',
+                'label_en' => 'Upcoming',
+                'class' => 'badge-info',
+                'color' => '#1d4ed8',
+                'bg' => '#dbeafe',
+            ],
+            'active' => [
+                'label_bn' => 'চলমান ও তহবিল সংগ্রহ চলছে',
+                'label_en' => 'Active / Open',
+                'class' => 'badge-success',
+                'color' => '#065f46',
+                'bg' => '#d1fae5',
+            ],
+            'completed' => [
+                'label_bn' => 'সম্পন্ন হয়েছে',
+                'label_en' => 'Completed',
+                'class' => 'badge-secondary',
+                'color' => '#475569',
+                'bg' => '#f1f5f9',
+            ],
+            'cancelled' => [
+                'label_bn' => 'স্থগিত / বাতিল',
+                'label_en' => 'Cancelled',
+                'class' => 'badge-danger',
+                'color' => '#991b1b',
+                'bg' => '#fee2e2',
+            ],
+            default => [
+                'label_bn' => 'ইভেন্ট',
+                'label_en' => 'Event',
+                'class' => 'badge-secondary',
+                'color' => '#64748b',
+                'bg' => '#f1f5f9',
+            ],
+        };
+    }
+}

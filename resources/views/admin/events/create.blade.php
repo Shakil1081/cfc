@@ -1,0 +1,131 @@
+@extends('layouts.admin')
+
+@section('title', 'নতুন ইভেন্ট তৈরি করুন - CF Club Admin')
+
+@section('content')
+<div style="margin-bottom: 20px;">
+    <a href="{{ route('admin.events.index') }}" style="color: var(--text-muted); font-size: 13.5px;">← ইভেন্ট তালিকায় ফিরে যান</a>
+    <h1 style="font-size: 24px; color: var(--text-dark); margin-top: 4px;">নতুন ইভেন্ট তৈরি ও তহবিল সংগ্রহ শুরু</h1>
+</div>
+
+<div class="form-card" style="max-width: 860px; padding: 28px;">
+    
+    @if ($errors->any())
+        <div class="alert alert-danger" style="margin-bottom: 20px;">
+            <ul style="padding-left: 18px; margin: 0;">
+                @foreach ($errors->all() as $error)
+                    <li>{{ $error }}</li>
+                @endforeach
+            </ul>
+        </div>
+    @endif
+
+    <form action="{{ route('admin.events.store') }}" method="POST" enctype="multipart/form-data">
+        @csrf
+
+        <div class="form-grid">
+            <div class="col-6">
+                <div class="input-group">
+                    <label class="input-label">ইভেন্টের নাম (বাংলা) <span class="required">*</span></label>
+                    <input type="text" name="title_bn" class="input-control" value="{{ old('title_bn') }}" placeholder="যেমন: বার্ষিক ক্রীড়া উৎসব ও ফিটনেস কার্নিভাল ২০২৬" required>
+                </div>
+            </div>
+
+            <div class="col-6">
+                <div class="input-group">
+                    <label class="input-label">Event Title (English)</label>
+                    <input type="text" name="title_en" class="input-control" value="{{ old('title_en') }}" placeholder="e.g. Annual Sports & Fitness Carnival 2026">
+                </div>
+            </div>
+
+            <div class="col-6">
+                <div class="input-group">
+                    <label class="input-label">ইভেন্টের স্থান (Venue) <span class="required">*</span></label>
+                    <input type="text" name="venue" class="input-control" value="{{ old('venue') }}" placeholder="যেমন: চন্দ্রিমা মাঠ / গ্রীন সিটি প্রাঙ্গণ" required>
+                </div>
+            </div>
+
+            <div class="col-6">
+                <div class="input-group">
+                    <label class="input-label">ইভেন্টের তারিখ <span class="required">*</span></label>
+                    <input type="date" name="event_date" class="input-control" value="{{ old('event_date', date('Y-m-d')) }}" required>
+                </div>
+            </div>
+
+            <div class="col-6">
+                <div class="input-group">
+                    <label class="input-label">ইভেন্টের সময়সূচী</label>
+                    <input type="text" name="event_time" class="input-control" value="{{ old('event_time') }}" placeholder="যেমন: সকাল ০৬:৩০ - দুপুর ১২:০০">
+                </div>
+            </div>
+
+            <div class="col-6">
+                <div class="input-group">
+                    <label class="input-label">টার্গেট তহবিল / বাজেট (টাকা) <span class="required">*</span></label>
+                    <input type="number" name="target_fund" class="input-control" value="{{ old('target_fund', 50000) }}" min="0" step="500" required>
+                </div>
+            </div>
+        </div>
+
+        <div class="input-group" style="margin-top: 14px;">
+            <label class="input-label">ইভেন্টের পূর্ণ বিবরণ ও কার্যসূচী <span class="required">*</span></label>
+            <textarea name="description" rows="5" class="input-control" placeholder="ইভেন্টের উদ্দেশ্য, কারা অংশগ্রহণ করতে পারবে, কী কী আয়োজন থাকবে..." required>{{ old('description') }}</textarea>
+        </div>
+
+        <div class="input-group" style="margin-top: 14px;">
+            <label class="input-label">ইভেন্ট ব্যানার / কভার ছবি (JPG, PNG - Max 3MB)</label>
+            <input type="file" name="banner" class="input-control" accept="image/*">
+        </div>
+
+        <div class="form-section-header" style="margin-top: 24px;">
+            <div class="section-num">৳</div>
+            <h3 class="section-title-text">অনলাইন পেমেন্ট রিসিভিং নম্বরসমূহ</h3>
+        </div>
+
+        <div class="form-grid">
+            <div class="col-6">
+                <div class="input-group">
+                    <label class="input-label">বিকাশ নম্বর (bKash Personal/Merchant)</label>
+                    <input type="text" name="bkash_number" class="input-control" value="{{ old('bkash_number', '017XXXXXXXX') }}" placeholder="01XXXXXXXXX">
+                </div>
+            </div>
+
+            <div class="col-6">
+                <div class="input-group">
+                    <label class="input-label">নগদ নম্বর (Nagad)</label>
+                    <input type="text" name="nagad_number" class="input-control" value="{{ old('nagad_number', '017XXXXXXXX') }}" placeholder="01XXXXXXXXX">
+                </div>
+            </div>
+
+            <div class="col-6">
+                <div class="input-group">
+                    <label class="input-label">রকেট নম্বর (Rocket)</label>
+                    <input type="text" name="rocket_number" class="input-control" value="{{ old('rocket_number') }}" placeholder="01XXXXXXXXX">
+                </div>
+            </div>
+
+            <div class="col-6">
+                <div class="input-group">
+                    <label class="input-label">ইভেন্ট স্ট্যাটাস</label>
+                    <select name="status" class="input-control">
+                        <option value="upcoming" {{ old('status') == 'upcoming' ? 'selected' : '' }}>আসন্ন ইভেন্ট (Upcoming)</option>
+                        <option value="active" {{ old('status') == 'active' ? 'selected' : '' }}>চলমান ও তহবিল সংগ্রহ চলছে (Active)</option>
+                        <option value="completed" {{ old('status') == 'completed' ? 'selected' : '' }}>সম্পন্ন (Completed)</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+
+        <div style="margin: 20px 0;">
+            <label style="display: inline-flex; align-items: center; gap: 8px; cursor: pointer;">
+                <input type="checkbox" name="is_published" value="1" {{ old('is_published', true) ? 'checked' : '' }}>
+                <span style="font-weight: 600; font-size: 14px;">পাবলিক ওয়েবসাইটে এখনই প্রকাশ করুন (Publish on Website)</span>
+            </label>
+        </div>
+
+        <button type="submit" class="btn btn-primary btn-lg" style="margin-top: 10px;">
+            ইভেন্ট তৈরি ও সংরক্ষণ করুন
+        </button>
+    </form>
+</div>
+@endsection

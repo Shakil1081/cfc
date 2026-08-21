@@ -1,0 +1,138 @@
+@extends('layouts.admin')
+
+@section('title', "ইভেন্ট সম্পাদনা - {$event->title_bn}")
+
+@section('content')
+<div style="margin-bottom: 20px;">
+    <a href="{{ route('admin.events.index') }}" style="color: var(--text-muted); font-size: 13.5px;">← ইভেন্ট তালিকায় ফিরে যান</a>
+    <h1 style="font-size: 24px; color: var(--text-dark); margin-top: 4px;">ইভেন্ট তথ্য সম্পাদনা</h1>
+</div>
+
+<div class="form-card" style="max-width: 860px; padding: 28px;">
+    
+    @if ($errors->any())
+        <div class="alert alert-danger" style="margin-bottom: 20px;">
+            <ul style="padding-left: 18px; margin: 0;">
+                @foreach ($errors->all() as $error)
+                    <li>{{ $error }}</li>
+                @endforeach
+            </ul>
+        </div>
+    @endif
+
+    <form action="{{ route('admin.events.update', $event->id) }}" method="POST" enctype="multipart/form-data">
+        @csrf
+        @method('PUT')
+
+        <div class="form-grid">
+            <div class="col-6">
+                <div class="input-group">
+                    <label class="input-label">ইভেন্টের নাম (বাংলা) <span class="required">*</span></label>
+                    <input type="text" name="title_bn" class="input-control" value="{{ old('title_bn', $event->title_bn) }}" required>
+                </div>
+            </div>
+
+            <div class="col-6">
+                <div class="input-group">
+                    <label class="input-label">Event Title (English)</label>
+                    <input type="text" name="title_en" class="input-control" value="{{ old('title_en', $event->title_en) }}">
+                </div>
+            </div>
+
+            <div class="col-6">
+                <div class="input-group">
+                    <label class="input-label">ইভেন্টের স্থান (Venue) <span class="required">*</span></label>
+                    <input type="text" name="venue" class="input-control" value="{{ old('venue', $event->venue) }}" required>
+                </div>
+            </div>
+
+            <div class="col-6">
+                <div class="input-group">
+                    <label class="input-label">ইভেন্টের তারিখ <span class="required">*</span></label>
+                    <input type="date" name="event_date" class="input-control" value="{{ old('event_date', $event->event_date->format('Y-m-d')) }}" required>
+                </div>
+            </div>
+
+            <div class="col-6">
+                <div class="input-group">
+                    <label class="input-label">ইভেন্টের সময়সূচী</label>
+                    <input type="text" name="event_time" class="input-control" value="{{ old('event_time', $event->event_time) }}">
+                </div>
+            </div>
+
+            <div class="col-6">
+                <div class="input-group">
+                    <label class="input-label">টার্গেট তহবিল / বাজেট (টাকা) <span class="required">*</span></label>
+                    <input type="number" name="target_fund" class="input-control" value="{{ old('target_fund', $event->target_fund) }}" min="0" step="500" required>
+                </div>
+            </div>
+        </div>
+
+        <div class="input-group" style="margin-top: 14px;">
+            <label class="input-label">ইভেন্টের পূর্ণ বিবরণ ও কার্যসূচী <span class="required">*</span></label>
+            <textarea name="description" rows="5" class="input-control" required>{{ old('description', $event->description) }}</textarea>
+        </div>
+
+        <div class="input-group" style="margin-top: 14px;">
+            <label class="input-label">ইভেন্ট ব্যানার পরিবর্তন (ঐচ্ছিক)</label>
+            @if($event->banner_path)
+                <div style="margin-bottom: 8px;">
+                    <img src="{{ asset('storage/' . $event->banner_path) }}" alt="Banner" style="height: 90px; border-radius: 6px;">
+                </div>
+            @endif
+            <input type="file" name="banner" class="input-control" accept="image/*">
+        </div>
+
+        <div class="form-section-header" style="margin-top: 24px;">
+            <div class="section-num">৳</div>
+            <h3 class="section-title-text">অনলাইন পেমেন্ট রিসিভিং নম্বরসমূহ</h3>
+        </div>
+
+        <div class="form-grid">
+            <div class="col-6">
+                <div class="input-group">
+                    <label class="input-label">বিকাশ নম্বর (bKash)</label>
+                    <input type="text" name="bkash_number" class="input-control" value="{{ old('bkash_number', $event->bkash_number) }}">
+                </div>
+            </div>
+
+            <div class="col-6">
+                <div class="input-group">
+                    <label class="input-label">নগদ নম্বর (Nagad)</label>
+                    <input type="text" name="nagad_number" class="input-control" value="{{ old('nagad_number', $event->nagad_number) }}">
+                </div>
+            </div>
+
+            <div class="col-6">
+                <div class="input-group">
+                    <label class="input-label">রকেট নম্বর (Rocket)</label>
+                    <input type="text" name="rocket_number" class="input-control" value="{{ old('rocket_number', $event->rocket_number) }}">
+                </div>
+            </div>
+
+            <div class="col-6">
+                <div class="input-group">
+                    <label class="input-label">ইভেন্ট স্ট্যাটাস</label>
+                    <select name="status" class="input-control">
+                        <option value="upcoming" {{ old('status', $event->status) == 'upcoming' ? 'selected' : '' }}>আসন্ন ইভেন্ট (Upcoming)</option>
+                        <option value="active" {{ old('status', $event->status) == 'active' ? 'selected' : '' }}>চলমান ও তহবিল সংগ্রহ চলছে (Active)</option>
+                        <option value="completed" {{ old('status', $event->status) == 'completed' ? 'selected' : '' }}>সম্পন্ন (Completed)</option>
+                        <option value="cancelled" {{ old('status', $event->status) == 'cancelled' ? 'selected' : '' }}>স্থগিত / বাতিল (Cancelled)</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+
+        <div style="margin: 20px 0;">
+            <label style="display: inline-flex; align-items: center; gap: 8px; cursor: pointer;">
+                <input type="checkbox" name="is_published" value="1" {{ old('is_published', $event->is_published) ? 'checked' : '' }}>
+                <span style="font-weight: 600; font-size: 14px;">পাবলিক ওয়েবসাইটে প্রকাশ থাকবে (Published)</span>
+            </label>
+        </div>
+
+        <button type="submit" class="btn btn-primary btn-lg">
+            পরিবর্তন সংরক্ষণ করুন
+        </button>
+    </form>
+</div>
+@endsection

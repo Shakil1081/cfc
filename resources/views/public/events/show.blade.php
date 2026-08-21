@@ -1,0 +1,259 @@
+@extends('layouts.app')
+
+@section('title', "{$event->title_bn} - CF Club")
+
+@section('content')
+<!-- Hero Header -->
+<section class="hero-banner" style="padding: 28px 0 34px 0;">
+    <div class="container hero-content">
+        <div style="margin-bottom: 8px;">
+            <a href="{{ route('events.index') }}" style="color: #a7f3d0; font-size: 13.5px; text-decoration: none;">← সকল ইভেন্টে ফিরে যান</a>
+        </div>
+        <div class="hero-badge">{{ $event->status_badge['label_bn'] }}</div>
+        <h1 class="hero-title" style="font-size: 30px;">{{ $event->title_bn }}</h1>
+        <p class="hero-subtitle">তারিখ: {{ $event->event_date->format('d F, Y') }} • স্থান: {{ $event->venue }}</p>
+    </div>
+</section>
+
+<div class="container" style="max-width: 1040px; margin-top: 36px; margin-bottom: 60px;">
+
+    <div style="display: grid; grid-template-columns: 1.4fr 1fr; gap: 28px; align-items: flex-start;">
+        
+        <!-- LEFT COLUMN: Event Details & Goal -->
+        <div>
+            
+            <!-- Event Cover Banner -->
+            @if($event->banner_path)
+                <div style="border-radius: var(--radius-lg); overflow: hidden; margin-bottom: 24px; box-shadow: var(--shadow-sm); border: 1px solid var(--border-color);">
+                    <img src="{{ asset('storage/' . $event->banner_path) }}" alt="{{ $event->title_bn }}" style="width: 100%; max-height: 380px; object-fit: cover; display: block;">
+                </div>
+            @endif
+
+            <!-- Main Content Card -->
+            <div class="form-card" style="padding: 28px; margin-bottom: 24px;">
+                <h2 style="font-size: 20px; color: var(--text-dark); margin-bottom: 14px; border-bottom: 2px solid var(--primary-light); padding-bottom: 8px;">
+                    ইভেন্ট বিবরণ ও কার্যসূচি
+                </h2>
+                
+                <div style="font-size: 14.5px; line-height: 1.7; color: var(--text-dark); white-space: pre-line;">
+                    {!! nl2br(e($event->description)) !!}
+                </div>
+
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 24px; background: #f8fafc; padding: 16px; border-radius: var(--radius-md); border: 1px solid var(--border-color);">
+                    <div>
+                        <div style="font-size: 12px; color: var(--text-muted);">তারিখ ও সময়</div>
+                        <strong style="font-size: 13.5px; color: var(--text-dark);">{{ $event->event_date->format('d F, Y') }} ({{ $event->event_time ?? 'সময় শীঘ্রই জানানো হবে' }})</strong>
+                    </div>
+                    <div>
+                        <div style="font-size: 12px; color: var(--text-muted);">ইভেন্টের স্থান</div>
+                        <strong style="font-size: 13.5px; color: var(--text-dark);">{{ $event->venue }}</strong>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Financial Progress Card -->
+            <div class="form-card" style="padding: 24px; margin-bottom: 24px;">
+                <h3 style="font-size: 17px; color: var(--text-dark); margin-bottom: 12px;">ইভেন্ট তহবিল সংগ্রহ অগ্রগতি</h3>
+                
+                <div style="display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 8px;">
+                    <div>
+                        <div style="font-size: 12px; color: var(--text-muted);">সংগৃহীত অর্থ</div>
+                        <div style="font-size: 24px; font-weight: 800; color: var(--primary);">৳ {{ number_format($event->raised_fund, 0) }}</div>
+                    </div>
+                    <div style="text-align: right;">
+                        <div style="font-size: 12px; color: var(--text-muted);">টার্গেট বাজেট</div>
+                        <div style="font-size: 16px; font-weight: 700; color: var(--text-dark);">৳ {{ number_format($event->target_fund, 0) }}</div>
+                    </div>
+                </div>
+
+                <div style="background: #e2e8f0; border-radius: 12px; height: 12px; overflow: hidden; margin-bottom: 8px;">
+                    <div style="background: linear-gradient(90deg, #059669, #10b981); height: 100%; width: {{ $event->progress_percentage }}%; border-radius: 12px;"></div>
+                </div>
+
+                <div style="display: flex; justify-content: space-between; font-size: 12px; color: var(--text-muted);">
+                    <span><strong>{{ $event->progress_percentage }}%</strong> লক্ষ্যমাত্রা অর্জিত</span>
+                    <span>মোট অনুদান প্রদানকারী: <strong>{{ $event->donations()->where('status', 'verified')->count() }} জন</strong></span>
+                </div>
+            </div>
+
+            <!-- Recent Donors / Contributors -->
+            @if($recentDonations->isNotEmpty())
+                <div class="form-card" style="padding: 24px;">
+                    <h3 style="font-size: 16px; color: var(--text-dark); margin-bottom: 14px;">সম্মানিত অংশগ্রহণকারী ও অনুদানকারীগণ</h3>
+                    <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 10px;">
+                        @foreach($recentDonations as $d)
+                            <div style="background: #f8fafc; border: 1px solid var(--border-color); border-radius: var(--radius-sm); padding: 10px 12px;">
+                                <strong style="font-size: 13px; color: var(--text-dark); display: block;">{{ $d->donor_name }}</strong>
+                                <div style="display: flex; justify-content: space-between; font-size: 12px; margin-top: 4px;">
+                                    <span style="color: var(--primary); font-weight: 700;">৳ {{ number_format($d->amount, 0) }}</span>
+                                    <span style="color: var(--text-muted); font-size: 11px;">{{ $d->created_at->format('d/m/Y') }}</span>
+                                </div>
+                            </div>
+                        @endforeach
+                    </div>
+                </div>
+            @endif
+
+        </div>
+
+        <!-- RIGHT COLUMN: Payment Instructions & Donation Form -->
+        <div>
+            
+            <!-- Payment Instructions Box -->
+            <div style="background: #064e3b; color: #fff; border-radius: var(--radius-lg); padding: 22px; margin-bottom: 20px; box-shadow: var(--shadow-sm);">
+                <h3 style="font-size: 16px; margin-bottom: 12px; color: #a7f3d0; display: flex; align-items: center; gap: 6px;">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="1" y="4" width="22" height="16" rx="2" ry="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>
+                    অনলাইন পেমেন্ট নির্দেশিকা (Send Money)
+                </h3>
+                <p style="font-size: 13px; color: #cbd5e1; line-height: 1.5; margin-bottom: 14px;">
+                    নিচের যেকোনো নম্বরে আপনার অনুদানের টাকা <strong>Send Money</strong> করে ট্রানজেকশন আইডি (TrxID) টি নিচের ফর্মে সাবমিট করুন:
+                </p>
+
+                <div style="display: flex; flex-direction: column; gap: 8px; font-size: 13.5px;">
+                    @if($event->bkash_number)
+                        <div style="background: rgba(255,255,255,0.1); padding: 8px 12px; border-radius: 6px; display: flex; justify-content: space-between; align-items: center;">
+                            <span><strong>bKash (বিকাশ):</strong> {{ $event->bkash_number }}</span>
+                            <span style="font-size: 11px; background: #e11d48; padding: 2px 6px; border-radius: 4px;">Personal</span>
+                        </div>
+                    @endif
+
+                    @if($event->nagad_number)
+                        <div style="background: rgba(255,255,255,0.1); padding: 8px 12px; border-radius: 6px; display: flex; justify-content: space-between; align-items: center;">
+                            <span><strong>Nagad (নগদ):</strong> {{ $event->nagad_number }}</span>
+                            <span style="font-size: 11px; background: #f97316; padding: 2px 6px; border-radius: 4px;">Personal</span>
+                        </div>
+                    @endif
+
+                    @if($event->rocket_number)
+                        <div style="background: rgba(255,255,255,0.1); padding: 8px 12px; border-radius: 6px; display: flex; justify-content: space-between; align-items: center;">
+                            <span><strong>Rocket (রকেট):</strong> {{ $event->rocket_number }}</span>
+                            <span style="font-size: 11px; background: #8b5cf6; padding: 2px 6px; border-radius: 4px;">Personal</span>
+                        </div>
+                    @endif
+
+                    @if($event->bank_details)
+                        <div style="background: rgba(255,255,255,0.1); padding: 8px 12px; border-radius: 6px; font-size: 12px;">
+                            <strong>ব্যাংক হিসাব:</strong> {{ $event->bank_details }}
+                        </div>
+                    @endif
+                </div>
+            </div>
+
+            <!-- Donation Submission Form -->
+            <div class="form-card" style="padding: 24px;">
+                <h3 style="font-size: 18px; color: var(--text-dark); margin-bottom: 6px;">তহবিল অনুদান ফরম</h3>
+                <p style="font-size: 13px; color: var(--text-muted); margin-bottom: 18px;">পেমেন্টের ট্রানজেকশন আইডি প্রদান করে তাৎক্ষণিক ডিজিটাল মানি রিসিট পান</p>
+
+                @if ($errors->any())
+                    <div class="alert alert-danger" style="margin-bottom: 16px; font-size: 13px;">
+                        <ul style="padding-left: 18px; margin: 0;">
+                            @foreach ($errors->all() as $error)
+                                <li>{{ $error }}</li>
+                            @endforeach
+                        </ul>
+                    </div>
+                @endif
+
+                <form action="{{ route('events.donate', $event->slug) }}" method="POST">
+                    @csrf
+
+                    <!-- Member Lookup Input -->
+                    <div class="input-group" style="margin-bottom: 14px;">
+                        <label class="input-label">মেম্বার আইডি (যদি ক্লাব সদস্য হন)</label>
+                        <div style="display: flex; gap: 8px;">
+                            <input type="text" id="memberIdInput" name="member_id" class="input-control" value="{{ old('member_id') }}" placeholder="যেমন: CFC-PERM-1001">
+                            <button type="button" class="btn btn-secondary btn-sm" onclick="lookupMemberDonation()" style="white-space: nowrap;">যাচাই</button>
+                        </div>
+                    </div>
+
+                    <div class="input-group" style="margin-bottom: 14px;">
+                        <label class="input-label">আপনার পূর্ণ নাম <span class="required">*</span></label>
+                        <input type="text" name="donor_name" id="donorName" class="input-control" value="{{ old('donor_name') }}" placeholder="যেমন: মোঃ কামরুল হাসান" required>
+                    </div>
+
+                    <div class="input-group" style="margin-bottom: 14px;">
+                        <label class="input-label">মোবাইল নম্বর <span class="required">*</span></label>
+                        <input type="tel" name="donor_phone" id="donorPhone" class="input-control" value="{{ old('donor_phone') }}" placeholder="01XXXXXXXXX" required>
+                    </div>
+
+                    <div class="input-group" style="margin-bottom: 14px;">
+                        <label class="input-label">ই-মেইল এড্রেস (ঐচ্ছিক - রিসিট পাওয়ার জন্য)</label>
+                        <input type="email" name="donor_email" id="donorEmail" class="input-control" value="{{ old('donor_email') }}" placeholder="example@gmail.com">
+                    </div>
+
+                    <!-- Preset Amount Buttons -->
+                    <div class="input-group" style="margin-bottom: 14px;">
+                        <label class="input-label">অনুদানের পরিমাণ (টাকা) <span class="required">*</span></label>
+                        <input type="number" name="amount" id="donationAmount" class="input-control" value="{{ old('amount', 500) }}" min="{{ $event->min_donation ?? 50 }}" step="50" required style="font-size: 18px; font-weight: 700; color: var(--primary);">
+                        
+                        <div style="display: flex; gap: 6px; margin-top: 8px; flex-wrap: wrap;">
+                            <button type="button" class="btn btn-outline btn-sm" onclick="setAmount(300)" style="padding: 4px 10px; font-size: 12px;">৳ ৩০০</button>
+                            <button type="button" class="btn btn-outline btn-sm" onclick="setAmount(500)" style="padding: 4px 10px; font-size: 12px;">৳ ৫০০</button>
+                            <button type="button" class="btn btn-outline btn-sm" onclick="setAmount(1000)" style="padding: 4px 10px; font-size: 12px;">৳ ১,০০০</button>
+                            <button type="button" class="btn btn-outline btn-sm" onclick="setAmount(2000)" style="padding: 4px 10px; font-size: 12px;">৳ ২,০০০</button>
+                            <button type="button" class="btn btn-outline btn-sm" onclick="setAmount(5000)" style="padding: 4px 10px; font-size: 12px;">৳ ৫,০০০</button>
+                        </div>
+                    </div>
+
+                    <div class="input-group" style="margin-bottom: 14px;">
+                        <label class="input-label">পেমেন্ট মেথড <span class="required">*</span></label>
+                        <select name="payment_method" class="input-control" required>
+                            <option value="bkash" {{ old('payment_method') == 'bkash' ? 'selected' : '' }}>bKash (বিকাশ)</option>
+                            <option value="nagad" {{ old('payment_method') == 'nagad' ? 'selected' : '' }}>Nagad (নগদ)</option>
+                            <option value="rocket" {{ old('payment_method') == 'rocket' ? 'selected' : '' }}>Rocket (রকেট)</option>
+                            <option value="bank" {{ old('payment_method') == 'bank' ? 'selected' : '' }}>Bank Transfer (ব্যাংক)</option>
+                            <option value="cash" {{ old('payment_method') == 'cash' ? 'selected' : '' }}>Cash (ক্যাশ - অফিসে প্রদান)</option>
+                        </select>
+                    </div>
+
+                    <div class="input-group" style="margin-bottom: 14px;">
+                        <label class="input-label">ট্রানজেকশন আইডি (TrxID) <span class="required">*</span></label>
+                        <input type="text" name="transaction_id" class="input-control" value="{{ old('transaction_id') }}" placeholder="যেমন: BL789XYZ বা 9J8K2L..." required style="text-transform: uppercase; font-family: monospace; font-size: 15px; font-weight: 700;">
+                        <span class="input-help">বিকাশ/নগদ থেকে প্রাপ্ত ট্রানজেকশন আইডি লিখুন।</span>
+                    </div>
+
+                    <div class="input-group" style="margin-bottom: 18px;">
+                        <label class="input-label">যে নম্বর থেকে টাকা পাঠিয়েছেন (Sender Number)</label>
+                        <input type="tel" name="sender_number" class="input-control" value="{{ old('sender_number') }}" placeholder="01XXXXXXXXX">
+                    </div>
+
+                    <button type="submit" class="btn btn-primary btn-lg" style="width: 100%; justify-content: center;">
+                        অনুদানের তথ্য সাবমিট করুন ➔
+                    </button>
+                </form>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+@endsection
+
+@section('scripts')
+<script>
+function setAmount(val) {
+    document.getElementById('donationAmount').value = val;
+}
+
+function lookupMemberDonation() {
+    const input = document.getElementById('memberIdInput').value.trim();
+    if (!input) return;
+
+    fetch(`{{ route('complaints.lookup.member') }}?query=${encodeURIComponent(input)}`)
+        .then(res => res.json())
+        .then(data => {
+            if (data.found) {
+                document.getElementById('donorName').value = data.member.name_bn;
+                document.getElementById('donorPhone').value = data.member.phone;
+                if (data.member.email) {
+                    document.getElementById('donorEmail').value = data.member.email;
+                }
+            } else {
+                alert('মেম্বার আইডি খুঁজে পাওয়া যায়নি। আপনি সাধারণ নাম দিয়ে সাবমিট করতে পারবেন।');
+            }
+        });
+}
+</script>
+@endsection
