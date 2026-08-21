@@ -17,7 +17,15 @@ class MemberRegistrationController extends Controller
      */
     public function index()
     {
-        return view('public.register');
+        $num1 = rand(1, 9);
+        $num2 = rand(1, 9);
+        session(['reg_captcha_answer' => $num1 + $num2]);
+
+        return view('public.register', [
+            'num1' => $num1,
+            'num2' => $num2,
+            'googleRecaptchaKey' => config('services.recaptcha.site_key') ?? env('RECAPTCHA_SITE_KEY'),
+        ]);
     }
 
     /**
@@ -25,7 +33,7 @@ class MemberRegistrationController extends Controller
      */
     public function create()
     {
-        return view('public.register');
+        return $this->index();
     }
 
     /**
@@ -41,6 +49,27 @@ class MemberRegistrationController extends Controller
      */
     public function store(Request $request)
     {
+        // 1. Verify Captcha
+        $googleRecaptchaSecret = config('services.recaptcha.secret_key') ?? env('RECAPTCHA_SECRET_KEY');
+
+        if ($googleRecaptchaSecret && $request->has('g-recaptcha-response')) {
+            $recaptchaResponse = $request->input('g-recaptcha-response');
+            $verify = \Illuminate\Support\Facades\Http::asForm()->post('https://www.google.com/recaptcha/api/siteverify', [
+                'secret' => $googleRecaptchaSecret,
+                'response' => $recaptchaResponse,
+                'remoteip' => $request->ip(),
+            ]);
+
+            if (!($verify->json()['success'] ?? false)) {
+                return back()->withInput()->withErrors(['captcha' => 'গুগল রিক্যাপচা যাচাইকরণ ব্যর্থ হয়েছে। পুনরায় চেষ্টা করুন।']);
+            }
+        } else {
+            // Built-in Math Captcha check
+            $expected = session('reg_captcha_answer');
+            if (!$expected || (int)$request->input('captcha') !== (int)$expected) {
+                return back()->withInput()->withErrors(['captcha' => 'নিরাপত্তা প্রশ্নের উত্তর ভুল হয়েছে। অনুগ্রহ করে সঠিক যোগফল লিখুন।']);
+            }
+        }
         $validated = $request->validate([
             // 1. Personal Information
             'name_bn' => 'required|string|max:255',

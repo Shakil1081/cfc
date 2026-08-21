@@ -28,8 +28,8 @@
             @csrf
 
             <div class="input-group" style="margin-bottom: 16px;">
-                <label class="input-label">ইমেইল এড্রেস (Email Address)</label>
-                <input type="email" name="email" class="input-control" value="{{ old('email') }}" required autofocus placeholder="admin@example.com">
+                <label class="input-label">ইমেইল / মোবাইল নম্বর / মেম্বার আইডি</label>
+                <input type="text" name="login" class="input-control" value="{{ old('login') ?? old('email') }}" required autofocus placeholder="যেমন: 01711XXXXXX বা admin@cfclub.org বা CFC-PERM-1001">
             </div>
 
             <div class="input-group" style="margin-bottom: 20px;">

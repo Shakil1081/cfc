@@ -83,28 +83,45 @@ class AuthController extends Controller
     }
 
     /**
-     * Handle dedicated Admin login request.
+     * Handle dedicated Admin login request (Supports Mobile, Email, or Member ID).
      */
     public function adminLogin(Request $request)
     {
         $request->validate([
-            'email' => 'required|string',
+            'login' => 'nullable|string',
+            'email' => 'nullable|string',
             'password' => 'required|string',
         ]);
 
-        $email = trim($request->input('email'));
+        $loginInput = trim($request->input('login', $request->input('email', '')));
         $password = $request->input('password');
 
-        $user = User::where('email', $email)
-            ->orWhere('phone', $email)
+        if (empty($loginInput)) {
+            return back()->withErrors(['login' => 'ইমেইল, মোবাইল নম্বর বা মেম্বার আইডি লিখুন।'])->onlyInput('login');
+        }
+
+        // 1. Find user by Email or Phone
+        $user = User::where('email', $loginInput)
+            ->orWhere('phone', $loginInput)
             ->first();
+
+        // 2. Find user by Member ID or Form ID
+        if (!$user) {
+            $member = Member::where('form_id', $loginInput)
+                ->orWhere('member_id', $loginInput)
+                ->first();
+
+            if ($member && $member->user) {
+                $user = $member->user;
+            }
+        }
 
         if ($user && Auth::attempt(['email' => $user->email, 'password' => $password], $request->filled('remember'))) {
             if (!$user->isAdmin() && !$user->isSuperAdmin() && !$user->hasRole('verifier')) {
                 Auth::logout();
                 return back()->withErrors([
-                    'email' => 'এই পোর্টালে প্রবেশের জন্য আপনার প্রশাসনিক পারমিশন নেই।',
-                ])->onlyInput('email');
+                    'login' => 'এই পোর্টালে প্রবেশের জন্য আপনার প্রশাসনিক পারমিশন নেই। সাধারণ সদস্যদের জন্য মূল লগইন পেজ ব্যবহার করুন।',
+                ])->onlyInput('login');
             }
 
             $request->session()->regenerate();
@@ -113,8 +130,8 @@ class AuthController extends Controller
         }
 
         return back()->withErrors([
-            'email' => 'প্রদত্ত অ্যাডমিন ইমেইল অথবা পাসওয়ার্ড সঠিক নয়।',
-        ])->onlyInput('email');
+            'login' => 'প্রদত্ত লগইন আইডি/মোবাইল/ইমেইল অথবা পাসওয়ার্ড সঠিক নয়।',
+        ])->onlyInput('login');
     }
 
     /**

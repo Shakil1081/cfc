@@ -12,7 +12,7 @@
     </div>
 </section>
 
-<div class="container" style="max-width: 760px; margin-top: 24px; margin-bottom: 60px;">
+<div class="container" style="max-width: 760px; margin-top: 36px; margin-bottom: 60px;">
     <div class="form-card">
 
         <!-- Top Header & Policy Notice -->

@@ -14,7 +14,7 @@
 </section>
 
 <!-- Registration Container -->
-<div class="container" style="max-width: 900px; margin-top: 24px; margin-bottom: 60px;">
+<div class="container" style="max-width: 900px; margin-top: 36px; margin-bottom: 60px;">
     
     <!-- MAIN REGISTRATION FORM CARD -->
     <div class="form-card">
@@ -277,6 +277,22 @@
                         আমি CF Club-এর সকল নিয়ম ও আচরণবিধি মেনে চলতে সম্মত। / <em>I agree to follow the club rules.</em> <span class="required">*</span>
                     </span>
                 </label>
+            </div>
+
+            <!-- Security Captcha Verification -->
+            <div style="background: #f8fafc; border: 1.5px solid #cbd5e1; border-radius: var(--radius-lg); padding: 16px; margin-bottom: 24px; max-width: 440px;">
+                @if(isset($googleRecaptchaKey) && $googleRecaptchaKey)
+                    <div class="g-recaptcha" data-sitekey="{{ $googleRecaptchaKey }}"></div>
+                    <script src="https://www.google.com/recaptcha/api.js" async defer></script>
+                @else
+                    <label class="input-label" style="margin-bottom: 8px; font-weight: 600;">
+                        রোবট প্রতিরোধে নিরাপত্তা যাচাই: <strong>{{ $num1 ?? rand(2,8) }} + {{ $num2 ?? rand(1,7) }} = ?</strong> <span class="required">*</span>
+                    </label>
+                    <div style="display: flex; gap: 10px; align-items: center;">
+                        <input type="number" name="captcha" class="input-control" placeholder="যোগফল লিখুন" style="width: 140px;" required>
+                        <span style="font-size: 13px; color: var(--text-muted);">নিরাপত্তা প্রশ্ন</span>
+                    </div>
+                @endif
             </div>
 
             <!-- Touch-Friendly Submit Bar -->
