@@ -55,15 +55,15 @@
             <div class="form-grid">
                 <div class="col-6">
                     <div class="input-group">
-                        <label class="input-label">আবেদনকারীর নাম (বাংলা) <span class="required">*</span></label>
-                        <input type="text" name="name_bn" class="input-control @error('name_bn') is-invalid @enderror" value="{{ old('name_bn') }}" placeholder="মোঃ শাকিল হোসেন" required>
+                        <label class="input-label">আপনার নিজের নাম লিখুন (বাংলা) <span class="required">*</span></label>
+                        <input type="text" name="name_bn" class="input-control @error('name_bn') is-invalid @enderror" value="{{ old('name_bn') }}" placeholder="আপনার নাম বাংলায় লিখুন" required>
                     </div>
                 </div>
 
                 <div class="col-6">
                     <div class="input-group">
-                        <label class="input-label">Name (English) <span class="required">*</span></label>
-                        <input type="text" name="name_en" class="input-control @error('name_en') is-invalid @enderror" value="{{ old('name_en') }}" placeholder="Md. Shakil Hossain" required>
+                        <label class="input-label">Your Full Name (English) <span class="required">*</span></label>
+                        <input type="text" name="name_en" class="input-control @error('name_en') is-invalid @enderror" value="{{ old('name_en') }}" placeholder="Write Your Full Name in English" required>
                     </div>
                 </div>
 
