@@ -90,7 +90,7 @@
 
     <!-- Content Area -->
     <main>
-        @if(session('success'))
+        @if(session('success') && !request()->routeIs('registration.success', 'committee.apply.success'))
             <div class="container" style="margin-top: 16px;">
                 <div class="alert alert-success">
                     <span>{{ session('success') }}</span>

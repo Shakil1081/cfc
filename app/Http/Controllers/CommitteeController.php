@@ -128,8 +128,7 @@ class CommitteeController extends Controller
             'status' => 'pending',
         ]);
 
-        return redirect()->route('committee.apply.success', ['app_no' => $application->application_no])
-            ->with('success', "স্বাগতম {$member->name_bn}! আপনার কমিটি সদস্যপদের আবেদনটি সফলভাবে জমা নেওয়া হয়েছে।");
+        return redirect()->route('committee.apply.success', ['app_no' => $application->application_no]);
     }
 
     /**

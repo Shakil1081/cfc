@@ -195,8 +195,7 @@ class MemberRegistrationController extends Controller
             'rules_agreed' => true,
         ]);
 
-        return redirect()->route('registration.success', ['form_id' => $member->form_id])
-            ->with('success', 'আপনার আবেদনটি সফলভাবে জমা নেওয়া হয়েছে! ক্লাবের অফিসে তথ্য যাচাইয়ের পর আপনার সদস্যপদ চূড়ান্ত করা হবে।');
+        return redirect()->route('registration.success', ['form_id' => $member->form_id]);
     }
 
     /**
