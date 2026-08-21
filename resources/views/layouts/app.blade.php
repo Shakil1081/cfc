@@ -24,7 +24,7 @@
         <link rel="icon" type="image/x-icon" href="{{ storage_asset(setting('site_favicon')) }}">
     @endif
 
-    <link rel="stylesheet" href="{{ asset('css/cfclub.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/cfclub.css') }}?v={{ time() }}">
     @yield('styles')
 </head>
 <body>

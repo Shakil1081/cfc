@@ -15,7 +15,7 @@
 </div>
 
 <!-- Event Financial Summary Card -->
-<div class="stats-grid" style="margin-bottom: 24px;">
+<div class="stats-grid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 18px; margin-bottom: 24px; width: 100%;">
     <div class="stat-card">
         <div class="stat-icon" style="background: #e0e7ff; color: #4338ca;">৳</div>
         <div>

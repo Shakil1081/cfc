@@ -11,7 +11,7 @@
 </div>
 
 <!-- Statistics Cards -->
-<div class="stats-grid" style="margin-bottom: 24px;">
+<div class="stats-grid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 18px; margin-bottom: 24px; width: 100%;">
     <div class="stat-card">
         <div class="stat-icon" style="background: #e0e7ff; color: #4338ca;">
             <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
