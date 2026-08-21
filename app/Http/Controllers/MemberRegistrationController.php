@@ -131,6 +131,10 @@ class MemberRegistrationController extends Controller
         $photoPath = null;
         if ($request->hasFile('photo')) {
             $photoPath = $request->file('photo')->store('members/photos', 'public');
+            @chmod(storage_path('app/public/' . $photoPath), 0644);
+            @chmod(storage_path('app/public/members/photos'), 0755);
+            @chmod(storage_path('app/public/members'), 0755);
+            @chmod(storage_path('app/public'), 0755);
         }
 
         $hasMedical = ($request->input('has_medical_issue') == '1' || $request->input('has_medical_issue') == 'yes');

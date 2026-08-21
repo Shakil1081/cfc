@@ -139,6 +139,10 @@ class AdminController extends Controller
                 Storage::disk('public')->delete($member->photo_path);
             }
             $validated['photo_path'] = $request->file('photo')->store('members/photos', 'public');
+            @chmod(storage_path('app/public/' . $validated['photo_path']), 0644);
+            @chmod(storage_path('app/public/members/photos'), 0755);
+            @chmod(storage_path('app/public/members'), 0755);
+            @chmod(storage_path('app/public'), 0755);
         }
 
         // Auto-assign member ID if verified / ID issued and not set
