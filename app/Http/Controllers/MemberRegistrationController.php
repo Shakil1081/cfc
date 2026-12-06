@@ -233,7 +233,37 @@ class MemberRegistrationController extends Controller
             'rules_agreed' => true,
         ]);
 
+        $this->rememberOwnForm($member->form_id);
+
         return redirect()->route('registration.success', ['form_id' => $member->form_id]);
+    }
+
+    /**
+     * Remember in this browser session which applications the visitor proved are theirs.
+     */
+    protected function rememberOwnForm(string $formId): void
+    {
+        $own = session('own_form_ids', []);
+        $own[] = $formId;
+        session(['own_form_ids' => array_values(array_unique($own))]);
+    }
+
+    /**
+     * Staff, the member's own login, or a visitor who proved ownership in this session.
+     */
+    protected function canViewFull(Member $member): bool
+    {
+        $user = auth()->user();
+        if ($user) {
+            if ($user->isAdmin() || $user->isSuperAdmin() || $user->hasRole('verifier')) {
+                return true;
+            }
+            if ($member->user_id && $member->user_id === $user->id) {
+                return true;
+            }
+        }
+
+        return in_array($member->form_id, session('own_form_ids', []), true);
     }
 
     /**
@@ -242,48 +272,72 @@ class MemberRegistrationController extends Controller
     public function success($form_id)
     {
         $member = Member::where('form_id', $form_id)->firstOrFail();
+        abort_unless($this->canViewFull($member), 404);
+
         return view('public.success', compact('member'));
     }
 
     /**
-     * Check application status.
+     * Check application status: form ID or mobile number + date of birth.
      */
     public function status(Request $request)
     {
         $member = null;
         $searched = false;
 
-        if ($request->has('query') && filled($request->input('query'))) {
-            $query = trim($request->input('query'));
+        if ($request->isMethod('post')) {
+            $request->validate([
+                'query' => 'required|string|max:50',
+                'dob' => 'required|date',
+            ], [
+                'dob.required' => 'জন্ম তারিখ দিন।',
+            ]);
+
             $searched = true;
-            $member = Member::where('form_id', $query)
-                ->orWhere('member_id', $query)
-                ->orWhere('phone', $query)
-                ->orWhere('nid_passport', $query)
+            $query = trim($request->input('query'));
+            $phone = preg_replace('/\D+/', '', $query);
+
+            $member = Member::whereDate('dob', $request->input('dob'))
+                ->where(function ($q) use ($query, $phone) {
+                    $q->where('form_id', $query)->orWhere('member_id', $query);
+                    if (strlen($phone) >= 11) {
+                        $q->orWhere('phone', substr($phone, -11));
+                    }
+                })
                 ->first();
+
+            if ($member) {
+                $this->rememberOwnForm($member->form_id);
+            }
         }
 
         return view('public.status', compact('member', 'searched'));
     }
 
     /**
-     * Printable Official Application Form.
+     * Printable Official Application Form (owner or staff only).
      */
     public function printForm($form_id)
     {
         $member = Member::where('form_id', $form_id)->firstOrFail();
+        abort_unless($this->canViewFull($member), 404);
+
         return view('public.print_form', compact('member'));
     }
 
     /**
-     * Digital ID Card View.
+     * Digital ID Card. Owner / staff see the card; anyone else (e.g. scanning the QR)
+     * sees only a short verification: name, member ID and status.
      */
     public function idCard($id)
     {
-        $member = Member::where('id', $id)
-            ->orWhere('member_id', $id)
+        $member = Member::where('member_id', $id)
             ->orWhere('form_id', $id)
             ->firstOrFail();
+
+        if (!$this->canViewFull($member)) {
+            return view('public.verify', compact('member'));
+        }
 
         return view('public.id_card', compact('member'));
     }

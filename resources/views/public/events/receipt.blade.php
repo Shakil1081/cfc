@@ -189,7 +189,7 @@
       </tr>
       <tr>
         <th>মোবাইল নম্বর:</th>
-        <td>{{ $donation->donor_phone }}</td>
+        <td>{{ $canSeeFull ? $donation->donor_phone : substr($donation->donor_phone, 0, 3) . '*****' . substr($donation->donor_phone, -3) }}</td>
       </tr>
       <tr>
         <th>পেমেন্ট মেথড:</th>
@@ -206,7 +206,7 @@
       @if($donation->sender_number)
         <tr>
           <th>প্রেরক নম্বর (Sender):</th>
-          <td>{{ $donation->sender_number }}</td>
+          <td>{{ $canSeeFull ? $donation->sender_number : substr($donation->sender_number, 0, 3) . '*****' . substr($donation->sender_number, -3) }}</td>
         </tr>
       @endif
       <tr>

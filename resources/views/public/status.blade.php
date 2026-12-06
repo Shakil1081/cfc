@@ -6,7 +6,7 @@
 <section class="hero-banner" style="padding: 28px 0 32px 0;">
     <div class="container hero-content">
         <h1 class="hero-title" style="font-size: 30px;">আবেদনের স্ট্যাটাস যাচাই</h1>
-        <p class="hero-subtitle">আপনার ফর্ম আইডি (যেমন: CFC-2026-1001) অথবা মোবাইল নম্বর দিয়ে স্ট্যাটাস জানুন</p>
+        <p class="hero-subtitle">আপনার ফর্ম আইডি অথবা মোবাইল নম্বর এবং আপনার জন্ম তারিখ দিয়ে স্ট্যাটাস জানুন</p>
     </div>
 </section>
 
@@ -16,8 +16,12 @@
     <div class="form-card" style="padding: 30px; margin-bottom: 24px;">
         <form action="{{ route('status.query') }}" method="POST">
             @csrf
-            <div style="display: flex; gap: 12px;">
-                <input type="text" name="query" class="input-control" placeholder="ফর্ম আইডি (CFC-2026-XXXX) বা মোবাইল নম্বর লিখুন..." value="{{ request('query') }}" required autofocus>
+            @if($errors->any())
+                <div class="alert alert-danger" style="margin-bottom: 12px;">@foreach($errors->all() as $e)<div>{{ $e }}</div>@endforeach</div>
+            @endif
+            <div style="display: flex; gap: 12px; flex-wrap: wrap;">
+                <input type="text" name="query" class="input-control" placeholder="ফর্ম আইডি (CFC-2026-XXXX) বা মোবাইল নম্বর" value="{{ old('query', request('query')) }}" required autofocus style="flex: 2; min-width: 200px;">
+                <input type="date" name="dob" class="input-control" value="{{ old('dob', request('dob')) }}" required title="জন্ম তারিখ" style="flex: 1; min-width: 150px;">
                 <button type="submit" class="btn btn-primary" style="white-space: nowrap;">
                     অনুসন্ধান করুন
                 </button>
@@ -90,7 +94,7 @@
 
                 <!-- Info Table -->
                 <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 14px; font-size: 14.5px; margin-bottom: 24px;">
-                    <div><strong>মোবাইল নম্বর:</strong> {{ $member->phone }}</div>
+                    <div><strong>মোবাইল নম্বর:</strong> {{ substr($member->phone, 0, 3) . '*****' . substr($member->phone, -3) }}</div>
                     <div><strong>শিফট:</strong> {{ $member->shift_label }}</div>
                     <div><strong>রক্তের গ্রুপ:</strong> {{ $member->blood_group ?? 'উল্লেখ নেই' }}</div>
                     <div><strong>অফিসিয়াল মেম্বার আইডি:</strong> <span style="color: var(--primary); font-weight: bold;">{{ $member->member_id ?? 'প্রক্রিয়াধীন' }}</span></div>

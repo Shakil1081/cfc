@@ -25,7 +25,7 @@ Route::get('/register', [MemberRegistrationController::class, 'create'])->name('
 Route::post('/register', [MemberRegistrationController::class, 'store'])->middleware('throttle:5,10')->name('register.store');
 Route::get('/registration/success/{form_id}', [MemberRegistrationController::class, 'success'])->name('registration.success');
 Route::get('/status', [MemberRegistrationController::class, 'status'])->name('status.check');
-Route::post('/status', [MemberRegistrationController::class, 'status'])->name('status.query');
+Route::post('/status', [MemberRegistrationController::class, 'status'])->middleware('throttle:10,10')->name('status.query');
 Route::get('/guidelines', [MemberRegistrationController::class, 'guidelines'])->name('guidelines');
 
 // Public Events & Event-wise Fund Collection Portal

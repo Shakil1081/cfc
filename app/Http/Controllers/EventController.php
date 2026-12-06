@@ -115,6 +115,9 @@ class EventController extends Controller
             ->where('receipt_no', $receipt_no)
             ->firstOrFail();
 
-        return view('public.events.receipt', compact('donation'));
+        $u = auth()->user();
+        $canSeeFull = $u && ($u->isAdmin() || $u->isSuperAdmin() || $u->hasRole('verifier'));
+
+        return view('public.events.receipt', compact('donation', 'canSeeFull'));
     }
 }
