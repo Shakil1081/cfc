@@ -90,15 +90,22 @@
                     <div class="input-group">
                         <label class="input-label">পাসপোর্ট সাইজের ছবি (Photo)</label>
                         <div class="photo-uploader-wrap">
-                            <div class="photo-preview-box" id="previewContainer">
+                            <div class="photo-preview-box" id="previewContainer" role="button" tabindex="0" title="সেলফি তুলুন" onclick="openSelfie()" style="cursor: pointer;">
                                 <span id="previewPlaceholder">
                                     <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#64748b" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
                                 </span>
                                 <img id="imagePreview" style="display: none;" alt="Preview">
                             </div>
                             <div style="flex: 1;">
-                                <input type="file" name="photo" id="photoInput" class="input-control" accept="image/*" onchange="previewMobilePhoto(this)" style="padding: 8px;">
-                                <span class="input-help">মোবাইল ক্যামেরা বা গ্যালারি থেকে ছবি দিন — বড় ছবি নিজে থেকেই ছোট হয়ে যাবে</span>
+                                <div style="display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 6px;">
+                                    <button type="button" class="btn btn-primary btn-sm" onclick="openSelfie()">📷 সেলফি তুলুন</button>
+                                    <button type="button" class="btn btn-outline btn-sm" onclick="document.getElementById('photoInput').click()">🖼 গ্যালারি থেকে</button>
+                                </div>
+                                <!-- Real upload field (hidden; filled by the buttons above) -->
+                                <input type="file" name="photo" id="photoInput" accept="image/*" onchange="previewMobilePhoto(this)" style="display: none;">
+                                <!-- Fallback for phones without live camera access: opens the front camera app -->
+                                <input type="file" id="selfieFallback" accept="image/*" capture="user" style="display: none;" onchange="useFileForPhoto(this.files[0])">
+                                <span class="input-help">সেলফি তুলুন অথবা গ্যালারি থেকে ছবি দিন — বড় ছবি নিজে থেকেই ছোট হয়ে যাবে</span>
                             </div>
                         </div>
                     </div>
@@ -398,6 +405,26 @@
         </form>
     </div>
 
+    <!-- Selfie camera modal -->
+    <div id="selfieModal" style="display: none; position: fixed; inset: 0; background: rgba(15,23,42,.85); z-index: 9999; align-items: center; justify-content: center; padding: 16px;">
+        <div style="background: #fff; border-radius: 16px; padding: 16px; width: 100%; max-width: 420px; text-align: center;">
+            <h3 style="margin-bottom: 4px; color: var(--primary-dark);">📷 সেলফি তুলুন</h3>
+            <p style="font-size: 12.5px; color: var(--text-muted); margin-bottom: 10px;">মুখ ফ্রেমের মাঝে রাখুন, আলোর দিকে মুখ করুন।</p>
+            <div style="position: relative; width: 100%; aspect-ratio: 3 / 4; background: #000; border-radius: 12px; overflow: hidden;">
+                <video id="selfieVideo" autoplay playsinline muted style="width: 100%; height: 100%; object-fit: cover; transform: scaleX(-1);"></video>
+                <canvas id="selfieCanvas" style="display: none; width: 100%; height: 100%; object-fit: cover;"></canvas>
+                <!-- face guide -->
+                <div style="position: absolute; left: 20%; top: 12%; width: 60%; height: 62%; border: 3px dashed rgba(255,255,255,.75); border-radius: 50%; pointer-events: none;"></div>
+            </div>
+            <div style="display: flex; gap: 8px; justify-content: center; margin-top: 12px; flex-wrap: wrap;">
+                <button type="button" class="btn btn-primary" id="selfieSnap" onclick="snapSelfie()">● ছবি তুলুন</button>
+                <button type="button" class="btn btn-primary" id="selfieUse" onclick="useSelfie()" style="display: none;">✓ এই ছবি ব্যবহার করুন</button>
+                <button type="button" class="btn btn-outline" id="selfieRetake" onclick="retakeSelfie()" style="display: none;">↺ আবার তুলুন</button>
+                <button type="button" class="btn btn-outline" onclick="closeSelfie()">বাতিল</button>
+            </div>
+        </div>
+    </div>
+
     <!-- QR code: scan to open this registration page -->
     @php
         $regUrl = route('register');
@@ -490,6 +517,80 @@
         });
     });
 })();
+
+// ===== Selfie camera =====
+let selfieStream = null;
+
+function useFileForPhoto(file) {
+    if (!file) return;
+    const input = document.getElementById('photoInput');
+    const dt = new DataTransfer();
+    dt.items.add(file);
+    input.files = dt.files;
+    previewMobilePhoto(input); // compress + preview
+}
+
+function openSelfie() {
+    // No live camera API (old browser / not https): use the phone's camera app instead
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || typeof DataTransfer === 'undefined') {
+        document.getElementById('selfieFallback').click();
+        return;
+    }
+    navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user', width: { ideal: 1280 }, height: { ideal: 1280 } }, audio: false })
+        .then(function (stream) {
+            selfieStream = stream;
+            const video = document.getElementById('selfieVideo');
+            video.srcObject = stream;
+            retakeSelfie();
+            document.getElementById('selfieModal').style.display = 'flex';
+        })
+        .catch(function () {
+            // Permission denied or no camera: fall back to the camera app / file picker
+            document.getElementById('selfieFallback').click();
+        });
+}
+
+function snapSelfie() {
+    const video = document.getElementById('selfieVideo');
+    const canvas = document.getElementById('selfieCanvas');
+    // Crop to a 3:4 portrait from the centre of the video
+    const vw = video.videoWidth, vh = video.videoHeight;
+    let cw = vw, ch = Math.round(vw * 4 / 3);
+    if (ch > vh) { ch = vh; cw = Math.round(vh * 3 / 4); }
+    canvas.width = cw; canvas.height = ch;
+    const ctx = canvas.getContext('2d');
+    ctx.translate(cw, 0); ctx.scale(-1, 1); // un-mirror so the saved photo matches the preview
+    ctx.drawImage(video, (vw - cw) / 2, (vh - ch) / 2, cw, ch, 0, 0, cw, ch);
+    video.style.display = 'none';
+    canvas.style.display = 'block';
+    document.getElementById('selfieSnap').style.display = 'none';
+    document.getElementById('selfieUse').style.display = '';
+    document.getElementById('selfieRetake').style.display = '';
+}
+
+function retakeSelfie() {
+    document.getElementById('selfieVideo').style.display = 'block';
+    document.getElementById('selfieCanvas').style.display = 'none';
+    document.getElementById('selfieSnap').style.display = '';
+    document.getElementById('selfieUse').style.display = 'none';
+    document.getElementById('selfieRetake').style.display = 'none';
+}
+
+function useSelfie() {
+    document.getElementById('selfieCanvas').toBlob(function (blob) {
+        useFileForPhoto(new File([blob], 'selfie.jpg', { type: 'image/jpeg' }));
+        closeSelfie();
+    }, 'image/jpeg', 0.9);
+}
+
+function closeSelfie() {
+    if (selfieStream) { selfieStream.getTracks().forEach(function (t) { t.stop(); }); selfieStream = null; }
+    document.getElementById('selfieModal').style.display = 'none';
+}
+
+document.getElementById('previewContainer').addEventListener('keydown', function (e) {
+    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openSelfie(); }
+});
 
 // Copy registration link
 function copyRegLink(btn) {
