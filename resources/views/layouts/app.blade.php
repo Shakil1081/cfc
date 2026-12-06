@@ -12,8 +12,13 @@
         $metaTitle = $yield('title') ?: setting('meta_title', 'CF Club (সিএফ ক্লাব) - চন্দ্রিমা ফিটনেস ক্লাব');
         $metaDesc = $yield('meta_description') ?: setting('meta_description', 'CF Club (Community Fitness Club) - সুস্থ দেহ প্রশান্ত মন, কর্মব্যস্ত সুখী জীবন। অনলাইন সদস্যপদ নিবন্ধন, কমিটি ও ইভেন্ট পোর্টাল।');
         $metaDesc = \Illuminate\Support\Str::limit(trim(preg_replace('/\s+/u', ' ', strip_tags($metaDesc))), 200);
-        $metaImage = $yield('og_image')
-            ?: (setting('og_image') ? storage_asset(setting('og_image')) : (setting('site_logo') ? storage_asset(setting('site_logo')) : null));
+        // Share image: page's own (e.g. event banner) → admin's share image → built-in 1200×630 card
+        $usingDefaultImage = false;
+        $metaImage = $yield('og_image') ?: (setting('og_image') ? storage_asset(setting('og_image')) : null);
+        if (!$metaImage) {
+            $metaImage = asset('images/og-default.png');
+            $usingDefaultImage = true;
+        }
         $metaType = $yield('og_type') ?: 'website';
         $robots = $yield('robots') ?: 'index, follow';
         $canonical = url()->current();
@@ -38,6 +43,11 @@
         <meta property="og:image" content="{{ $metaImage }}">
         <meta property="og:image:secure_url" content="{{ $metaImage }}">
         <meta property="og:image:alt" content="{{ $metaTitle }}">
+        @if($usingDefaultImage)
+            <meta property="og:image:type" content="image/png">
+            <meta property="og:image:width" content="1200">
+            <meta property="og:image:height" content="630">
+        @endif
     @endif
     @yield('og_extra')
 
