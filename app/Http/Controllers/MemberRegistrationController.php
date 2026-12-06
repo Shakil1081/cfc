@@ -61,6 +61,20 @@ class MemberRegistrationController extends Controller
         }
         $request->merge(['phone' => $phoneDigits]);
 
+        // Same clean-up for the emergency number
+        $emDigits = preg_replace('/\D+/', '', (string) $request->input('emergency_contact_phone'));
+        if (str_starts_with($emDigits, '880')) {
+            $emDigits = substr($emDigits, 2);
+        }
+        $request->merge(['emergency_contact_phone' => $emDigits]);
+
+        // Profession: chosen button, or the typed text when "Other" is chosen
+        $occ = $request->input('occupation_choice');
+        if ($occ === 'অন্যান্য (Other)' && filled($request->input('occupation_other'))) {
+            $occ = trim($request->input('occupation_other'));
+        }
+        $request->merge(['occupation' => $occ ?: null]);
+
         // 1. Verify Captcha
         $googleRecaptchaSecret = config('services.recaptcha.secret_key') ?? env('RECAPTCHA_SECRET_KEY');
 
@@ -100,9 +114,9 @@ class MemberRegistrationController extends Controller
             'permanent_address' => 'nullable|string',
             'phone' => ['required', 'regex:/^01[3-9]\d{8}$/'],
             'email' => 'nullable|email|max:255',
-            'emergency_contact_person' => 'nullable|string|max:255',
-            'emergency_contact_phone' => 'nullable|string|max:20',
-            'emergency_contact_relation' => 'nullable|string|max:100',
+            'emergency_contact_person' => 'required|string|max:255',
+            'emergency_contact_phone' => ['required', 'regex:/^01[3-9]\d{8}$/', 'different:phone'],
+            'emergency_contact_relation' => 'required|string|max:100',
 
             // 3. Health & Fitness Details
             'height' => 'nullable|string|max:50',
@@ -123,6 +137,11 @@ class MemberRegistrationController extends Controller
             'dob.before' => 'জন্ম তারিখ সঠিক নয়।',
             'dob.after' => 'জন্ম তারিখ সঠিক নয়।',
             'tshirt_size.required' => 'টি-শার্ট সাইজ নির্বাচন করুন।',
+            'emergency_contact_person.required' => 'জরুরী যোগাযোগের ব্যক্তির নাম দিন।',
+            'emergency_contact_relation.required' => 'জরুরী ব্যক্তির সাথে সম্পর্ক লিখুন।',
+            'emergency_contact_phone.required' => 'জরুরী যোগাযোগের মোবাইল নম্বর দিন।',
+            'emergency_contact_phone.regex' => 'জরুরী যোগাযোগের সঠিক ১১ ডিজিটের মোবাইল নম্বর দিন।',
+            'emergency_contact_phone.different' => 'জরুরী নম্বরটি আপনার নিজের নম্বর থেকে আলাদা হতে হবে।',
             'gender.required' => 'লিঙ্গ নির্বাচন করুন (পুরুষ / মহিলা)।',
         ]);
 

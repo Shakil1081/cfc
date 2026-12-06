@@ -154,6 +154,62 @@
                     </div>
                 </div>
 
+                <!-- Profession (tap to choose) -->
+                @php
+                    $professions = ['শিক্ষার্থী (Student)', 'চাকরিজীবী (Job)', 'ব্যবসায়ী (Business)', 'ডাক্তার (Doctor)', 'ইঞ্জিনিয়ার (Engineer)', 'শিক্ষক (Teacher)', 'গৃহিণী (Homemaker)', 'অবসরপ্রাপ্ত (Retired)', 'অন্যান্য (Other)'];
+                    $oldOcc = old('occupation_choice');
+                @endphp
+                <div class="col-12">
+                    <div class="input-group">
+                        <label class="input-label">পেশা (Profession)</label>
+                        <div class="chip-group">
+                            @foreach($professions as $p)
+                                <label class="chip">
+                                    <input type="radio" name="occupation_choice" value="{{ $p }}" {{ $oldOcc == $p ? 'checked' : '' }}
+                                           onchange="document.getElementById('occOtherWrap').style.display = this.value === 'অন্যান্য (Other)' ? 'block' : 'none'">
+                                    <span>{{ $p }}</span>
+                                </label>
+                            @endforeach
+                        </div>
+                        <div id="occOtherWrap" style="margin-top: 8px; display: {{ $oldOcc == 'অন্যান্য (Other)' ? 'block' : 'none' }};">
+                            <input data-voice="bn-BD" type="text" name="occupation_other" class="input-control" value="{{ old('occupation_other') }}" placeholder="আপনার পেশা লিখুন">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Emergency contact (required) -->
+                <div class="col-12">
+                    <div style="background: #fff7ed; border: 1.5px solid #fed7aa; border-radius: var(--radius-md); padding: 14px 16px;">
+                        <label class="input-label" style="display: block; margin-bottom: 4px;">🚑 জরুরী যোগাযোগ (Emergency Contact) <span class="required">*</span></label>
+                        <span class="input-help" style="display: block; margin-bottom: 10px;">ব্যায়ামের সময় কোনো দুর্ঘটনা ঘটলে আমরা এই ব্যক্তিকে ফোন করব।</span>
+                        <div class="form-grid" style="margin: 0;">
+                            <div class="col-4">
+                                <div class="input-group" style="margin-bottom: 0;">
+                                    <label class="input-label">নাম <span class="required">*</span></label>
+                                    <input data-voice="bn-BD" type="text" name="emergency_contact_person" class="input-control @error('emergency_contact_person') is-invalid @enderror" value="{{ old('emergency_contact_person') }}" placeholder="জরুরী ব্যক্তির নাম" required>
+                                </div>
+                            </div>
+                            <div class="col-4">
+                                <div class="input-group" style="margin-bottom: 0;">
+                                    <label class="input-label">সম্পর্ক <span class="required">*</span></label>
+                                    <input data-voice="bn-BD" type="text" name="emergency_contact_relation" list="relationList" class="input-control @error('emergency_contact_relation') is-invalid @enderror" value="{{ old('emergency_contact_relation') }}" placeholder="পিতা / ভাই / স্ত্রী / বন্ধু" required>
+                                    <datalist id="relationList">
+                                        @foreach(['পিতা', 'মাতা', 'স্বামী', 'স্ত্রী', 'ভাই', 'বোন', 'ছেলে', 'মেয়ে', 'বন্ধু', 'আত্মীয়'] as $r)
+                                            <option value="{{ $r }}">
+                                        @endforeach
+                                    </datalist>
+                                </div>
+                            </div>
+                            <div class="col-4">
+                                <div class="input-group" style="margin-bottom: 0;">
+                                    <label class="input-label">মোবাইল নম্বর <span class="required">*</span></label>
+                                    <input type="tel" name="emergency_contact_phone" inputmode="numeric" pattern="(\+?88)?01[3-9][0-9]{8}" maxlength="14" class="input-control @error('emergency_contact_phone') is-invalid @enderror" value="{{ old('emergency_contact_phone') }}" placeholder="01XXXXXXXXX" title="১১ ডিজিটের মোবাইল নম্বর" required>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
                 <!-- T-Shirt Size (tap to choose) -->
                 <div class="col-12">
                     <div class="input-group">
@@ -208,7 +264,7 @@
             </div>
 
             <!-- SECTION 2: Optional details (collapsed by default) -->
-            <details class="optional-box" {{ $errors->hasAny(['email','father_husband_name','mother_name','nid_passport','occupation','permanent_address','emergency_contact_person','emergency_contact_phone','emergency_contact_relation','height','weight','fitness_experience']) ? 'open' : '' }}>
+            <details class="optional-box" {{ $errors->hasAny(['email','father_husband_name','mother_name','nid_passport','permanent_address','height','weight','fitness_experience']) ? 'open' : '' }}>
                 <summary>
                     <span class="section-num">২</span>
                     <span>আরও তথ্য দিন (ঐচ্ছিক) — <em>More details (optional)</em></span>
@@ -220,13 +276,6 @@
                         <div class="input-group">
                             <label class="input-label">ই-মেইল এড্রেস</label>
                             <input type="email" name="email" class="input-control" value="{{ old('email') }}" placeholder="example@email.com" autocomplete="email">
-                        </div>
-                    </div>
-
-                    <div class="col-6">
-                        <div class="input-group">
-                            <label class="input-label">পেশা (Occupation)</label>
-                            <input data-voice="bn-BD" type="text" name="occupation" class="input-control" value="{{ old('occupation') }}" placeholder="সার্ভিস / ব্যবসা / শিক্ষার্থী">
                         </div>
                     </div>
 
@@ -255,27 +304,6 @@
                         <div class="input-group">
                             <label class="input-label">স্থায়ী ঠিকানা</label>
                             <input data-voice="bn-BD" type="text" name="permanent_address" class="input-control" value="{{ old('permanent_address') }}" placeholder="গ্রাম/মহল্লা, ডাকঘর, থানা, জেলা">
-                        </div>
-                    </div>
-
-                    <div class="col-4">
-                        <div class="input-group">
-                            <label class="input-label">জরুরী যোগাযোগ (নাম)</label>
-                            <input data-voice="bn-BD" type="text" name="emergency_contact_person" class="input-control" value="{{ old('emergency_contact_person') }}" placeholder="জরুরী ব্যক্তির নাম">
-                        </div>
-                    </div>
-
-                    <div class="col-4">
-                        <div class="input-group">
-                            <label class="input-label">সম্পর্ক (Relation)</label>
-                            <input data-voice="bn-BD" type="text" name="emergency_contact_relation" class="input-control" value="{{ old('emergency_contact_relation') }}" placeholder="পিতা / ভাই / স্ত্রী / বন্ধু">
-                        </div>
-                    </div>
-
-                    <div class="col-4">
-                        <div class="input-group">
-                            <label class="input-label">জরুরী ফোন নম্বর</label>
-                            <input type="tel" name="emergency_contact_phone" inputmode="numeric" class="input-control" value="{{ old('emergency_contact_phone') }}" placeholder="01XXXXXXXXX">
                         </div>
                     </div>
 
