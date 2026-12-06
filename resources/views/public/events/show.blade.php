@@ -76,6 +76,29 @@
                 </div>
             </div>
 
+            <!-- Public Accounts (collection & cost) -->
+            @if($event->show_accounts)
+                @php $pubExpenses = $event->expenses()->orderBy('expense_date')->get(); @endphp
+                <div class="form-card" style="padding: 24px; margin-bottom: 24px;">
+                    <h3 style="font-size: 17px; color: var(--text-dark); margin-bottom: 12px;">আয়-ব্যয়ের হিসাব (Collection &amp; Cost)</h3>
+                    <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; text-align: center; margin-bottom: 14px;">
+                        <div style="background: #ecfdf5; border-radius: 10px; padding: 10px;"><div style="font-size: 12px; color: var(--text-muted);">মোট আয়</div><strong style="color: #059669;">৳ {{ number_format($event->raised_fund, 0) }}</strong></div>
+                        <div style="background: #fef2f2; border-radius: 10px; padding: 10px;"><div style="font-size: 12px; color: var(--text-muted);">মোট ব্যয়</div><strong style="color: #b91c1c;">৳ {{ number_format($event->total_expense, 0) }}</strong></div>
+                        <div style="background: #eff6ff; border-radius: 10px; padding: 10px;"><div style="font-size: 12px; color: var(--text-muted);">{{ $event->balance >= 0 ? 'অবশিষ্ট' : 'ঘাটতি' }}</div><strong style="color: {{ $event->balance >= 0 ? '#1d4ed8' : '#b91c1c' }};">৳ {{ number_format(abs($event->balance), 0) }}</strong></div>
+                    </div>
+                    @if($pubExpenses->isNotEmpty())
+                        <table class="table" style="width: 100%; font-size: 13px; margin: 0;">
+                            <thead><tr><th>তারিখ</th><th>খরচের খাত</th><th style="text-align: right;">টাকা</th></tr></thead>
+                            <tbody>
+                                @foreach($pubExpenses as $e)
+                                    <tr><td>{{ $e->expense_date->format('d/m/Y') }}</td><td>{{ $e->title }} <span style="color: var(--text-muted); font-size: 11.5px;">• {{ $e->category_label }}</span></td><td style="text-align: right;">৳ {{ number_format($e->amount, 0) }}</td></tr>
+                                @endforeach
+                            </tbody>
+                        </table>
+                    @endif
+                </div>
+            @endif
+
             <!-- Recent Donors / Contributors -->
             @if($recentDonations->isNotEmpty())
                 <div class="form-card" style="padding: 24px;">

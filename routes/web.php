@@ -106,6 +106,10 @@ Route::middleware(['auth', 'role:super_admin|admin|verifier'])->prefix('admin')-
     Route::get('/events/{id}/donations', [AdminEventController::class, 'donations'])->name('events.donations');
     Route::get('/events/{id}/donations/export', [AdminEventController::class, 'exportDonations'])->name('events.donations.export');
     Route::post('/events/{id}/donations/cash', [AdminEventController::class, 'storeCashDonation'])->name('events.donations.cash');
+    Route::get('/events/{id}/accounts', [AdminEventController::class, 'accounts'])->name('events.accounts');
+    Route::get('/events/{id}/accounts/export', [AdminEventController::class, 'exportAccounts'])->name('events.accounts.export');
+    Route::post('/events/{id}/expenses', [AdminEventController::class, 'storeExpense'])->name('events.expenses.store');
+    Route::delete('/expenses/{expenseId}', [AdminEventController::class, 'destroyExpense'])->name('events.expenses.destroy');
     Route::post('/donations/{id}/status', [AdminEventController::class, 'updateDonationStatus'])->name('donations.status');
 
     // Complaint & Feedback Management

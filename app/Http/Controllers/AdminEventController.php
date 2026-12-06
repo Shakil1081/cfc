@@ -95,6 +95,7 @@ class AdminEventController extends Controller
             'bank_details' => $validated['bank_details'] ?? null,
             'status' => $validated['status'],
             'is_published' => $request->has('is_published'),
+            'show_accounts' => $request->has('show_accounts'),
         ]);
 
         return redirect()->route('admin.events.index')
@@ -157,6 +158,7 @@ class AdminEventController extends Controller
             'bank_details' => $validated['bank_details'] ?? null,
             'status' => $validated['status'],
             'is_published' => $request->has('is_published'),
+            'show_accounts' => $request->has('show_accounts'),
         ]);
 
         return redirect()->route('admin.events.index')
@@ -304,5 +306,110 @@ class AdminEventController extends Controller
         ]);
 
         return back()->with('success', "নগদ অনুদান সংরক্ষিত হয়েছে। মানি রিসিট নং: {$receiptNo}");
+    }
+
+    /**
+     * Event accounts: collection vs cost, with expense list
+     */
+    public function accounts($id)
+    {
+        $event = Event::findOrFail($id);
+        $expenses = $event->expenses()->orderBy('expense_date')->orderBy('id')->get();
+
+        $byMethod = $event->donations()->where('status', 'verified')
+            ->selectRaw('payment_method, SUM(amount) as total, COUNT(*) as cnt')
+            ->groupBy('payment_method')->get();
+
+        $byCategory = $expenses->groupBy('category')->map->sum('amount')->sortDesc();
+
+        return view('admin.events.accounts', compact('event', 'expenses', 'byMethod', 'byCategory'));
+    }
+
+    /**
+     * Add a cost / expense to an event
+     */
+    public function storeExpense(Request $request, $id)
+    {
+        $event = Event::findOrFail($id);
+
+        $validated = $request->validate([
+            'title' => 'required|string|max:191',
+            'category' => 'required|in:' . implode(',', array_keys(\App\Models\EventExpense::CATEGORIES)),
+            'amount' => 'required|numeric|min:1',
+            'expense_date' => 'required|date',
+            'paid_to' => 'nullable|string|max:191',
+            'notes' => 'nullable|string|max:500',
+            'voucher' => 'nullable|file|mimes:jpg,jpeg,png,webp,pdf|max:4096',
+        ], [
+            'title.required' => 'খরচের বিবরণ লিখুন।',
+            'amount.required' => 'টাকার পরিমাণ লিখুন।',
+        ]);
+
+        $path = $request->hasFile('voucher')
+            ? $request->file('voucher')->store('events/vouchers', 'public')
+            : null;
+
+        $event->expenses()->create([
+            'title' => $validated['title'],
+            'category' => $validated['category'],
+            'amount' => $validated['amount'],
+            'expense_date' => $validated['expense_date'],
+            'paid_to' => $validated['paid_to'] ?? null,
+            'notes' => $validated['notes'] ?? null,
+            'voucher_path' => $path,
+            'added_by' => auth()->user()->name,
+        ]);
+
+        return back()->with('success', 'খরচ যোগ করা হয়েছে: ' . $validated['title'] . ' — ৳ ' . number_format($validated['amount'], 0));
+    }
+
+    /**
+     * Delete an expense (admins only, not verifiers)
+     */
+    public function destroyExpense($expenseId)
+    {
+        $u = auth()->user();
+        abort_unless($u->isAdmin() || $u->isSuperAdmin(), 403);
+
+        $expense = \App\Models\EventExpense::findOrFail($expenseId);
+        if ($expense->voucher_path) {
+            Storage::disk('public')->delete($expense->voucher_path);
+        }
+        $expense->delete();
+
+        return back()->with('success', 'খরচটি মুছে ফেলা হয়েছে।');
+    }
+
+    /**
+     * Download full collection & cost statement as CSV (Excel)
+     */
+    public function exportAccounts($id)
+    {
+        $event = Event::findOrFail($id);
+        $donations = $event->donations()->where('status', 'verified')->oldest()->get();
+        $expenses = $event->expenses()->orderBy('expense_date')->get();
+
+        return response()->streamDownload(function () use ($event, $donations, $expenses) {
+            $out = fopen('php://output', 'w');
+            fwrite($out, "\xEF\xBB\xBF");
+            fputcsv($out, ['Event', $event->title_bn, $event->event_date->format('Y-m-d')]);
+            fputcsv($out, []);
+            fputcsv($out, ['COLLECTION (verified)']);
+            fputcsv($out, ['Date', 'Receipt No', 'Donor', 'Method', 'Amount']);
+            foreach ($donations as $d) {
+                fputcsv($out, [$d->created_at->format('Y-m-d'), $d->receipt_no, $d->donor_name, strtoupper($d->payment_method), $d->amount]);
+            }
+            fputcsv($out, ['', '', '', 'Total Collection', $donations->sum('amount')]);
+            fputcsv($out, []);
+            fputcsv($out, ['COST / EXPENSES']);
+            fputcsv($out, ['Date', 'Category', 'Description', 'Paid To', 'Amount']);
+            foreach ($expenses as $e) {
+                fputcsv($out, [$e->expense_date->format('Y-m-d'), $e->category_label, $e->title, $e->paid_to, $e->amount]);
+            }
+            fputcsv($out, ['', '', '', 'Total Cost', $expenses->sum('amount')]);
+            fputcsv($out, []);
+            fputcsv($out, ['', '', '', 'BALANCE', $donations->sum('amount') - $expenses->sum('amount')]);
+            fclose($out);
+        }, 'accounts-' . $event->slug . '-' . date('Y-m-d') . '.csv', ['Content-Type' => 'text/csv; charset=UTF-8']);
     }
 }

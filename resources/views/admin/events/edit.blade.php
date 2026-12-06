@@ -128,6 +128,11 @@
                 <input type="checkbox" name="is_published" value="1" {{ old('is_published', $event->is_published) ? 'checked' : '' }}>
                 <span style="font-weight: 600; font-size: 14px;">পাবলিক ওয়েবসাইটে প্রকাশ থাকবে (Published)</span>
             </label>
+            <br>
+            <label style="display: inline-flex; align-items: center; gap: 8px; cursor: pointer; margin-top: 8px;">
+                <input type="checkbox" name="show_accounts" value="1" {{ old('show_accounts', $event->show_accounts) ? 'checked' : '' }}>
+                <span style="font-weight: 600; font-size: 14px;">আয়-ব্যয়ের হিসাব পাবলিক পেজে দেখাবে (Show collection &amp; cost publicly)</span>
+            </label>
         </div>
 
         <button type="submit" class="btn btn-primary btn-lg">

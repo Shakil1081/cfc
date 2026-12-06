@@ -27,6 +27,7 @@ class Event extends Model
         'bank_details',
         'status',
         'is_published',
+        'show_accounts',
     ];
 
     protected $casts = [
@@ -34,6 +35,7 @@ class Event extends Model
         'target_fund' => 'decimal:2',
         'min_donation' => 'decimal:2',
         'is_published' => 'boolean',
+        'show_accounts' => 'boolean',
     ];
 
     /**
@@ -42,6 +44,30 @@ class Event extends Model
     public function donations(): HasMany
     {
         return $this->hasMany(EventDonation::class);
+    }
+
+    /**
+     * Relationship to Expenses (costs)
+     */
+    public function expenses(): HasMany
+    {
+        return $this->hasMany(EventExpense::class);
+    }
+
+    /**
+     * Total cost spent on this event
+     */
+    public function getTotalExpenseAttribute(): float
+    {
+        return (float) $this->expenses()->sum('amount');
+    }
+
+    /**
+     * Balance = verified collection - cost (negative means a deficit)
+     */
+    public function getBalanceAttribute(): float
+    {
+        return $this->raised_fund - $this->total_expense;
     }
 
     /**
