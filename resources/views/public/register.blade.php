@@ -361,17 +361,10 @@
             </div>
 
             <div style="background: #f8fafc; border: 1.5px solid #cbd5e1; border-radius: var(--radius-lg); padding: 14px 16px; margin-bottom: 24px;">
-                <label class="consent-item">
+                <label class="consent-item" style="margin-bottom: 0;">
                     <input type="checkbox" name="terms_accepted" value="1" {{ old('terms_accepted') ? 'checked' : '' }} required>
                     <span class="consent-text">
-                        আমি <a href="{{ route('guidelines') }}" target="_blank" style="color: var(--primary); font-weight: 700; text-decoration: underline;">নির্দেশনাগুলো</a> পড়েছি ও বুঝেছি। / <em>I have read and understood the <a href="{{ route('guidelines') }}" target="_blank" style="color: var(--primary); font-weight: 700; text-decoration: underline;">participation guidelines</a>.</em> <span class="required">*</span>
-                    </span>
-                </label>
-
-                <label class="consent-item" style="margin-bottom: 0;">
-                    <input type="checkbox" name="rules_agreed" value="1" {{ old('rules_agreed') ? 'checked' : '' }} required>
-                    <span class="consent-text">
-                        আমি CF Club-এর সকল নিয়ম ও আচরণবিধি মেনে চলতে সম্মত। / <em>I agree to follow the club rules.</em> <span class="required">*</span>
+                        আমি <a href="{{ route('guidelines') }}" target="_blank" style="color: var(--primary); font-weight: 700; text-decoration: underline;">নির্দেশনাগুলো</a> পড়েছি ও বুঝেছি এবং CF Club-এর সকল নিয়ম ও আচরণবিধি মেনে চলতে সম্মত। / <em>I have read the <a href="{{ route('guidelines') }}" target="_blank" style="color: var(--primary); font-weight: 700; text-decoration: underline;">participation guidelines</a> and agree to follow the club rules.</em> <span class="required">*</span>
                     </span>
                 </label>
             </div>

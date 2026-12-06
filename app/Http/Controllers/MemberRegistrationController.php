@@ -131,12 +131,13 @@ class MemberRegistrationController extends Controller
 
             // Photo & Consent
             'photo' => 'nullable|image|mimes:jpeg,png,jpg,webp|max:10240',
-            'terms_accepted' => 'required|accepted',
-            'rules_agreed' => 'required|accepted',
+            'terms_accepted' => 'required|accepted', // one checkbox covers guidelines + club rules
         ], [
             'phone.regex' => 'সঠিক ১১ ডিজিটের মোবাইল নম্বর দিন (যেমন: 01712345678)।',
             'dob.before' => 'জন্ম তারিখ সঠিক নয়।',
             'dob.after' => 'জন্ম তারিখ সঠিক নয়।',
+            'terms_accepted.required' => 'নির্দেশনা ও নিয়মাবলীতে সম্মতি দিতে টিক চিহ্ন দিন।',
+            'terms_accepted.accepted' => 'নির্দেশনা ও নিয়মাবলীতে সম্মতি দিতে টিক চিহ্ন দিন।',
             'tshirt_size.required' => 'টি-শার্ট সাইজ নির্বাচন করুন।',
             'emergency_contact_person.required' => 'জরুরী যোগাযোগের ব্যক্তির নাম দিন।',
             'emergency_contact_relation.required' => 'জরুরী ব্যক্তির সাথে সম্পর্ক লিখুন।',
