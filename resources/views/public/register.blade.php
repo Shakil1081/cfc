@@ -395,7 +395,7 @@
             </div>
 
             <!-- Security Captcha Verification -->
-            <div style="background: #f8fafc; border: 1.5px solid #cbd5e1; border-radius: var(--radius-lg); padding: 16px; margin-bottom: 24px; max-width: 440px;">
+            <div style="background: #f8fafc; border: 1.5px solid #cbd5e1; border-radius: var(--radius-lg); padding: 16px; margin-bottom: 24px;">
                 @if(isset($googleRecaptchaKey) && $googleRecaptchaKey)
                     <div class="g-recaptcha" data-sitekey="{{ $googleRecaptchaKey }}"></div>
                     <script src="https://www.google.com/recaptcha/api.js" async defer></script>
@@ -407,7 +407,7 @@
                         <span style="font-size: 26px; font-weight: 900; color: var(--primary-dark); background: #ecfdf5; border: 2px solid var(--primary); border-radius: 10px; padding: 4px 16px; letter-spacing: 1px; white-space: nowrap;">
                             {{ $num1 ?? rand(2,8) }} + {{ $num2 ?? rand(1,7) }} = ?
                         </span>
-                        <input type="number" name="captcha" inputmode="numeric" class="input-control" placeholder="উত্তর" style="width: 110px; font-size: 20px; font-weight: 800; text-align: center;" required>
+                        <input type="number" name="captcha" inputmode="numeric" class="input-control" placeholder="উত্তর" style="flex: 1; min-width: 120px; font-size: 20px; font-weight: 800; text-align: center;" required>
                     </div>
                 @endif
             </div>
