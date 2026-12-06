@@ -408,12 +408,14 @@
                     <div class="g-recaptcha" data-sitekey="{{ $googleRecaptchaKey }}"></div>
                     <script src="https://www.google.com/recaptcha/api.js" async defer></script>
                 @else
-                    <label class="input-label" style="margin-bottom: 8px; font-weight: 600;">
-                        রোবট প্রতিরোধে নিরাপত্তা যাচাই: <strong>{{ $num1 ?? rand(2,8) }} + {{ $num2 ?? rand(1,7) }} = ?</strong> <span class="required">*</span>
+                    <label class="input-label" style="margin-bottom: 10px; font-weight: 800; font-size: 15px; color: var(--text-dark); display: block;">
+                        🛡 রোবট প্রতিরোধে নিরাপত্তা যাচাই <span class="required">*</span>
                     </label>
-                    <div style="display: flex; gap: 10px; align-items: center;">
-                        <input type="number" name="captcha" class="input-control" placeholder="যোগফল লিখুন" style="width: 140px;" required>
-                        <span style="font-size: 13px; color: var(--text-muted);">নিরাপত্তা প্রশ্ন</span>
+                    <div style="display: flex; gap: 12px; align-items: center; flex-wrap: wrap;">
+                        <span style="font-size: 26px; font-weight: 900; color: var(--primary-dark); background: #ecfdf5; border: 2px solid var(--primary); border-radius: 10px; padding: 4px 16px; letter-spacing: 1px; white-space: nowrap;">
+                            {{ $num1 ?? rand(2,8) }} + {{ $num2 ?? rand(1,7) }} = ?
+                        </span>
+                        <input type="number" name="captcha" inputmode="numeric" class="input-control" placeholder="উত্তর" style="width: 110px; font-size: 20px; font-weight: 800; text-align: center;" required>
                     </div>
                 @endif
             </div>
