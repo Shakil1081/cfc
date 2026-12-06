@@ -340,11 +340,41 @@
 
         </form>
     </div>
+
+    <!-- QR code: scan to open this registration page -->
+    @php
+        $regUrl = route('register');
+        $qrSmall = 'https://api.qrserver.com/v1/create-qr-code/?size=180x180&margin=8&data=' . urlencode($regUrl);
+        $qrLarge = 'https://api.qrserver.com/v1/create-qr-code/?size=1000x1000&margin=20&format=png&data=' . urlencode($regUrl);
+    @endphp
+    <div class="form-card" style="margin-top: 24px; display: flex; gap: 20px; align-items: center; flex-wrap: wrap; justify-content: center; text-align: left;">
+        <img src="{{ $qrSmall }}" width="180" height="180" alt="রেজিস্ট্রেশন পেজের QR কোড" loading="lazy"
+             style="border: 1.5px solid var(--border-color); border-radius: 12px; background: #fff;">
+        <div style="flex: 1; min-width: 220px;">
+            <h3 style="color: var(--primary-dark); font-size: 18px; margin-bottom: 6px;">QR স্ক্যান করে আবেদন করুন</h3>
+            <p style="font-size: 13.5px; color: var(--text-muted); margin-bottom: 12px;">
+                মোবাইল ক্যামেরা দিয়ে এই QR কোড স্ক্যান করলেই রেজিস্ট্রেশন পেজ খুলে যাবে। বন্ধু ও পরিবারের সাথে শেয়ার করুন।
+                <br><em>Scan with your phone camera to open the registration form.</em>
+            </p>
+            <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+                <a href="{{ $qrLarge }}" target="_blank" rel="noopener" class="btn btn-outline btn-sm">⬇ বড় QR (প্রিন্টের জন্য)</a>
+                <button type="button" class="btn btn-outline btn-sm" onclick="copyRegLink(this)" data-url="{{ $regUrl }}">🔗 লিংক কপি করুন</button>
+            </div>
+        </div>
+    </div>
 </div>
 @endsection
 
 @section('scripts')
 <script>
+// Copy registration link
+function copyRegLink(btn) {
+    const url = btn.dataset.url;
+    const done = function () { btn.textContent = '✓ কপি হয়েছে'; setTimeout(function () { btn.textContent = '🔗 লিংক কপি করুন'; }, 2000); };
+    if (navigator.clipboard) { navigator.clipboard.writeText(url).then(done); }
+    else { const t = document.createElement('textarea'); t.value = url; document.body.appendChild(t); t.select(); document.execCommand('copy'); t.remove(); done(); }
+}
+
 // Live photo preview + automatic compression of big photos (max 1000px, JPEG)
 const PHOTO_MAX_SIDE = 1000, PHOTO_QUALITY = 0.82, PHOTO_SKIP_BELOW = 300 * 1024;
 
