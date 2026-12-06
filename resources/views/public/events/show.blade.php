@@ -1,6 +1,17 @@
 @extends('layouts.app')
 
 @section('title', "{$event->title_bn} - CF Club")
+@section('og_type', 'article')
+@section('meta_description')
+📅 {{ $event->event_date->format('d M Y') }}{{ $event->event_time ? ', ' . $event->event_time : '' }} • 📍 {{ $event->venue }}@if($event->target_fund > 0) • সংগৃহীত ৳{{ number_format($event->raised_fund, 0) }} / ৳{{ number_format($event->target_fund, 0) }}@endif — {{ \Illuminate\Support\Str::limit(strip_tags($event->description), 140) }}
+@endsection
+@if($event->banner_path)
+    @section('og_image', storage_asset($event->banner_path))
+@endif
+@section('og_extra')
+    <meta property="article:published_time" content="{{ $event->created_at->toIso8601String() }}">
+    <meta property="article:modified_time" content="{{ $event->updated_at->toIso8601String() }}">
+@endsection
 
 @section('content')
 <!-- Hero Header -->

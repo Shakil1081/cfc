@@ -1,6 +1,7 @@
 @extends('layouts.app')
 
 @section('title', 'ক্লাব ইভেন্ট ও তহবিল সংগ্রহ - CF Club (সিএফ ক্লাব)')
+@section('meta_description', 'CF Club-এর আসন্ন ও সম্পন্ন ইভেন্ট, দৌড় প্রতিযোগিতা ও সামাজিক কার্যক্রম। বিকাশ, নগদ বা রকেটে অনলাইনে অংশগ্রহণ ও অনুদান দিন।')
 
 @section('content')
 <!-- Hero Header -->

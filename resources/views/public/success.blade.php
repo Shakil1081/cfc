@@ -1,6 +1,7 @@
 @extends('layouts.app')
 
 @section('title', 'আবেদন সফল হয়েছে - CF Club')
+@section('robots', 'noindex, nofollow')
 
 @section('content')
 <div class="container" style="max-width: 800px; margin: 40px auto 60px auto;">

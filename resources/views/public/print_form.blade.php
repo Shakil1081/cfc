@@ -2,6 +2,7 @@
 <html lang="bn">
 <head>
   <meta charset="UTF-8">
+  <meta name="robots" content="noindex, nofollow">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>আবেদন ফরম - {{ $member->form_id }} ({{ $member->name_bn }})</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">

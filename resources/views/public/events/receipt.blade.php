@@ -2,6 +2,7 @@
 <html lang="bn">
 <head>
   <meta charset="UTF-8">
+  <meta name="robots" content="noindex, nofollow">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>মানি রিসিট - {{ $donation->receipt_no }} ({{ $donation->donor_name }})</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">

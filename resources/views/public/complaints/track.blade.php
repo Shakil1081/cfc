@@ -1,6 +1,7 @@
 @extends('layouts.app')
 
 @section('title', 'অভিযোগের স্ট্যাটাস ট্র্যাকিং - CF Club')
+@section('robots', 'noindex, nofollow')
 
 @section('content')
 <section class="hero-banner" style="padding: 28px 0 34px 0;">

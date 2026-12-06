@@ -1,6 +1,7 @@
 @extends('layouts.app')
 
 @section('title', 'ক্লাব কমিটি ও কার্যনির্বাহী পরিষদ - CF Club')
+@section('meta_description', 'চন্দ্রিমা ফিটনেস ক্লাব (CF Club)-এর কার্যনির্বাহী কমিটি ও পরিষদের সদস্যদের তালিকা।')
 
 @section('content')
 <!-- Hero Header -->

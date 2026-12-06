@@ -1,6 +1,7 @@
 @extends('layouts.app')
 
 @section('title', 'অভিযোগ ও পরামর্শ বক্স - CF Club (সিএফ ক্লাব)')
+@section('meta_description', 'CF Club-এর অভিযোগ ও পরামর্শ বক্স — আপনার মতামত জানান, আমরা ব্যবস্থা নেব।')
 
 @section('content')
 <!-- Hero Header -->

@@ -1,6 +1,7 @@
 @extends('layouts.app')
 
 @section('title', 'সিএফ ক্লাব – নিবন্ধন ও অংশগ্রহণ নির্দেশিকা | Registration Guidelines')
+@section('meta_description', 'CF Club-এ নিবন্ধন ও অংশগ্রহণের নির্দেশিকা: সদস্যপদ প্রক্রিয়া, নিরাপত্তা, স্বাস্থ্য ঘোষণা ও আচরণবিধি।')
 
 @section('content')
 <section class="hero-banner" style="padding: 28px 0 32px 0;">

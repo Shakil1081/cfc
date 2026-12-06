@@ -5,18 +5,48 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>@yield('title', setting('meta_title', 'CF Club - Community Fitness Club (চন্দ্রিমা ফিটনেস ক্লাব)'))</title>
     
-    <!-- Dynamic SEO Meta Tags -->
-    <meta name="description" content="{{ setting('meta_description', 'CF Club (Community Fitness Club) - সুস্থ দেহ প্রশান্ত মন, কর্মব্যস্ত সুখী জীবন। অনলাইন সদস্যপদ নিবন্ধন, কমিটি ও ইভেন্ট পোর্টাল।') }}">
+    @php
+        // Section values arrive HTML-escaped; decode so {{ }} below doesn't escape twice
+        $yield = fn ($name) => html_entity_decode(trim($__env->yieldContent($name)), ENT_QUOTES | ENT_HTML5, 'UTF-8');
+        $siteName = setting('site_name_en', 'CF Club');
+        $metaTitle = $yield('title') ?: setting('meta_title', 'CF Club (সিএফ ক্লাব) - চন্দ্রিমা ফিটনেস ক্লাব');
+        $metaDesc = $yield('meta_description') ?: setting('meta_description', 'CF Club (Community Fitness Club) - সুস্থ দেহ প্রশান্ত মন, কর্মব্যস্ত সুখী জীবন। অনলাইন সদস্যপদ নিবন্ধন, কমিটি ও ইভেন্ট পোর্টাল।');
+        $metaDesc = \Illuminate\Support\Str::limit(trim(preg_replace('/\s+/u', ' ', strip_tags($metaDesc))), 200);
+        $metaImage = $yield('og_image')
+            ?: (setting('og_image') ? storage_asset(setting('og_image')) : (setting('site_logo') ? storage_asset(setting('site_logo')) : null));
+        $metaType = $yield('og_type') ?: 'website';
+        $robots = $yield('robots') ?: 'index, follow';
+        $canonical = url()->current();
+    @endphp
+
+    <!-- SEO Meta Tags -->
+    <meta name="description" content="{{ $metaDesc }}">
     <meta name="keywords" content="{{ setting('meta_keywords', 'CF Club, চন্দ্রিমা ফিটনেস ক্লাব, ফিটনেস ক্লাব ঢাকা, মোহাম্মদপুর, রানিং ক্লাব, সকালের ব্যায়াম') }}">
     <meta name="author" content="{{ setting('meta_author', 'CF Club Executive Committee') }}">
+    <meta name="robots" content="{{ $robots }}">
+    <meta name="theme-color" content="#059669">
+    <link rel="canonical" href="{{ $canonical }}">
 
-    <!-- Open Graph / Social Media Meta -->
-    <meta property="og:type" content="website">
-    <meta property="og:url" content="{{ url()->current() }}">
-    <meta property="og:title" content="@yield('title', setting('meta_title', 'CF Club (সিএফ ক্লাব) - চন্দ্রিমা ফিটনেস ক্লাব'))">
-    <meta property="og:description" content="{{ setting('meta_description', 'চন্দ্রিমা ফিটনেস ক্লাব (CF Club) অনলাইন স্থায়ী সদস্যপদ আবেদন ফরম ও তথ্য পোর্টাল।') }}">
-    @if(setting('og_image'))
-        <meta property="og:image" content="{{ storage_asset(setting('og_image')) }}">
+    <!-- Open Graph (Facebook, WhatsApp, Messenger, LinkedIn) -->
+    <meta property="og:type" content="{{ $metaType }}">
+    <meta property="og:site_name" content="{{ $siteName }}">
+    <meta property="og:locale" content="bn_BD">
+    <meta property="og:url" content="{{ $canonical }}">
+    <meta property="og:title" content="{{ $metaTitle }}">
+    <meta property="og:description" content="{{ $metaDesc }}">
+    @if($metaImage)
+        <meta property="og:image" content="{{ $metaImage }}">
+        <meta property="og:image:secure_url" content="{{ $metaImage }}">
+        <meta property="og:image:alt" content="{{ $metaTitle }}">
+    @endif
+    @yield('og_extra')
+
+    <!-- Twitter / X -->
+    <meta name="twitter:card" content="{{ $metaImage ? 'summary_large_image' : 'summary' }}">
+    <meta name="twitter:title" content="{{ $metaTitle }}">
+    <meta name="twitter:description" content="{{ $metaDesc }}">
+    @if($metaImage)
+        <meta name="twitter:image" content="{{ $metaImage }}">
     @endif
 
     <!-- Dynamic Favicon -->
