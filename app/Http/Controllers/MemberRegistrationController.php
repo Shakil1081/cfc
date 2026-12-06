@@ -91,6 +91,7 @@ class MemberRegistrationController extends Controller
             'dob' => 'required|date|before:today|after:1920-01-01',
             'blood_group' => 'nullable|string|max:10',
             'tshirt_size' => 'required|in:XS,S,M,L,XL,XXL,XXXL',
+            'gender' => 'required|in:male,female,other',
             'nid_passport' => 'nullable|string|max:50',
             'occupation' => 'nullable|string|max:255',
 
@@ -122,6 +123,7 @@ class MemberRegistrationController extends Controller
             'dob.before' => 'জন্ম তারিখ সঠিক নয়।',
             'dob.after' => 'জন্ম তারিখ সঠিক নয়।',
             'tshirt_size.required' => 'টি-শার্ট সাইজ নির্বাচন করুন।',
+            'gender.required' => 'লিঙ্গ নির্বাচন করুন (পুরুষ / মহিলা)।',
         ]);
 
         // Uniqueness Check
@@ -208,6 +210,7 @@ class MemberRegistrationController extends Controller
             'dob' => $validated['dob'] ?? null,
             'blood_group' => $validated['blood_group'] ?? null,
             'tshirt_size' => $validated['tshirt_size'],
+            'gender' => $validated['gender'],
             'nid_passport' => $validated['nid_passport'] ?? null,
             'occupation' => $validated['occupation'] ?? null,
             'present_address' => $validated['present_address'],

@@ -135,6 +135,20 @@
 
                 <div class="col-12">
                     <div class="input-group">
+                        <label class="input-label">লিঙ্গ (Gender) <span class="required">*</span></label>
+                        <div class="chip-group @error('gender') is-invalid @enderror">
+                            @foreach(\App\Models\Member::GENDERS as $gKey => $gLabel)
+                                <label class="chip">
+                                    <input type="radio" name="gender" value="{{ $gKey }}" {{ old('gender') == $gKey ? 'checked' : '' }} required>
+                                    <span>{{ $gLabel }}</span>
+                                </label>
+                            @endforeach
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-12">
+                    <div class="input-group">
                         <label class="input-label">বর্তমান ঠিকানা <span class="required">*</span></label>
                         <textarea data-voice="bn-BD" name="present_address" rows="2" class="input-control @error('present_address') is-invalid @enderror" placeholder="বাসা/হোল্ডিং, রোড, এলাকা" required>{{ old('present_address') }}</textarea>
                     </div>

@@ -147,6 +147,7 @@
                 <div><span style="color: var(--text-muted);">মাতার নাম:</span> <strong>{{ $member->mother_name ?? '-' }}</strong></div>
                 <div><span style="color: var(--text-muted);">জন্ম তারিখ:</span> <strong>{{ $member->dob ? $member->dob->format('d F, Y') : '-' }}</strong></div>
                 <div><span style="color: var(--text-muted);">রক্তের গ্রুপ:</span> <strong style="color: #b91c1c;">{{ $member->blood_group ?? '-' }}</strong></div>
+                <div><span style="color: var(--text-muted);">লিঙ্গ:</span> <strong>{{ $member->gender_label }}</strong></div>
                 <div><span style="color: var(--text-muted);">টি-শার্ট সাইজ:</span> <strong>{{ $member->tshirt_size ?? '-' }}</strong></div>
                 <div><span style="color: var(--text-muted);">পেশা:</span> <strong>{{ $member->occupation ?? '-' }}</strong></div>
                 <div><span style="color: var(--text-muted);">NID / পাসপোর্ট:</span> <strong>{{ $member->nid_passport ?? '-' }}</strong></div>

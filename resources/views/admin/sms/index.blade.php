@@ -40,6 +40,7 @@
                 'verified' => "অনুমোদিত সদস্য ({$counts['verified']})",
                 'pending' => "অপেক্ষমাণ আবেদন ({$counts['pending']})",
                 'shift' => 'শিফট অনুযায়ী',
+                'gender' => 'পুরুষ / মহিলা',
                 'blood_group' => 'রক্তের গ্রুপ অনুযায়ী',
                 'tshirt_size' => 'টি-শার্ট সাইজ অনুযায়ী',
                 'event_donors' => 'ইভেন্টের দাতাগণ',
@@ -58,6 +59,13 @@
                 <option value="morning">সকাল (Morning)</option>
                 <option value="ladies">মহিলা (Ladies)</option>
                 <option value="evening">বিকাল (Evening)</option>
+            </select>
+        </div>
+        <div class="sub-choice" data-for="gender" style="display:none; margin-bottom:12px;">
+            <select name="value" class="input-control" style="max-width: 260px;" disabled>
+                @foreach(\App\Models\Member::GENDERS as $gKey => $gLabel)
+                    <option value="{{ $gKey }}">{{ $gLabel }}</option>
+                @endforeach
             </select>
         </div>
         <div class="sub-choice" data-for="blood_group" style="display:none; margin-bottom:12px;">

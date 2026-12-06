@@ -79,6 +79,18 @@
 
             <div class="col-4">
                 <div class="input-group">
+                    <label class="input-label">লিঙ্গ (Gender)</label>
+                    <select name="gender" class="input-control">
+                        <option value="">নির্বাচন করুন</option>
+                        @foreach(\App\Models\Member::GENDERS as $gKey => $gLabel)
+                            <option value="{{ $gKey }}" {{ old('gender', $member->gender) == $gKey ? 'selected' : '' }}>{{ $gLabel }}</option>
+                        @endforeach
+                    </select>
+                </div>
+            </div>
+
+            <div class="col-4">
+                <div class="input-group">
                     <label class="input-label">টি-শার্ট সাইজ</label>
                     <select name="tshirt_size" class="input-control">
                         <option value="">নির্বাচন করুন</option>

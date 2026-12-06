@@ -100,7 +100,7 @@ class AdminSmsController extends Controller
     {
         $this->authorizeAdmin();
         $request->validate([
-            'target' => 'required|in:all,verified,pending,shift,blood_group,tshirt_size,event_donors,custom',
+            'target' => 'required|in:all,verified,pending,shift,gender,blood_group,tshirt_size,event_donors,custom',
             'message' => 'required|string|max:1000',
         ], ['message.required' => 'মেসেজ লিখুন।']);
 
@@ -143,6 +143,10 @@ class AdminSmsController extends Controller
             case 'shift':
                 $members->where('shift', $value);
                 $label = "Shift: {$value}";
+                break;
+            case 'gender':
+                $members->where('gender', $value);
+                $label = "Gender: {$value}";
                 break;
             case 'blood_group':
                 $members->where('blood_group', $value);

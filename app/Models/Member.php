@@ -21,6 +21,7 @@ class Member extends Model
         'dob',
         'blood_group',
         'tshirt_size',
+        'gender',
         'nid_passport',
         'occupation',
         'present_address',
@@ -77,6 +78,17 @@ class Member extends Model
     /**
      * Get the formatted Shift label in Bengali.
      */
+    public const GENDERS = [
+        'male' => 'পুরুষ (Male)',
+        'female' => 'মহিলা (Female)',
+        'other' => 'অন্যান্য (Other)',
+    ];
+
+    public function getGenderLabelAttribute(): string
+    {
+        return self::GENDERS[$this->gender] ?? '-';
+    }
+
     public function getShiftLabelAttribute(): string
     {
         return match ($this->shift) {

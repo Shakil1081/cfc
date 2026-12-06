@@ -109,6 +109,7 @@ class AdminController extends Controller
             'dob' => 'nullable|date',
             'blood_group' => 'nullable|string|max:10',
             'tshirt_size' => 'nullable|in:XS,S,M,L,XL,XXL,XXXL',
+            'gender' => 'nullable|in:male,female,other',
             'nid_passport' => 'nullable|string|max:50',
             'occupation' => 'nullable|string|max:255',
             'present_address' => 'required|string',
