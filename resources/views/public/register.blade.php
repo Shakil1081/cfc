@@ -45,7 +45,6 @@
 <section class="hero-banner reg-hero">
     <div class="container hero-content">
         <h1 class="reg-hero-slogan">সুস্থ দেহ প্রশান্ত মন,<br class="reg-br"> কর্মব্যস্ত সুখী জীবন</h1>
-        <p class="reg-hero-en">Healthy Body, Peaceful Mind, Busy &amp; Happy Life</p>
 
         <div class="reg-hero-divider"></div>
 
