@@ -22,7 +22,6 @@
 .voice-btn{position:absolute;right:6px;top:6px;width:36px;height:36px;border:none;border-radius:50%;background:#ecfdf5;color:var(--primary);font-size:18px;cursor:pointer;display:flex;align-items:center;justify-content:center;}
 .voice-btn.listening{background:#ef4444;color:#fff;animation:voicePulse 1s infinite;}
 @keyframes voicePulse{0%{box-shadow:0 0 0 0 rgba(239,68,68,.5);}70%{box-shadow:0 0 0 10px rgba(239,68,68,0);}100%{box-shadow:0 0 0 0 rgba(239,68,68,0);}}
-.voice-tip{display:none;background:#ecfdf5;border:1px solid #a7f3d0;border-radius:var(--radius-md);padding:8px 12px;font-size:13px;color:#065f46;margin-bottom:14px;}
 .reg-hero{padding:34px 0 44px !important;text-align:center;}
 .reg-hero::before{content:"";position:absolute;left:-80px;bottom:-120px;width:280px;height:280px;border-radius:50%;background:rgba(255,255,255,.06);pointer-events:none;}
 .reg-hero-slogan{font-size:34px;line-height:1.35;font-weight:800;margin:0 0 6px;color:#fff;letter-spacing:.2px;text-shadow:0 2px 12px rgba(0,0,0,.25);}
@@ -88,13 +87,6 @@
                     <span class="badge badge-info">২০২৬ ইং</span>
                 </div>
             </div>
-
-            <!-- Quick tip -->
-            <div style="background: #ecfdf5; border: 1px solid #a7f3d0; border-radius: var(--radius-md); padding: 10px 14px; margin-bottom: 18px; font-size: 13.5px; color: #065f46;">
-                শুধু <span class="required">*</span> চিহ্নিত ঘরগুলো পূরণ করলেই হবে — মাত্র ২ মিনিট। বাকি তথ্য ঐচ্ছিক। / <em>Only fields marked * are required.</em>
-            </div>
-
-            <div class="voice-tip" id="voiceTip">🎤 বাংলায় টাইপ করতে কষ্ট হলে ঘরের পাশের মাইক বাটনে চাপ দিয়ে কথা বলুন — লেখা নিজে থেকেই বসে যাবে।</div>
 
             <!-- SECTION 1: Essential Information -->
             <div class="form-section-header">
@@ -475,7 +467,6 @@
 (function () {
     const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
     if (!SR) return; // not supported (e.g. Firefox): no mic buttons shown
-    document.getElementById('voiceTip').style.display = 'block';
 
     let active = null; // { rec, btn }
 
