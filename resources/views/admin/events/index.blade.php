@@ -101,6 +101,9 @@
                             <a href="{{ route('admin.events.accounts', $ev->id) }}" class="btn btn-sm btn-outline" title="আয়-ব্যয়ের হিসাব">
                                 আয়-ব্যয়
                             </a>
+                            <a href="{{ route('admin.events.sponsors', $ev->id) }}" class="btn btn-sm btn-outline" title="স্পন্সর">
+                                স্পন্সর
+                            </a>
                             <a href="{{ route('admin.events.edit', $ev->id) }}" class="btn btn-sm btn-secondary" title="সম্পাদনা">
                                 এডিট
                             </a>

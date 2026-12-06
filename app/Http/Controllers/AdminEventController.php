@@ -388,8 +388,9 @@ class AdminEventController extends Controller
         $event = Event::findOrFail($id);
         $donations = $event->donations()->where('status', 'verified')->oldest()->get();
         $expenses = $event->expenses()->orderBy('expense_date')->get();
+        $sponsors = $event->sponsors()->where('payment_status', 'received')->get();
 
-        return response()->streamDownload(function () use ($event, $donations, $expenses) {
+        return response()->streamDownload(function () use ($event, $donations, $expenses, $sponsors) {
             $out = fopen('php://output', 'w');
             fwrite($out, "\xEF\xBB\xBF");
             fputcsv($out, ['Event', $event->title_bn, $event->event_date->format('Y-m-d')]);
@@ -399,7 +400,15 @@ class AdminEventController extends Controller
             foreach ($donations as $d) {
                 fputcsv($out, [$d->created_at->format('Y-m-d'), $d->receipt_no, $d->donor_name, strtoupper($d->payment_method), $d->amount]);
             }
-            fputcsv($out, ['', '', '', 'Total Collection', $donations->sum('amount')]);
+            fputcsv($out, ['', '', '', 'Total Donations', $donations->sum('amount')]);
+            fputcsv($out, []);
+            fputcsv($out, ['SPONSORSHIP (received)']);
+            fputcsv($out, ['Date', 'Tier', 'Sponsor', 'In-kind', 'Amount']);
+            foreach ($sponsors as $sp) {
+                fputcsv($out, [optional($sp->received_date)->format('Y-m-d'), $sp->tier_label, $sp->name, $sp->in_kind, $sp->amount]);
+            }
+            fputcsv($out, ['', '', '', 'Total Sponsorship', $sponsors->sum('amount')]);
+            fputcsv($out, ['', '', '', 'TOTAL INCOME', $donations->sum('amount') + $sponsors->sum('amount')]);
             fputcsv($out, []);
             fputcsv($out, ['COST / EXPENSES']);
             fputcsv($out, ['Date', 'Category', 'Description', 'Paid To', 'Amount']);
@@ -408,8 +417,109 @@ class AdminEventController extends Controller
             }
             fputcsv($out, ['', '', '', 'Total Cost', $expenses->sum('amount')]);
             fputcsv($out, []);
-            fputcsv($out, ['', '', '', 'BALANCE', $donations->sum('amount') - $expenses->sum('amount')]);
+            fputcsv($out, ['', '', '', 'BALANCE', $donations->sum('amount') + $sponsors->sum('amount') - $expenses->sum('amount')]);
             fclose($out);
         }, 'accounts-' . $event->slug . '-' . date('Y-m-d') . '.csv', ['Content-Type' => 'text/csv; charset=UTF-8']);
+    }
+
+    /**
+     * Sponsors of an event
+     */
+    public function sponsors($id)
+    {
+        $event = Event::findOrFail($id);
+        $sponsors = $event->sponsors()->get()
+            ->sortBy(fn ($s) => [\App\Models\EventSponsor::tierRank($s->tier), $s->sort_order, $s->id]);
+
+        $editing = request('edit') ? $event->sponsors()->find(request('edit')) : null;
+
+        return view('admin.events.sponsors', compact('event', 'sponsors', 'editing'));
+    }
+
+    protected function sponsorRules(): array
+    {
+        return [
+            'name' => 'required|string|max:191',
+            'tier' => 'required|in:' . implode(',', array_keys(\App\Models\EventSponsor::TIERS)),
+            'amount' => 'nullable|numeric|min:0',
+            'in_kind' => 'nullable|string|max:191',
+            'payment_status' => 'required|in:promised,received',
+            'received_date' => 'nullable|date',
+            'contact_person' => 'nullable|string|max:191',
+            'contact_phone' => 'nullable|string|max:30',
+            'website' => 'nullable|url|max:191',
+            'sort_order' => 'nullable|integer|min:0|max:999',
+            'notes' => 'nullable|string|max:500',
+            'logo' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:2048',
+        ];
+    }
+
+    public function storeSponsor(Request $request, $id)
+    {
+        $event = Event::findOrFail($id);
+        $v = $request->validate($this->sponsorRules(), ['name.required' => 'স্পন্সরের নাম লিখুন।']);
+
+        $event->sponsors()->create([
+            'name' => $v['name'],
+            'tier' => $v['tier'],
+            'amount' => $v['amount'] ?? 0,
+            'in_kind' => $v['in_kind'] ?? null,
+            'payment_status' => $v['payment_status'],
+            'received_date' => $v['payment_status'] === 'received' ? ($v['received_date'] ?? now()->toDateString()) : null,
+            'contact_person' => $v['contact_person'] ?? null,
+            'contact_phone' => $v['contact_phone'] ?? null,
+            'website' => $v['website'] ?? null,
+            'sort_order' => $v['sort_order'] ?? 0,
+            'notes' => $v['notes'] ?? null,
+            'show_public' => $request->has('show_public'),
+            'logo_path' => $request->hasFile('logo') ? $request->file('logo')->store('events/sponsors', 'public') : null,
+            'added_by' => auth()->user()->name,
+        ]);
+
+        return back()->with('success', "স্পন্সর যোগ করা হয়েছে: {$v['name']}");
+    }
+
+    public function updateSponsor(Request $request, $sponsorId)
+    {
+        $sponsor = \App\Models\EventSponsor::findOrFail($sponsorId);
+        $v = $request->validate($this->sponsorRules());
+
+        if ($request->hasFile('logo')) {
+            if ($sponsor->logo_path) {
+                Storage::disk('public')->delete($sponsor->logo_path);
+            }
+            $sponsor->logo_path = $request->file('logo')->store('events/sponsors', 'public');
+        }
+
+        $sponsor->fill([
+            'name' => $v['name'],
+            'tier' => $v['tier'],
+            'amount' => $v['amount'] ?? 0,
+            'in_kind' => $v['in_kind'] ?? null,
+            'payment_status' => $v['payment_status'],
+            'received_date' => $v['payment_status'] === 'received' ? ($v['received_date'] ?? $sponsor->received_date ?? now()->toDateString()) : null,
+            'contact_person' => $v['contact_person'] ?? null,
+            'contact_phone' => $v['contact_phone'] ?? null,
+            'website' => $v['website'] ?? null,
+            'sort_order' => $v['sort_order'] ?? 0,
+            'notes' => $v['notes'] ?? null,
+            'show_public' => $request->has('show_public'),
+        ])->save();
+
+        return redirect()->route('admin.events.sponsors', $sponsor->event_id)->with('success', 'স্পন্সরের তথ্য আপডেট হয়েছে।');
+    }
+
+    public function destroySponsor($sponsorId)
+    {
+        $u = auth()->user();
+        abort_unless($u->isAdmin() || $u->isSuperAdmin(), 403);
+
+        $sponsor = \App\Models\EventSponsor::findOrFail($sponsorId);
+        if ($sponsor->logo_path) {
+            Storage::disk('public')->delete($sponsor->logo_path);
+        }
+        $sponsor->delete();
+
+        return back()->with('success', 'স্পন্সর মুছে ফেলা হয়েছে।');
     }
 }

@@ -76,6 +76,32 @@
                 </div>
             </div>
 
+            <!-- Sponsors -->
+            @if($sponsors->isNotEmpty())
+                <div class="form-card" style="padding: 24px; margin-bottom: 24px;">
+                    <h3 style="font-size: 17px; color: var(--text-dark); margin-bottom: 14px;">আমাদের স্পন্সর ও সহযোগী প্রতিষ্ঠান</h3>
+                    @foreach($sponsors as $tier => $group)
+                        @php $big = in_array($tier, ['title', 'gold']); @endphp
+                        <div style="font-size: 12.5px; font-weight: 700; color: {{ $group->first()->tier_color }}; margin: 10px 0 8px; text-transform: uppercase;">{{ $group->first()->tier_label }}</div>
+                        <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax({{ $big ? '180px' : '130px' }}, 1fr)); gap: 12px;">
+                            @foreach($group as $sp)
+                                @php $tag = $sp->website ? 'a' : 'div'; @endphp
+                                <{{ $tag }} @if($sp->website) href="{{ $sp->website }}" target="_blank" rel="noopener nofollow" @endif
+                                   style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; text-align: center; background: #fff; border: 1.5px solid {{ $big ? $sp->tier_color : 'var(--border-color)' }}; border-radius: 12px; padding: 12px; min-height: {{ $big ? '110px' : '80px' }}; text-decoration: none; color: var(--text-dark);">
+                                    @if($sp->logo_path)
+                                        <img src="{{ storage_asset($sp->logo_path) }}" alt="{{ $sp->name }}" style="max-width: 100%; max-height: {{ $big ? '70px' : '44px' }}; object-fit: contain;">
+                                    @endif
+                                    <span style="font-size: {{ $big ? '14px' : '12.5px' }}; font-weight: 700;">{{ $sp->name }}</span>
+                                    @if($sp->in_kind)
+                                        <span style="font-size: 11px; color: var(--text-muted);">{{ $sp->in_kind }}</span>
+                                    @endif
+                                </{{ $tag }}>
+                            @endforeach
+                        </div>
+                    @endforeach
+                </div>
+            @endif
+
             <!-- Public Accounts (collection & cost) -->
             @if($event->show_accounts)
                 @php $pubExpenses = $event->expenses()->orderBy('expense_date')->get(); @endphp

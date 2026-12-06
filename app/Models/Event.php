@@ -71,11 +71,43 @@ class Event extends Model
     }
 
     /**
-     * Total verified funds raised
+     * Relationship to Sponsors
+     */
+    public function sponsors(): HasMany
+    {
+        return $this->hasMany(EventSponsor::class);
+    }
+
+    /**
+     * Verified donations only
+     */
+    public function getDonationFundAttribute(): float
+    {
+        return (float) $this->donations()->where('status', 'verified')->sum('amount');
+    }
+
+    /**
+     * Sponsorship money actually received
+     */
+    public function getSponsorFundAttribute(): float
+    {
+        return (float) $this->sponsors()->where('payment_status', 'received')->sum('amount');
+    }
+
+    /**
+     * Sponsorship promised but not yet received
+     */
+    public function getSponsorPromisedAttribute(): float
+    {
+        return (float) $this->sponsors()->where('payment_status', 'promised')->sum('amount');
+    }
+
+    /**
+     * Total income raised = verified donations + received sponsorship
      */
     public function getRaisedFundAttribute(): float
     {
-        return (float) $this->donations()->where('status', 'verified')->sum('amount');
+        return $this->donation_fund + $this->sponsor_fund;
     }
 
     /**

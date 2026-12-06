@@ -18,6 +18,7 @@
     </div>
     <div style="display: flex; gap: 8px; flex-wrap: wrap;">
         <a href="{{ route('admin.events.donations', $event->id) }}" class="btn btn-outline btn-sm">দাতা তালিকা</a>
+        <a href="{{ route('admin.events.sponsors', $event->id) }}" class="btn btn-outline btn-sm">স্পন্সর</a>
         <a href="{{ route('admin.events.accounts.export', $event->id) }}" class="btn btn-outline btn-sm">⬇ হিসাব Excel (CSV)</a>
         <button type="button" class="btn btn-outline btn-sm" onclick="window.print()">🖨 প্রিন্ট</button>
     </div>
@@ -37,7 +38,7 @@
     </div>
     <div class="stat-card">
         <div class="stat-icon" style="background: #d1fae5; color: #065f46;">↓</div>
-        <div><div class="stat-val" style="color: #059669;">৳ {{ number_format($collection, 0) }}</div><div class="stat-label">মোট আয় (অনুমোদিত সংগ্রহ)</div></div>
+        <div><div class="stat-val" style="color: #059669;">৳ {{ number_format($collection, 0) }}</div><div class="stat-label">মোট আয় (অনুদান + স্পন্সর)</div></div>
     </div>
     <div class="stat-card">
         <div class="stat-icon" style="background: #fee2e2; color: #b91c1c;">↑</div>
@@ -55,7 +56,15 @@
 <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px; margin-bottom: 24px;">
     <!-- Collection by method -->
     <div class="form-card" style="margin: 0; padding: 18px 20px;">
-        <h3 style="font-size: 16px; margin-bottom: 10px; color: var(--primary-dark);">আয়: পেমেন্ট মাধ্যম অনুযায়ী</h3>
+        <h3 style="font-size: 16px; margin-bottom: 10px; color: var(--primary-dark);">আয়ের উৎস</h3>
+        <div style="display: flex; justify-content: space-between; padding: 6px 0; border-bottom: 1px dashed var(--border-color); font-size: 14px;">
+            <span><a href="{{ route('admin.events.sponsors', $event->id) }}" style="color: var(--primary);">স্পন্সরশিপ (প্রাপ্ত)</a></span>
+            <strong>৳ {{ number_format($event->sponsor_fund, 0) }}</strong>
+        </div>
+        @if($event->sponsor_promised > 0)
+            <div style="font-size: 12.5px; color: #d97706; padding: 2px 0 6px;">+ ৳ {{ number_format($event->sponsor_promised, 0) }} স্পন্সরশিপ প্রতিশ্রুত, এখনও পাওয়া যায়নি (হিসাবে ধরা হয়নি)</div>
+        @endif
+        <div style="font-size: 12.5px; color: var(--text-muted); margin-top: 8px;">অনুদান — পেমেন্ট মাধ্যম অনুযায়ী:</div>
         @forelse($byMethod as $m)
             <div style="display: flex; justify-content: space-between; padding: 6px 0; border-bottom: 1px dashed var(--border-color); font-size: 14px;">
                 <span>{{ strtoupper($m->payment_method) }} <span style="color: var(--text-muted); font-size: 12px;">({{ $m->cnt }} জন)</span></span>

@@ -59,7 +59,7 @@
     <div class="stat-card">
         <div class="stat-icon" style="background: #d1fae5; color: #065f46;">✓</div>
         <div>
-            <div class="stat-val" style="color: #059669;">৳ {{ number_format($event->raised_fund, 0) }}</div>
+            <div class="stat-val" style="color: #059669;">৳ {{ number_format($event->donation_fund, 0) }}</div>
             <div class="stat-label">অনুমোদিত সংগৃহীত তহবিল ({{ $event->progress_percentage }}%)</div>
         </div>
     </div>

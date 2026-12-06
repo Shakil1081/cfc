@@ -26,7 +26,8 @@ class EventController extends Controller
             ->take(6)
             ->get();
 
-        $totalFundsCollected = EventDonation::where('status', 'verified')->sum('amount');
+        $totalFundsCollected = EventDonation::where('status', 'verified')->sum('amount')
+            + \App\Models\EventSponsor::where('payment_status', 'received')->sum('amount');
         $totalContributors = EventDonation::where('status', 'verified')->count();
 
         return view('public.events.index', compact('upcomingEvents', 'completedEvents', 'totalFundsCollected', 'totalContributors'));
@@ -47,7 +48,11 @@ class EventController extends Controller
             ->take(12)
             ->get();
 
-        return view('public.events.show', compact('event', 'recentDonations'));
+        $sponsors = $event->sponsors()->where('show_public', true)->get()
+            ->sortBy(fn ($s) => [\App\Models\EventSponsor::tierRank($s->tier), $s->sort_order, $s->id])
+            ->groupBy('tier');
+
+        return view('public.events.show', compact('event', 'recentDonations', 'sponsors'));
     }
 
     /**
