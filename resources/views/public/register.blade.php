@@ -25,7 +25,7 @@
 .voice-tip{display:none;background:#ecfdf5;border:1px solid #a7f3d0;border-radius:var(--radius-md);padding:8px 12px;font-size:13px;color:#065f46;margin-bottom:14px;}
 .reg-hero{padding:34px 0 44px !important;text-align:center;}
 .reg-hero::before{content:"";position:absolute;left:-80px;bottom:-120px;width:280px;height:280px;border-radius:50%;background:rgba(255,255,255,.06);pointer-events:none;}
-.reg-hero-slogan{font-size:34px;line-height:1.35;font-weight:800;margin:16px 0 6px;color:#fff;letter-spacing:.2px;text-shadow:0 2px 12px rgba(0,0,0,.25);}
+.reg-hero-slogan{font-size:34px;line-height:1.35;font-weight:800;margin:0 0 6px;color:#fff;letter-spacing:.2px;text-shadow:0 2px 12px rgba(0,0,0,.25);}
 .reg-hero-en{font-size:15px;font-style:italic;color:#a7f3d0;margin:0;letter-spacing:.3px;}
 .reg-hero-divider{width:64px;height:3px;border-radius:3px;background:var(--accent);margin:16px auto;}
 .reg-hero-sub{font-size:16px;font-weight:600;color:#ecfdf5;margin:0 0 12px;}
@@ -44,8 +44,6 @@
 <!-- Hero Header -->
 <section class="hero-banner reg-hero">
     <div class="container hero-content">
-        <div class="hero-badge">💪 স্বাস্থ্যই সম্পদ — সুস্থ থাকুন, প্রাণবন্ত থাকুন</div>
-
         <h1 class="reg-hero-slogan">সুস্থ দেহ প্রশান্ত মন,<br class="reg-br"> কর্মব্যস্ত সুখী জীবন</h1>
         <p class="reg-hero-en">Healthy Body, Peaceful Mind, Busy &amp; Happy Life</p>
 
