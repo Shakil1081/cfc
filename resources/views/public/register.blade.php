@@ -76,6 +76,25 @@
             </div>
 
             <div class="form-grid">
+                <!-- Photo Upload with Live Preview -->
+                <div class="col-12">
+                    <div class="input-group">
+                        <label class="input-label">পাসপোর্ট সাইজের ছবি (Photo)</label>
+                        <div class="photo-uploader-wrap">
+                            <div class="photo-preview-box" id="previewContainer">
+                                <span id="previewPlaceholder">
+                                    <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#64748b" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+                                </span>
+                                <img id="imagePreview" style="display: none;" alt="Preview">
+                            </div>
+                            <div style="flex: 1;">
+                                <input type="file" name="photo" id="photoInput" class="input-control" accept="image/*" onchange="previewMobilePhoto(this)" style="padding: 8px;">
+                                <span class="input-help">মোবাইল ক্যামেরা বা গ্যালারি থেকে ছবি আপলোড করুন (Max 3MB)</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
                 <div class="col-6">
                     <div class="input-group">
                         <label class="input-label">আপনার নিজের নাম লিখুন (বাংলা) <span class="required">*</span></label>
@@ -139,25 +158,6 @@
                                     <span>{{ $bg }}</span>
                                 </label>
                             @endforeach
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Photo Upload with Live Preview -->
-                <div class="col-12">
-                    <div class="input-group">
-                        <label class="input-label">পাসপোর্ট সাইজের ছবি (Photo)</label>
-                        <div class="photo-uploader-wrap">
-                            <div class="photo-preview-box" id="previewContainer">
-                                <span id="previewPlaceholder">
-                                    <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#64748b" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
-                                </span>
-                                <img id="imagePreview" style="display: none;" alt="Preview">
-                            </div>
-                            <div style="flex: 1;">
-                                <input type="file" name="photo" id="photoInput" class="input-control" accept="image/*" onchange="previewMobilePhoto(this)" style="padding: 8px;">
-                                <span class="input-help">মোবাইল ক্যামেরা বা গ্যালারি থেকে ছবি আপলোড করুন (Max 3MB)</span>
-                            </div>
                         </div>
                     </div>
                 </div>
