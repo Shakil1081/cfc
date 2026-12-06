@@ -1,0 +1,183 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\Event;
+use App\Models\EventDonation;
+use App\Models\Member;
+use App\Models\Setting;
+use App\Models\SmsLog;
+use App\Services\SmsService;
+use Illuminate\Http\Request;
+
+class AdminSmsController extends Controller
+{
+    /** Only admins and the super admin may configure or send SMS (not verifiers). */
+    protected function authorizeAdmin(): void
+    {
+        $u = auth()->user();
+        abort_unless($u && ($u->isAdmin() || $u->isSuperAdmin()), 403);
+    }
+
+    public function index(SmsService $sms)
+    {
+        $this->authorizeAdmin();
+
+        return view('admin.sms.index', [
+            'configured' => $sms->isConfigured(),
+            'hasKey' => (bool) $sms->apiKey(),
+            'presets' => SmsService::PRESETS,
+            'events' => Event::latest('event_date')->get(['id', 'title_bn']),
+            'logs' => SmsLog::latest()->paginate(15),
+            'counts' => [
+                'all' => Member::count(),
+                'verified' => Member::whereIn('status', ['verified', 'id_card_issued'])->count(),
+                'pending' => Member::where('status', 'pending')->count(),
+            ],
+        ]);
+    }
+
+    public function saveSettings(Request $request)
+    {
+        $this->authorizeAdmin();
+
+        $validated = $request->validate([
+            'sms_provider' => 'nullable|string|max:50',
+            'sms_api_url' => 'required|url|max:255',
+            'sms_method' => 'required|in:GET,POST',
+            'sms_api_key' => 'nullable|string|max:255',
+            'sms_sender_id' => 'nullable|string|max:50',
+            'sms_param_key' => 'required|string|max:50',
+            'sms_param_sender' => 'nullable|string|max:50',
+            'sms_param_number' => 'required|string|max:50',
+            'sms_param_message' => 'required|string|max:50',
+            'sms_extra_params' => 'nullable|string|max:255',
+            'sms_success_text' => 'nullable|string|max:100',
+            'sms_batch_size' => 'nullable|integer|min:1|max:500',
+        ]);
+
+        foreach (SmsService::FIELDS as $field) {
+            if ($field === 'sms_enabled') {
+                continue;
+            }
+            Setting::set($field, $validated[$field] ?? '', 'sms');
+        }
+        Setting::set('sms_enabled', $request->has('sms_enabled') ? '1' : '0', 'sms');
+
+        // Only replace the key when a new one is typed (it is never shown back)
+        if (filled($validated['sms_api_key'] ?? null)) {
+            SmsService::storeApiKey($validated['sms_api_key']);
+        }
+
+        return back()->with('success', 'এসএমএস গেটওয়ে সেটিংস সংরক্ষিত হয়েছে।');
+    }
+
+    public function test(Request $request, SmsService $sms)
+    {
+        $this->authorizeAdmin();
+        $request->validate(['test_number' => ['required', 'regex:/^(\+?88)?01[3-9]\d{8}$/']], [
+            'test_number.regex' => 'সঠিক মোবাইল নম্বর দিন।',
+        ]);
+
+        $message = 'CF Club: SMS gateway test. এসএমএস গেটওয়ে সঠিকভাবে কাজ করছে।';
+        $result = $sms->send([$request->input('test_number')], $message);
+        $this->log('Test', $message, 1, $result);
+
+        return back()->with($result['sent'] ? 'success' : 'error',
+            $result['sent'] ? 'টেস্ট এসএমএস পাঠানো হয়েছে।' : 'টেস্ট এসএমএস পাঠানো যায়নি। গেটওয়ের উত্তর: ' . $result['response']);
+    }
+
+    /** Count recipients for the chosen group (used by the page before sending). */
+    public function count(Request $request)
+    {
+        $this->authorizeAdmin();
+        [$numbers] = $this->recipients($request);
+
+        return response()->json(['count' => count($numbers)]);
+    }
+
+    public function send(Request $request, SmsService $sms)
+    {
+        $this->authorizeAdmin();
+        $request->validate([
+            'target' => 'required|in:all,verified,pending,shift,blood_group,tshirt_size,event_donors,custom',
+            'message' => 'required|string|max:1000',
+        ], ['message.required' => 'মেসেজ লিখুন।']);
+
+        if (!$sms->isConfigured()) {
+            return back()->withInput()->with('error', 'প্রথমে এসএমএস গেটওয়ে সেটআপ করে চালু করুন।');
+        }
+
+        [$numbers, $label] = $this->recipients($request);
+        if (empty($numbers)) {
+            return back()->withInput()->with('error', 'এই গ্রুপে কোনো সঠিক মোবাইল নম্বর পাওয়া যায়নি।');
+        }
+
+        @set_time_limit(300);
+        $result = $sms->send($numbers, $request->input('message'));
+        $this->log($label, $request->input('message'), count($numbers), $result);
+
+        return back()->with($result['failed'] ? 'error' : 'success',
+            "মোট {$result['sent']} জনকে এসএমএস পাঠানো হয়েছে" . ($result['failed'] ? ", {$result['failed']}টি ব্যর্থ। গেটওয়ের উত্তর: {$result['response']}" : '।'));
+    }
+
+    /** @return array{0: string[], 1: string} normalized numbers and a readable label */
+    protected function recipients(Request $request): array
+    {
+        $target = $request->input('target');
+        $value = $request->input('value');
+        $members = Member::query();
+
+        switch ($target) {
+            case 'all':
+                $label = 'All members';
+                break;
+            case 'verified':
+                $members->whereIn('status', ['verified', 'id_card_issued']);
+                $label = 'Verified members';
+                break;
+            case 'pending':
+                $members->where('status', 'pending');
+                $label = 'Pending applicants';
+                break;
+            case 'shift':
+                $members->where('shift', $value);
+                $label = "Shift: {$value}";
+                break;
+            case 'blood_group':
+                $members->where('blood_group', $value);
+                $label = "Blood group: {$value}";
+                break;
+            case 'tshirt_size':
+                $members->where('tshirt_size', $value);
+                $label = "T-shirt: {$value}";
+                break;
+            case 'event_donors':
+                $event = Event::find($value);
+                $phones = EventDonation::where('event_id', $value)->where('status', 'verified')->pluck('donor_phone');
+
+                return [SmsService::normalizeNumbers($phones), 'Donors: ' . ($event->title_bn ?? $value)];
+            case 'custom':
+                $list = preg_split('/[\s,;]+/', (string) $request->input('custom_numbers'), -1, PREG_SPLIT_NO_EMPTY);
+
+                return [SmsService::normalizeNumbers($list), 'Custom numbers'];
+            default:
+                return [[], ''];
+        }
+
+        return [SmsService::normalizeNumbers($members->pluck('phone')), $label];
+    }
+
+    protected function log(string $target, string $message, int $recipients, array $result): void
+    {
+        SmsLog::create([
+            'target' => mb_substr($target, 0, 191),
+            'message' => $message,
+            'recipients' => $recipients,
+            'sent' => $result['sent'],
+            'failed' => $result['failed'],
+            'response' => $result['response'],
+            'sent_by' => auth()->user()->name ?? null,
+        ]);
+    }
+}

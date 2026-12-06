@@ -56,6 +56,14 @@
                         </a>
                     </li>
                     
+                    @if(auth()->user()->isAdmin() || auth()->user()->isSuperAdmin())
+                        <li>
+                            <a href="{{ route('admin.sms.index') }}" class="admin-nav-link {{ request()->routeIs('admin.sms.*') ? 'active' : '' }}">
+                                এসএমএস (SMS)
+                            </a>
+                        </li>
+                    @endif
+
                     <li>
                         <a href="{{ route('admin.settings.index') }}" class="admin-nav-link {{ request()->routeIs('admin.settings.*') ? 'active' : '' }}">
                             সাইট ও এসইও সেটিংস

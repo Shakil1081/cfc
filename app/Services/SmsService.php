@@ -1,0 +1,143 @@
+<?php
+
+namespace App\Services;
+
+use App\Models\Setting;
+use Illuminate\Support\Facades\Crypt;
+use Illuminate\Support\Facades\Http;
+
+/**
+ * Generic HTTP SMS gateway. Works with most Bangladeshi bulk SMS providers
+ * (BulkSMSBD, sms.net.bd / Alpha SMS, and others) by configuring the URL
+ * and parameter names in Admin → SMS.
+ */
+class SmsService
+{
+    public const PRESETS = [
+        'bulksmsbd' => [
+            'label' => 'BulkSMSBD (bulksmsbd.net)',
+            'sms_api_url' => 'http://bulksmsbd.net/api/smsapi',
+            'sms_method' => 'POST',
+            'sms_param_key' => 'api_key',
+            'sms_param_sender' => 'senderid',
+            'sms_param_number' => 'number',
+            'sms_param_message' => 'message',
+            'sms_extra_params' => 'type=text',
+            'sms_success_text' => '202',
+        ],
+        'smsnetbd' => [
+            'label' => 'Alpha SMS / sms.net.bd',
+            'sms_api_url' => 'https://api.sms.net.bd/sendsms',
+            'sms_method' => 'POST',
+            'sms_param_key' => 'api_key',
+            'sms_param_sender' => 'sender_id',
+            'sms_param_number' => 'to',
+            'sms_param_message' => 'msg',
+            'sms_extra_params' => '',
+            'sms_success_text' => '"error":0',
+        ],
+    ];
+
+    public const FIELDS = [
+        'sms_enabled', 'sms_provider', 'sms_api_url', 'sms_method', 'sms_sender_id',
+        'sms_param_key', 'sms_param_sender', 'sms_param_number', 'sms_param_message',
+        'sms_extra_params', 'sms_success_text', 'sms_batch_size',
+    ];
+
+    public function isConfigured(): bool
+    {
+        return setting('sms_enabled') === '1' && setting('sms_api_url') && $this->apiKey();
+    }
+
+    public function apiKey(): ?string
+    {
+        $enc = setting('sms_api_key');
+        if (!$enc) {
+            return null;
+        }
+        try {
+            return Crypt::decryptString($enc);
+        } catch (\Throwable $e) {
+            return null;
+        }
+    }
+
+    public static function storeApiKey(string $key): void
+    {
+        Setting::set('sms_api_key', Crypt::encryptString($key), 'sms');
+    }
+
+    /**
+     * Clean and de-duplicate Bangladeshi mobile numbers to 8801XXXXXXXXX.
+     */
+    public static function normalizeNumbers(iterable $numbers): array
+    {
+        $out = [];
+        foreach ($numbers as $n) {
+            $d = preg_replace('/\D+/', '', (string) $n);
+            if (str_starts_with($d, '880')) {
+                $d = substr($d, 2);
+            }
+            if (preg_match('/^01[3-9]\d{8}$/', $d)) {
+                $out['88' . $d] = true;
+            }
+        }
+
+        return array_keys($out);
+    }
+
+    /**
+     * Send one message to many numbers in batches.
+     *
+     * @return array{sent:int, failed:int, response:string}
+     */
+    public function send(array $numbers, string $message): array
+    {
+        $numbers = self::normalizeNumbers($numbers);
+        $batchSize = max(1, min(500, (int) (setting('sms_batch_size') ?: 100)));
+        $sent = 0;
+        $failed = 0;
+        $last = '';
+
+        if (!$this->isConfigured()) {
+            return ['sent' => 0, 'failed' => count($numbers), 'response' => 'SMS gateway is not configured or is turned off.'];
+        }
+
+        parse_str((string) setting('sms_extra_params', ''), $extra);
+        $successText = (string) setting('sms_success_text', '');
+
+        foreach (array_chunk($numbers, $batchSize) as $batch) {
+            $params = array_merge($extra, [
+                setting('sms_param_key', 'api_key') => $this->apiKey(),
+                setting('sms_param_number', 'number') => implode(',', $batch),
+                setting('sms_param_message', 'message') => $message,
+            ]);
+            if (setting('sms_sender_id') && setting('sms_param_sender')) {
+                $params[setting('sms_param_sender')] = setting('sms_sender_id');
+            }
+
+            try {
+                $http = Http::timeout(30);
+                $res = strtoupper((string) setting('sms_method', 'POST')) === 'GET'
+                    ? $http->get(setting('sms_api_url'), $params)
+                    : $http->asForm()->post(setting('sms_api_url'), $params);
+
+                $last = mb_substr($res->body(), 0, 500);
+                $ok = $res->successful() && ($successText === '' || str_contains($res->body(), $successText));
+            } catch (\Throwable $e) {
+                $last = 'Error: ' . mb_substr($e->getMessage(), 0, 300);
+                $ok = false;
+            }
+
+            $ok ? $sent += count($batch) : $failed += count($batch);
+        }
+
+        // Never keep the API key in logs
+        $key = $this->apiKey();
+        if ($key) {
+            $last = str_replace($key, '***', $last);
+        }
+
+        return ['sent' => $sent, 'failed' => $failed, 'response' => $last];
+    }
+}

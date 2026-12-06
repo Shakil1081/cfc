@@ -115,6 +115,13 @@ Route::middleware(['auth', 'role:super_admin|admin|verifier'])->prefix('admin')-
     Route::delete('/complaints/{id}', [AdminComplaintController::class, 'destroy'])->name('complaints.destroy');
 
     // Site Settings & SEO Configuration
+    // SMS Gateway & Group SMS
+    Route::get('/sms', [\App\Http\Controllers\AdminSmsController::class, 'index'])->name('sms.index');
+    Route::post('/sms/settings', [\App\Http\Controllers\AdminSmsController::class, 'saveSettings'])->name('sms.settings');
+    Route::post('/sms/test', [\App\Http\Controllers\AdminSmsController::class, 'test'])->middleware('throttle:5,1')->name('sms.test');
+    Route::post('/sms/count', [\App\Http\Controllers\AdminSmsController::class, 'count'])->name('sms.count');
+    Route::post('/sms/send', [\App\Http\Controllers\AdminSmsController::class, 'send'])->middleware('throttle:10,1')->name('sms.send');
+
     Route::get('/settings', [\App\Http\Controllers\AdminSettingController::class, 'index'])->name('settings.index');
     Route::post('/settings', [\App\Http\Controllers\AdminSettingController::class, 'update'])->name('settings.update');
 
