@@ -106,6 +106,7 @@ class MemberRegistrationController extends Controller
             'blood_group' => 'nullable|string|max:10',
             'tshirt_size' => 'required|in:XS,S,M,L,XL,XXL,XXXL',
             'gender' => 'required|in:male,female,other',
+            'religion' => 'nullable|in:islam,hinduism,buddhism,christianity,other',
             'nid_passport' => 'nullable|string|max:50',
             'occupation' => 'nullable|string|max:255',
 
@@ -230,6 +231,7 @@ class MemberRegistrationController extends Controller
             'blood_group' => $validated['blood_group'] ?? null,
             'tshirt_size' => $validated['tshirt_size'],
             'gender' => $validated['gender'],
+            'religion' => $validated['religion'] ?? null,
             'nid_passport' => $validated['nid_passport'] ?? null,
             'occupation' => $validated['occupation'] ?? null,
             'present_address' => $validated['present_address'],

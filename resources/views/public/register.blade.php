@@ -264,7 +264,7 @@
             </div>
 
             <!-- SECTION 2: Optional details (collapsed by default) -->
-            <details class="optional-box" {{ $errors->hasAny(['email','father_husband_name','mother_name','nid_passport','permanent_address','height','weight','fitness_experience']) ? 'open' : '' }}>
+            <details class="optional-box" {{ $errors->hasAny(['religion','email','father_husband_name','mother_name','nid_passport','permanent_address','height','weight','fitness_experience']) ? 'open' : '' }}>
                 <summary>
                     <span class="section-num">২</span>
                     <span>আরও তথ্য দিন (ঐচ্ছিক) — <em>More details (optional)</em></span>
@@ -276,6 +276,20 @@
                         <div class="input-group">
                             <label class="input-label">ই-মেইল এড্রেস</label>
                             <input type="email" name="email" class="input-control" value="{{ old('email') }}" placeholder="example@email.com" autocomplete="email">
+                        </div>
+                    </div>
+
+                    <div class="col-12">
+                        <div class="input-group">
+                            <label class="input-label">ধর্ম (Religion)</label>
+                            <div class="chip-group">
+                                @foreach(\App\Models\Member::RELIGIONS as $rKey => $rLabel)
+                                    <label class="chip">
+                                        <input type="radio" name="religion" value="{{ $rKey }}" {{ old('religion') == $rKey ? 'checked' : '' }}>
+                                        <span>{{ $rLabel }}</span>
+                                    </label>
+                                @endforeach
+                            </div>
                         </div>
                     </div>
 

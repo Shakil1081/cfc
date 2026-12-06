@@ -22,6 +22,7 @@ class Member extends Model
         'blood_group',
         'tshirt_size',
         'gender',
+        'religion',
         'nid_passport',
         'occupation',
         'present_address',
@@ -83,6 +84,19 @@ class Member extends Model
         'female' => 'মহিলা (Female)',
         'other' => 'অন্যান্য (Other)',
     ];
+
+    public const RELIGIONS = [
+        'islam' => 'ইসলাম (Islam)',
+        'hinduism' => 'হিন্দু (Hinduism)',
+        'buddhism' => 'বৌদ্ধ (Buddhism)',
+        'christianity' => 'খ্রিস্টান (Christianity)',
+        'other' => 'অন্যান্য (Other)',
+    ];
+
+    public function getReligionLabelAttribute(): string
+    {
+        return self::RELIGIONS[$this->religion] ?? '-';
+    }
 
     public function getGenderLabelAttribute(): string
     {

@@ -91,6 +91,18 @@
 
             <div class="col-4">
                 <div class="input-group">
+                    <label class="input-label">ধর্ম (Religion)</label>
+                    <select name="religion" class="input-control">
+                        <option value="">উল্লেখ নেই</option>
+                        @foreach(\App\Models\Member::RELIGIONS as $rKey => $rLabel)
+                            <option value="{{ $rKey }}" {{ old('religion', $member->religion) == $rKey ? 'selected' : '' }}>{{ $rLabel }}</option>
+                        @endforeach
+                    </select>
+                </div>
+            </div>
+
+            <div class="col-4">
+                <div class="input-group">
                     <label class="input-label">টি-শার্ট সাইজ</label>
                     <select name="tshirt_size" class="input-control">
                         <option value="">নির্বাচন করুন</option>
