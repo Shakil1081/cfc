@@ -79,6 +79,18 @@
 
             <div class="col-4">
                 <div class="input-group">
+                    <label class="input-label">টি-শার্ট সাইজ</label>
+                    <select name="tshirt_size" class="input-control">
+                        <option value="">নির্বাচন করুন</option>
+                        @foreach(['XS', 'S', 'M', 'L', 'XL', 'XXL', 'XXXL'] as $ts)
+                            <option value="{{ $ts }}" {{ old('tshirt_size', $member->tshirt_size) == $ts ? 'selected' : '' }}>{{ $ts }}</option>
+                        @endforeach
+                    </select>
+                </div>
+            </div>
+
+            <div class="col-4">
+                <div class="input-group">
                     <label class="input-label">পেশা</label>
                     <input type="text" name="occupation" class="input-control" value="{{ old('occupation', $member->occupation) }}">
                 </div>

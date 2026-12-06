@@ -3,12 +3,26 @@
 @section('title', 'স্থায়ী সদস্যপদ অনলাইন আবেদন ফরম - CF Club (সিএফ ক্লাব)')
 
 @section('content')
+<style>
+.chip-group{display:flex;flex-wrap:wrap;gap:8px;}
+.chip-group.is-invalid{outline:2px solid #ef4444;border-radius:10px;padding:4px;}
+.chip{position:relative;cursor:pointer;}
+.chip input{position:absolute;opacity:0;width:1px;height:1px;}
+.chip span{display:inline-block;min-width:54px;text-align:center;padding:10px 14px;border:1.5px solid #cbd5e1;border-radius:10px;font-weight:700;background:#fff;transition:all .15s;}
+.chip input:checked + span{background:var(--primary);border-color:var(--primary);color:#fff;}
+.chip input:focus-visible + span{box-shadow:0 0 0 3px rgba(16,185,129,.35);}
+.optional-box{border:1.5px dashed #cbd5e1;border-radius:var(--radius-lg);padding:12px 16px;margin:8px 0 24px;background:#fcfdfe;}
+.optional-box summary{display:flex;align-items:center;gap:10px;cursor:pointer;font-weight:700;color:var(--primary-dark);list-style:none;}
+.optional-box summary::-webkit-details-marker{display:none;}
+.optional-box .optional-arrow{margin-left:auto;transition:transform .2s;}
+.optional-box[open] .optional-arrow{transform:rotate(180deg);}
+</style>
 <!-- Hero Header -->
 <section class="hero-banner" style="padding: 28px 0 36px 0;">
     <div class="container hero-content">
         <div class="hero-badge">স্বাস্থ্যই সম্পদ — সুস্থ থাকুন, প্রাণবন্ত থাকুন</div>
         <div class="hero-quote" style="margin-top: 10px;">
-            “সুস্থ শরীর, সুন্দর মন, ঐক্যবদ্ধ সমাজ।” • <em>"Healthy Body, Positive Mind, United Community."</em>
+            “সুস্থ দেহ প্রশান্ত মন, কর্মব্যস্ত সুখী জীবন।” • <em>"Healthy Body, Peaceful Mind, Busy & Happy Life."</em>
         </div>
     </div>
 </section>
@@ -34,6 +48,10 @@
 
         <form action="{{ route('register.store') }}" method="POST" enctype="multipart/form-data" id="cfcRegistrationForm">
             @csrf
+            <!-- Anti-bot honeypot (hidden from people) -->
+            <div style="position:absolute;left:-9999px;" aria-hidden="true">
+                <input type="text" name="website" tabindex="-1" autocomplete="off">
+            </div>
 
             <!-- Form Top Title -->
             <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid var(--primary); padding-bottom: 12px; margin-bottom: 20px;">
@@ -46,81 +64,87 @@
                 </div>
             </div>
 
-            <!-- SECTION 1: Personal Information -->
+            <!-- Quick tip -->
+            <div style="background: #ecfdf5; border: 1px solid #a7f3d0; border-radius: var(--radius-md); padding: 10px 14px; margin-bottom: 18px; font-size: 13.5px; color: #065f46;">
+                শুধু <span class="required">*</span> চিহ্নিত ঘরগুলো পূরণ করলেই হবে — মাত্র ২ মিনিট। বাকি তথ্য ঐচ্ছিক। / <em>Only fields marked * are required.</em>
+            </div>
+
+            <!-- SECTION 1: Essential Information -->
             <div class="form-section-header">
                 <div class="section-num">১</div>
-                <h3 class="section-title-text">ব্যক্তিগত তথ্য (Personal Information)</h3>
+                <h3 class="section-title-text">প্রয়োজনীয় তথ্য (Required Information)</h3>
             </div>
 
             <div class="form-grid">
                 <div class="col-6">
                     <div class="input-group">
                         <label class="input-label">আপনার নিজের নাম লিখুন (বাংলা) <span class="required">*</span></label>
-                        <input type="text" name="name_bn" class="input-control @error('name_bn') is-invalid @enderror" value="{{ old('name_bn') }}" placeholder="আপনার নাম বাংলায় লিখুন" required>
+                        <input type="text" name="name_bn" class="input-control @error('name_bn') is-invalid @enderror" value="{{ old('name_bn') }}" placeholder="আপনার নাম বাংলায় লিখুন" autocomplete="name" required>
                     </div>
                 </div>
 
                 <div class="col-6">
                     <div class="input-group">
                         <label class="input-label">Your Full Name (English) <span class="required">*</span></label>
-                        <input type="text" name="name_en" class="input-control @error('name_en') is-invalid @enderror" value="{{ old('name_en') }}" placeholder="Write Your Full Name in English" required>
+                        <input type="text" name="name_en" class="input-control @error('name_en') is-invalid @enderror" value="{{ old('name_en') }}" placeholder="Write Your Full Name in English" autocomplete="name" required>
                     </div>
                 </div>
 
                 <div class="col-6">
                     <div class="input-group">
-                        <label class="input-label">পিতা / স্বামীর নাম</label>
-                        <input type="text" name="father_husband_name" class="input-control" value="{{ old('father_husband_name') }}" placeholder="পিতা অথবা স্বামীর নাম">
+                        <label class="input-label">মোবাইল নম্বর <span class="required">*</span></label>
+                        <input type="tel" name="phone" inputmode="numeric" pattern="01[3-9][0-9]{8}" maxlength="11" class="input-control @error('phone') is-invalid @enderror" value="{{ old('phone') }}" placeholder="01XXXXXXXXX" autocomplete="tel" title="১১ ডিজিটের মোবাইল নম্বর (01XXXXXXXXX)" required>
+                        <span class="input-help">লগইন আইডি ও এসএমএস নোটিফিকেশনের জন্য ব্যবহৃত হবে</span>
                     </div>
                 </div>
 
                 <div class="col-6">
-                    <div class="input-group">
-                        <label class="input-label">মাতার নাম</label>
-                        <input type="text" name="mother_name" class="input-control" value="{{ old('mother_name') }}" placeholder="মাতার নাম">
-                    </div>
-                </div>
-
-                <div class="col-4">
                     <div class="input-group">
                         <label class="input-label">জন্ম তারিখ (Date of Birth) <span class="required">*</span></label>
-                        <input type="date" name="dob" class="input-control @error('dob') is-invalid @enderror" value="{{ old('dob') }}" required>
+                        <input type="date" name="dob" class="input-control @error('dob') is-invalid @enderror" value="{{ old('dob') }}" max="{{ date('Y-m-d') }}" required>
                     </div>
                 </div>
 
-                <div class="col-4">
+                <div class="col-12">
+                    <div class="input-group">
+                        <label class="input-label">বর্তমান ঠিকানা <span class="required">*</span></label>
+                        <textarea name="present_address" rows="2" class="input-control @error('present_address') is-invalid @enderror" placeholder="বাসা/হোল্ডিং, রোড, এলাকা" required>{{ old('present_address') }}</textarea>
+                    </div>
+                </div>
+
+                <!-- T-Shirt Size (tap to choose) -->
+                <div class="col-12">
+                    <div class="input-group">
+                        <label class="input-label">টি-শার্ট সাইজ (T-Shirt Size) <span class="required">*</span></label>
+                        <div class="chip-group @error('tshirt_size') is-invalid @enderror">
+                            @foreach(['XS', 'S', 'M', 'L', 'XL', 'XXL', 'XXXL'] as $ts)
+                                <label class="chip">
+                                    <input type="radio" name="tshirt_size" value="{{ $ts }}" {{ old('tshirt_size') == $ts ? 'checked' : '' }} required>
+                                    <span>{{ $ts }}</span>
+                                </label>
+                            @endforeach
+                        </div>
+                        <span class="input-help">ক্লাবের অফিসিয়াল জার্সির জন্য আপনার সাইজ বেছে নিন</span>
+                    </div>
+                </div>
+
+                <!-- Blood group (tap to choose) -->
+                <div class="col-12">
                     <div class="input-group">
                         <label class="input-label">রক্তের গ্রুপ (Blood Group)</label>
-                        <select name="blood_group" class="input-control">
-                            <option value="">নির্বাচন করুন</option>
-                            <option value="A+" {{ old('blood_group') == 'A+' ? 'selected' : '' }}>A+ (A Positive)</option>
-                            <option value="A-" {{ old('blood_group') == 'A-' ? 'selected' : '' }}>A- (A Negative)</option>
-                            <option value="B+" {{ old('blood_group') == 'B+' ? 'selected' : '' }}>B+ (B Positive)</option>
-                            <option value="B-" {{ old('blood_group') == 'B-' ? 'selected' : '' }}>B- (B Negative)</option>
-                            <option value="O+" {{ old('blood_group') == 'O+' ? 'selected' : '' }}>O+ (O Positive)</option>
-                            <option value="O-" {{ old('blood_group') == 'O-' ? 'selected' : '' }}>O- (O Negative)</option>
-                            <option value="AB+" {{ old('blood_group') == 'AB+' ? 'selected' : '' }}>AB+ (AB Positive)</option>
-                            <option value="AB-" {{ old('blood_group') == 'AB-' ? 'selected' : '' }}>AB- (AB Negative)</option>
-                        </select>
+                        <div class="chip-group">
+                            @foreach(['A+', 'A-', 'B+', 'B-', 'O+', 'O-', 'AB+', 'AB-'] as $bg)
+                                <label class="chip">
+                                    <input type="radio" name="blood_group" value="{{ $bg }}" {{ old('blood_group') == $bg ? 'checked' : '' }}>
+                                    <span>{{ $bg }}</span>
+                                </label>
+                            @endforeach
+                        </div>
                     </div>
                 </div>
 
-                <div class="col-4">
-                    <div class="input-group">
-                        <label class="input-label">পেশা (Occupation)</label>
-                        <input type="text" name="occupation" class="input-control" value="{{ old('occupation') }}" placeholder="সার্ভিস / ব্যবসা / শিক্ষার্থী">
-                    </div>
-                </div>
-
-                <div class="col-6">
-                    <div class="input-group">
-                        <label class="input-label">NID / পাসপোর্ট নম্বর</label>
-                        <input type="text" name="nid_passport" class="input-control" value="{{ old('nid_passport') }}" placeholder="জাতীয় পরিচয়পত্র বা পাসপোর্ট নং">
-                    </div>
-                </div>
-
-                <!-- Touch-friendly Photo Upload with Live Mobile Preview -->
-                <div class="col-6">
+                <!-- Photo Upload with Live Preview -->
+                <div class="col-12">
                     <div class="input-group">
                         <label class="input-label">পাসপোর্ট সাইজের ছবি (Photo)</label>
                         <div class="photo-uploader-wrap">
@@ -135,93 +159,6 @@
                                 <span class="input-help">মোবাইল ক্যামেরা বা গ্যালারি থেকে ছবি আপলোড করুন (Max 3MB)</span>
                             </div>
                         </div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- SECTION 2: Contact Details -->
-            <div class="form-section-header">
-                <div class="section-num">২</div>
-                <h3 class="section-title-text">যোগাযোগের ঠিকানা (Contact Details)</h3>
-            </div>
-
-            <div class="form-grid">
-                <div class="col-6">
-                    <div class="input-group">
-                        <label class="input-label">মোবাইল নম্বর <span class="required">*</span></label>
-                        <input type="tel" name="phone" class="input-control @error('phone') is-invalid @enderror" value="{{ old('phone') }}" placeholder="01XXXXXXXXX" required>
-                        <span class="input-help">লগইন আইডি ও এসএমএস নোটিফিকেশনের জন্য ব্যবহৃত হবে</span>
-                    </div>
-                </div>
-
-                <div class="col-6">
-                    <div class="input-group">
-                        <label class="input-label">ই-মেইল এড্রেস (ঐচ্ছিক)</label>
-                        <input type="email" name="email" class="input-control" value="{{ old('email') }}" placeholder="example@email.com">
-                    </div>
-                </div>
-
-                <div class="col-6">
-                    <div class="input-group">
-                        <label class="input-label">বর্তমান ঠিকানা <span class="required">*</span></label>
-                        <textarea name="present_address" rows="2" class="input-control" placeholder="বাসা/হোল্ডিং, রোড, এলাকা, থানা, জেলা" required>{{ old('present_address') }}</textarea>
-                    </div>
-                </div>
-
-                <div class="col-6">
-                    <div class="input-group">
-                        <label class="input-label">স্থায়ী ঠিকানা</label>
-                        <textarea name="permanent_address" rows="2" class="input-control" placeholder="গ্রাম/মহল্লা, ডাকঘর, থানা, জেলা">{{ old('permanent_address') }}</textarea>
-                    </div>
-                </div>
-
-                <div class="col-4">
-                    <div class="input-group">
-                        <label class="input-label">জরুরী যোগাযোগ (ব্যক্তির নাম)</label>
-                        <input type="text" name="emergency_contact_person" class="input-control" value="{{ old('emergency_contact_person') }}" placeholder="জরুরী ব্যক্তির নাম">
-                    </div>
-                </div>
-
-                <div class="col-4">
-                    <div class="input-group">
-                        <label class="input-label">সম্পর্ক (Relation)</label>
-                        <input type="text" name="emergency_contact_relation" class="input-control" value="{{ old('emergency_contact_relation') }}" placeholder="পিতা / ভাই / স্ত্রী / বন্ধু">
-                    </div>
-                </div>
-
-                <div class="col-4">
-                    <div class="input-group">
-                        <label class="input-label">জরুরী ফোন নম্বর</label>
-                        <input type="tel" name="emergency_contact_phone" class="input-control" value="{{ old('emergency_contact_phone') }}" placeholder="01XXXXXXXXX">
-                    </div>
-                </div>
-            </div>
-
-            <!-- SECTION 3: Health & Fitness Details -->
-            <div class="form-section-header">
-                <div class="section-num">৩</div>
-                <h3 class="section-title-text">স্বাস্থ্য ও ফিটনেস সংক্রান্ত তথ্য (Health Details)</h3>
-            </div>
-
-            <div class="form-grid">
-                <div class="col-4">
-                    <div class="input-group">
-                        <label class="input-label">উচ্চতা (Height)</label>
-                        <input type="text" name="height" class="input-control" value="{{ old('height') }}" placeholder="5'8'' বা 172 cm">
-                    </div>
-                </div>
-
-                <div class="col-4">
-                    <div class="input-group">
-                        <label class="input-label">ওজন (Weight)</label>
-                        <input type="text" name="weight" class="input-control" value="{{ old('weight') }}" placeholder="70 kg">
-                    </div>
-                </div>
-
-                <div class="col-4">
-                    <div class="input-group">
-                        <label class="input-label">পূর্ব অভিজ্ঞতা</label>
-                        <input type="text" name="fitness_experience" class="input-control" value="{{ old('fitness_experience') }}" placeholder="রানিং / জিম / নতুন">
                     </div>
                 </div>
 
@@ -247,9 +184,104 @@
                 </div>
             </div>
 
+            <!-- SECTION 2: Optional details (collapsed by default) -->
+            <details class="optional-box" {{ $errors->hasAny(['email','father_husband_name','mother_name','nid_passport','occupation','permanent_address','emergency_contact_person','emergency_contact_phone','emergency_contact_relation','height','weight','fitness_experience']) ? 'open' : '' }}>
+                <summary>
+                    <span class="section-num">২</span>
+                    <span>আরও তথ্য দিন (ঐচ্ছিক) — <em>More details (optional)</em></span>
+                    <span class="optional-arrow">▾</span>
+                </summary>
+
+                <div class="form-grid" style="margin-top: 16px;">
+                    <div class="col-6">
+                        <div class="input-group">
+                            <label class="input-label">ই-মেইল এড্রেস</label>
+                            <input type="email" name="email" class="input-control" value="{{ old('email') }}" placeholder="example@email.com" autocomplete="email">
+                        </div>
+                    </div>
+
+                    <div class="col-6">
+                        <div class="input-group">
+                            <label class="input-label">পেশা (Occupation)</label>
+                            <input type="text" name="occupation" class="input-control" value="{{ old('occupation') }}" placeholder="সার্ভিস / ব্যবসা / শিক্ষার্থী">
+                        </div>
+                    </div>
+
+                    <div class="col-6">
+                        <div class="input-group">
+                            <label class="input-label">পিতা / স্বামীর নাম</label>
+                            <input type="text" name="father_husband_name" class="input-control" value="{{ old('father_husband_name') }}" placeholder="পিতা অথবা স্বামীর নাম">
+                        </div>
+                    </div>
+
+                    <div class="col-6">
+                        <div class="input-group">
+                            <label class="input-label">মাতার নাম</label>
+                            <input type="text" name="mother_name" class="input-control" value="{{ old('mother_name') }}" placeholder="মাতার নাম">
+                        </div>
+                    </div>
+
+                    <div class="col-6">
+                        <div class="input-group">
+                            <label class="input-label">NID / পাসপোর্ট নম্বর</label>
+                            <input type="text" name="nid_passport" inputmode="numeric" class="input-control" value="{{ old('nid_passport') }}" placeholder="জাতীয় পরিচয়পত্র বা পাসপোর্ট নং">
+                        </div>
+                    </div>
+
+                    <div class="col-6">
+                        <div class="input-group">
+                            <label class="input-label">স্থায়ী ঠিকানা</label>
+                            <input type="text" name="permanent_address" class="input-control" value="{{ old('permanent_address') }}" placeholder="গ্রাম/মহল্লা, ডাকঘর, থানা, জেলা">
+                        </div>
+                    </div>
+
+                    <div class="col-4">
+                        <div class="input-group">
+                            <label class="input-label">জরুরী যোগাযোগ (নাম)</label>
+                            <input type="text" name="emergency_contact_person" class="input-control" value="{{ old('emergency_contact_person') }}" placeholder="জরুরী ব্যক্তির নাম">
+                        </div>
+                    </div>
+
+                    <div class="col-4">
+                        <div class="input-group">
+                            <label class="input-label">সম্পর্ক (Relation)</label>
+                            <input type="text" name="emergency_contact_relation" class="input-control" value="{{ old('emergency_contact_relation') }}" placeholder="পিতা / ভাই / স্ত্রী / বন্ধু">
+                        </div>
+                    </div>
+
+                    <div class="col-4">
+                        <div class="input-group">
+                            <label class="input-label">জরুরী ফোন নম্বর</label>
+                            <input type="tel" name="emergency_contact_phone" inputmode="numeric" class="input-control" value="{{ old('emergency_contact_phone') }}" placeholder="01XXXXXXXXX">
+                        </div>
+                    </div>
+
+                    <div class="col-4">
+                        <div class="input-group">
+                            <label class="input-label">উচ্চতা (Height)</label>
+                            <input type="text" name="height" class="input-control" value="{{ old('height') }}" placeholder="5'8'' বা 172 cm">
+                        </div>
+                    </div>
+
+                    <div class="col-4">
+                        <div class="input-group">
+                            <label class="input-label">ওজন (Weight)</label>
+                            <input type="text" name="weight" class="input-control" value="{{ old('weight') }}" placeholder="70 kg">
+                        </div>
+                    </div>
+
+                    <div class="col-4">
+                        <div class="input-group">
+                            <label class="input-label">পূর্ব অভিজ্ঞতা</label>
+                            <input type="text" name="fitness_experience" class="input-control" value="{{ old('fitness_experience') }}" placeholder="রানিং / জিম / নতুন">
+                        </div>
+                    </div>
+                </div>
+            </details>
+
             <!-- SECTION 4: Rules, Declaration & Consent -->
             <div class="form-section-header">
-                <div class="section-num">৪</div>
+                <div class="section-num">৩</div>
                 <h3 class="section-title-text">অঙ্গীকারনামা ও সম্মতি (Rules & Consent)</h3>
             </div>
 

@@ -79,14 +79,14 @@
             <div class="col-6">
                 <div class="input-group">
                     <label class="input-label">স্লোগান / মটো (বাংলা)</label>
-                    <input type="text" name="tagline_bn" class="input-control" value="{{ old('tagline_bn', setting('tagline_bn', 'সুস্থ শরীর, সুন্দর মন, ঐক্যবদ্ধ সমাজ')) }}">
+                    <input type="text" name="tagline_bn" class="input-control" value="{{ old('tagline_bn', setting('tagline_bn', 'সুস্থ দেহ প্রশান্ত মন, কর্মব্যস্ত সুখী জীবন')) }}">
                 </div>
             </div>
 
             <div class="col-6">
                 <div class="input-group">
                     <label class="input-label">Tagline / Motto (English)</label>
-                    <input type="text" name="tagline_en" class="input-control" value="{{ old('tagline_en', setting('tagline_en', 'Healthy Body, Positive Mind, United Community')) }}">
+                    <input type="text" name="tagline_en" class="input-control" value="{{ old('tagline_en', setting('tagline_en', 'Healthy Body, Peaceful Mind, Busy & Happy Life')) }}">
                 </div>
             </div>
         </div>
@@ -105,7 +105,7 @@
 
         <div class="input-group">
             <label class="input-label">ডিফল্ট মেটা টাইটেল (SEO Meta Title)</label>
-            <input type="text" name="meta_title" class="input-control" value="{{ old('meta_title', setting('meta_title', 'CF Club (সিএফ ক্লাব) - চন্দ্রিমা ফিটনেস ক্লাব | সুস্থ শরীর, সুন্দর মন')) }}">
+            <input type="text" name="meta_title" class="input-control" value="{{ old('meta_title', setting('meta_title', 'CF Club (সিএফ ক্লাব) - চন্দ্রিমা ফিটনেস ক্লাব | সুস্থ দেহ প্রশান্ত মন, কর্মব্যস্ত সুখী জীবন')) }}">
             <span class="input-help">গুগল সার্চ ও ব্রাউজার ট্যাবে প্রদর্শিত মূল শিরোনাম</span>
         </div>
 

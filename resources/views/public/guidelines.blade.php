@@ -8,7 +8,7 @@
         <h1 class="hero-title" style="font-size: 30px;">{{ setting('site_name_en', 'CF Club') }} — Registration & Participation Guidelines</h1>
         <p class="hero-subtitle">{{ setting('site_name_bn', 'সিএফ ক্লাব') }} – নিবন্ধন ও অংশগ্রহণ নির্দেশিকা (বাংলা ও ইংরেজি)</p>
         <div class="hero-quote" style="margin-top: 10px;">
-            “{{ setting('tagline_bn', 'সুস্থ শরীর, সুন্দর মন, ঐক্যবদ্ধ সমাজ।') }}” • <em>"{{ setting('tagline_en', 'Healthy Body, Positive Mind, United Community.') }}"</em>
+            “{{ setting('tagline_bn', 'সুস্থ দেহ প্রশান্ত মন, কর্মব্যস্ত সুখী জীবন।') }}” • <em>"{{ setting('tagline_en', 'Healthy Body, Peaceful Mind, Busy & Happy Life.') }}"</em>
         </div>
     </div>
 </section>

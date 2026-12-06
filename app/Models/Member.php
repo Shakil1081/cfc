@@ -20,6 +20,7 @@ class Member extends Model
         'mother_name',
         'dob',
         'blood_group',
+        'tshirt_size',
         'nid_passport',
         'occupation',
         'present_address',

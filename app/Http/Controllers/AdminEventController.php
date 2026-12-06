@@ -233,4 +233,76 @@ class AdminEventController extends Controller
 
         return back()->with('success', "মানি রিসিট {$donation->receipt_no} এর স্ট্যাটাস '{$donation->status_badge['label_bn']}' এ আপডেট করা হয়েছে।");
     }
+
+    /**
+     * Download all donations of an event as a CSV file (opens in Excel)
+     */
+    public function exportDonations($id)
+    {
+        $event = Event::findOrFail($id);
+        $donations = $event->donations()->oldest()->get();
+        $filename = 'donations-' . $event->slug . '-' . date('Y-m-d') . '.csv';
+
+        return response()->streamDownload(function () use ($donations, $event) {
+            $out = fopen('php://output', 'w');
+            fwrite($out, "\xEF\xBB\xBF"); // UTF-8 BOM so Excel shows Bangla correctly
+            fputcsv($out, ['Receipt No', 'Date', 'Donor Name', 'Phone', 'Member ID', 'Amount', 'Method', 'TrxID', 'Sender No', 'Status', 'Verified By', 'Notes']);
+            foreach ($donations as $d) {
+                fputcsv($out, [
+                    $d->receipt_no,
+                    $d->created_at->format('Y-m-d h:i A'),
+                    $d->donor_name,
+                    $d->donor_phone,
+                    $d->member_id,
+                    $d->amount,
+                    strtoupper($d->payment_method),
+                    $d->transaction_id,
+                    $d->sender_number,
+                    $d->status,
+                    $d->verified_by,
+                    $d->notes,
+                ]);
+            }
+            $verified = $donations->where('status', 'verified')->sum('amount');
+            fputcsv($out, []);
+            fputcsv($out, ['', '', 'Total Verified', '', '', $verified]);
+            fputcsv($out, ['', '', 'Target', '', '', $event->target_fund]);
+            fclose($out);
+        }, $filename, ['Content-Type' => 'text/csv; charset=UTF-8']);
+    }
+
+    /**
+     * Admin records a cash / hand-collected donation (auto-verified)
+     */
+    public function storeCashDonation(Request $request, $id)
+    {
+        $event = Event::findOrFail($id);
+
+        $validated = $request->validate([
+            'donor_name' => 'required|string|max:191',
+            'donor_phone' => 'required|string|max:20',
+            'member_id' => 'nullable|string|max:50',
+            'amount' => 'required|numeric|min:1',
+            'notes' => 'nullable|string|max:500',
+        ]);
+
+        $receiptNo = EventDonation::nextReceiptNo();
+
+        EventDonation::create([
+            'receipt_no' => $receiptNo,
+            'event_id' => $event->id,
+            'member_id' => $validated['member_id'] ?? null,
+            'donor_name' => $validated['donor_name'],
+            'donor_phone' => $validated['donor_phone'],
+            'amount' => $validated['amount'],
+            'payment_method' => 'cash',
+            'transaction_id' => 'CASH-' . $receiptNo,
+            'notes' => $validated['notes'] ?? null,
+            'status' => 'verified',
+            'verified_by' => auth()->user()->name,
+            'verified_at' => now(),
+        ]);
+
+        return back()->with('success', "নগদ অনুদান সংরক্ষিত হয়েছে। মানি রিসিট নং: {$receiptNo}");
+    }
 }

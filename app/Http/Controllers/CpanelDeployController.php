@@ -14,14 +14,15 @@ class CpanelDeployController extends Controller
      */
     protected function authorizeRequest(Request $request): bool
     {
-        $setupKey = env('CPANEL_SETUP_KEY', 'cfclub2026');
+        $setupKey = (string) env('CPANEL_SETUP_KEY', '');
         $providedKey = $request->query('key') ?? $request->input('key');
 
         if (auth()->check() && (auth()->user()->role === 'super_admin' || auth()->user()->role === 'admin')) {
             return true;
         }
 
-        return !empty($providedKey) && hash_equals($setupKey, (string) $providedKey);
+        // Key login works only when a strong key (12+ chars) is set in .env
+        return strlen($setupKey) >= 12 && !empty($providedKey) && hash_equals($setupKey, (string) $providedKey);
     }
 
     /**
@@ -33,7 +34,7 @@ class CpanelDeployController extends Controller
             return response()->view('cpanel.unauthorized', [], 403);
         }
 
-        $key = $request->query('key') ?? env('CPANEL_SETUP_KEY', 'cfclub2026');
+        $key = $request->query('key') ?? '';
 
         // Check DB Connection
         $dbConnected = false;

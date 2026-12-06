@@ -49,6 +49,18 @@ class MemberRegistrationController extends Controller
      */
     public function store(Request $request)
     {
+        // 0. Hidden honeypot field: real people never fill it, bots usually do
+        if (filled($request->input('website'))) {
+            return back()->withInput()->withErrors(['captcha' => 'আবেদন জমা দেওয়া যায়নি। অনুগ্রহ করে আবার চেষ্টা করুন।']);
+        }
+
+        // Normalise phone: digits only, drop +88 / 88 country code
+        $phoneDigits = preg_replace('/\D+/', '', (string) $request->input('phone'));
+        if (str_starts_with($phoneDigits, '880')) {
+            $phoneDigits = substr($phoneDigits, 2);
+        }
+        $request->merge(['phone' => $phoneDigits]);
+
         // 1. Verify Captcha
         $googleRecaptchaSecret = config('services.recaptcha.secret_key') ?? env('RECAPTCHA_SECRET_KEY');
 
@@ -65,7 +77,7 @@ class MemberRegistrationController extends Controller
             }
         } else {
             // Built-in Math Captcha check
-            $expected = session('reg_captcha_answer');
+            $expected = session()->pull('reg_captcha_answer'); // one-time use
             if (!$expected || (int)$request->input('captcha') !== (int)$expected) {
                 return back()->withInput()->withErrors(['captcha' => 'নিরাপত্তা প্রশ্নের উত্তর ভুল হয়েছে। অনুগ্রহ করে সঠিক যোগফল লিখুন।']);
             }
@@ -76,15 +88,16 @@ class MemberRegistrationController extends Controller
             'name_en' => 'required|string|max:255',
             'father_husband_name' => 'nullable|string|max:255',
             'mother_name' => 'nullable|string|max:255',
-            'dob' => 'required|date',
+            'dob' => 'required|date|before:today|after:1920-01-01',
             'blood_group' => 'nullable|string|max:10',
+            'tshirt_size' => 'required|in:XS,S,M,L,XL,XXL,XXXL',
             'nid_passport' => 'nullable|string|max:50',
             'occupation' => 'nullable|string|max:255',
 
             // 2. Contact Details
             'present_address' => 'required|string',
             'permanent_address' => 'nullable|string',
-            'phone' => 'required|string|max:20',
+            'phone' => ['required', 'regex:/^01[3-9]\d{8}$/'],
             'email' => 'nullable|email|max:255',
             'emergency_contact_person' => 'nullable|string|max:255',
             'emergency_contact_phone' => 'nullable|string|max:20',
@@ -104,20 +117,39 @@ class MemberRegistrationController extends Controller
             'photo' => 'nullable|image|mimes:jpeg,png,jpg,webp|max:3072',
             'terms_accepted' => 'required|accepted',
             'rules_agreed' => 'required|accepted',
+        ], [
+            'phone.regex' => 'সঠিক ১১ ডিজিটের মোবাইল নম্বর দিন (যেমন: 01712345678)।',
+            'dob.before' => 'জন্ম তারিখ সঠিক নয়।',
+            'dob.after' => 'জন্ম তারিখ সঠিক নয়।',
+            'tshirt_size.required' => 'টি-শার্ট সাইজ নির্বাচন করুন।',
         ]);
 
-        // Uniqueness Check: Ensure unique registration with Name, Mobile (Phone), and Date of Birth
-        $existingMember = Member::where('phone', $validated['phone'])
-            ->where(function ($q) use ($validated) {
-                $q->whereDate('dob', $validated['dob'])
-                  ->orWhere('name_bn', $validated['name_bn'])
-                  ->orWhere('name_en', $validated['name_en']);
-            })
-            ->first();
-
-        if ($existingMember) {
+        // Uniqueness Check
+        // Rule 1: one mobile number = one member (it is the login ID)
+        $phoneTaken = Member::where('phone', $validated['phone'])->first();
+        if ($phoneTaken) {
             return back()->withInput()->withErrors([
-                'phone' => "এই নাম, মোবাইল নম্বর ({$validated['phone']}) ও জন্ম তারিখ দিয়ে ইতোমধ্যে একটি আবেদন (ফর্ম আইডি: {$existingMember->form_id}) নিবন্ধিত রয়েছে। আপনি 'স্ট্যাটাস যাচাই' পেজে গিয়ে স্ট্যাটাস দেখতে পারেন।",
+                'phone' => "এই মোবাইল নম্বর দিয়ে ইতোমধ্যে একটি আবেদন (ফর্ম আইডি: {$phoneTaken->form_id}) নিবন্ধিত রয়েছে। 'স্ট্যাটাস যাচাই' পেজে স্ট্যাটাস দেখুন অথবা লগইন করুন।",
+            ]);
+        }
+
+        // Rule 2: same name + same date of birth = same person (spaces / capital letters ignored)
+        $normalize = fn ($v) => mb_strtolower(preg_replace('/\s+/u', ' ', trim((string) $v)));
+        $nameBn = $normalize($validated['name_bn']);
+        $nameEn = $normalize($validated['name_en']);
+        $sameDob = Member::whereDate('dob', $validated['dob'])->get(['form_id', 'name_bn', 'name_en']);
+        foreach ($sameDob as $m) {
+            if ($normalize($m->name_bn) === $nameBn || $normalize($m->name_en) === $nameEn) {
+                return back()->withInput()->withErrors([
+                    'name_en' => "এই নাম ও জন্ম তারিখ দিয়ে ইতোমধ্যে একটি আবেদন (ফর্ম আইডি: {$m->form_id}) নিবন্ধিত রয়েছে। একই ব্যক্তি দুইবার আবেদন করতে পারবেন না।",
+                ]);
+            }
+        }
+
+        // Rule 3: email (if given) must not belong to another account
+        if (!empty($validated['email']) && User::where('email', $validated['email'])->exists()) {
+            return back()->withInput()->withErrors([
+                'email' => 'এই ই-মেইল দিয়ে ইতোমধ্যে একটি অ্যাকাউন্ট আছে। অন্য ই-মেইল দিন অথবা ঘরটি খালি রাখুন।',
             ]);
         }
 
@@ -143,8 +175,13 @@ class MemberRegistrationController extends Controller
         $userEmail = $validated['email'] ?? ($validated['phone'] . '@cfclub.local');
         $rawPassword = $validated['phone']; // Default password is phone number
         
-        $user = User::where('email', $userEmail)->orWhere('phone', $validated['phone'])->first();
+        if (User::where('email', $userEmail)->orWhere('phone', $validated['phone'])->exists()) {
+            return back()->withInput()->withErrors([
+                'phone' => 'এই মোবাইল নম্বর দিয়ে ইতোমধ্যে একটি অ্যাকাউন্ট আছে। অনুগ্রহ করে লগইন করুন অথবা অফিসে যোগাযোগ করুন।',
+            ]);
+        }
 
+        $user = null;
         if (!$user) {
             $user = User::create([
                 'name' => $validated['name_en'],
@@ -170,6 +207,7 @@ class MemberRegistrationController extends Controller
             'mother_name' => $validated['mother_name'] ?? null,
             'dob' => $validated['dob'] ?? null,
             'blood_group' => $validated['blood_group'] ?? null,
+            'tshirt_size' => $validated['tshirt_size'],
             'nid_passport' => $validated['nid_passport'] ?? null,
             'occupation' => $validated['occupation'] ?? null,
             'present_address' => $validated['present_address'],

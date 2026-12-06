@@ -77,15 +77,15 @@ class EventController extends Controller
             'transaction_id.required' => 'পেমেন্টের ট্রানজেকশন আইডি (TrxID) লিখুন।',
         ]);
 
-        // Generate Unique Receipt No: CFC-RCPT-2026-XXXX
-        $year = date('Y');
-        $count = EventDonation::whereYear('created_at', $year)->count() + 1;
-        $receiptNo = 'CFC-RCPT-' . $year . '-' . str_pad($count, 4, '0', STR_PAD_LEFT);
-
-        while (EventDonation::where('receipt_no', $receiptNo)->exists()) {
-            $count++;
-            $receiptNo = 'CFC-RCPT-' . $year . '-' . str_pad($count, 4, '0', STR_PAD_LEFT);
+        // Block reuse of the same transaction ID (unless the earlier one was rejected)
+        $trx = strtoupper(trim($validated['transaction_id']));
+        if (EventDonation::where('transaction_id', $trx)->where('status', '!=', 'rejected')->exists()) {
+            return back()->withInput()->withErrors([
+                'transaction_id' => 'এই ট্রানজেকশন আইডি (TrxID) দিয়ে ইতোমধ্যে একটি অনুদান জমা হয়েছে। সঠিক TrxID দিন।',
+            ]);
         }
+
+        $receiptNo = EventDonation::nextReceiptNo();
 
         $donation = EventDonation::create([
             'receipt_no' => $receiptNo,
@@ -96,7 +96,7 @@ class EventController extends Controller
             'donor_email' => $validated['donor_email'] ?? null,
             'amount' => $validated['amount'],
             'payment_method' => $validated['payment_method'],
-            'transaction_id' => strtoupper(trim($validated['transaction_id'])),
+            'transaction_id' => $trx,
             'sender_number' => $validated['sender_number'] ?? null,
             'notes' => $validated['notes'] ?? null,
             'status' => 'pending',

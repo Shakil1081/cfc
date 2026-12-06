@@ -6,7 +6,7 @@
     <title>@yield('title', setting('meta_title', 'CF Club - Community Fitness Club (চন্দ্রিমা ফিটনেস ক্লাব)'))</title>
     
     <!-- Dynamic SEO Meta Tags -->
-    <meta name="description" content="{{ setting('meta_description', 'CF Club (Community Fitness Club) - সুস্থ শরীর, সুন্দর মন, ঐক্যবদ্ধ সমাজ। অনলাইন সদস্যপদ নিবন্ধন, কমিটি ও ইভেন্ট পোর্টাল।') }}">
+    <meta name="description" content="{{ setting('meta_description', 'CF Club (Community Fitness Club) - সুস্থ দেহ প্রশান্ত মন, কর্মব্যস্ত সুখী জীবন। অনলাইন সদস্যপদ নিবন্ধন, কমিটি ও ইভেন্ট পোর্টাল।') }}">
     <meta name="keywords" content="{{ setting('meta_keywords', 'CF Club, চন্দ্রিমা ফিটনেস ক্লাব, ফিটনেস ক্লাব ঢাকা, মোহাম্মদপুর, রানিং ক্লাব, সকালের ব্যায়াম') }}">
     <meta name="author" content="{{ setting('meta_author', 'CF Club Executive Committee') }}">
 
@@ -34,7 +34,7 @@
         <div class="container notice-wrap">
             <span class="notice-badge">ক্লাব নোটিশ</span>
             <div class="notice-text">
-                {{ setting('tagline_bn', 'সুস্থ শরীর, সুন্দর মন, ঐক্যবদ্ধ সমাজ') }} • {{ setting('address_bn', 'গ্রীন সিটি, মোহাম্মদপুর, ঢাকা') }}
+                {{ setting('tagline_bn', 'সুস্থ দেহ প্রশান্ত মন, কর্মব্যস্ত সুখী জীবন') }} • {{ setting('address_bn', 'গ্রীন সিটি, মোহাম্মদপুর, ঢাকা') }}
             </div>
         </div>
     </div>

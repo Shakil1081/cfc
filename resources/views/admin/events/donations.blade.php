@@ -9,10 +9,39 @@
         <h1 style="font-size: 24px; color: var(--text-dark); margin-top: 4px;">{{ $event->title_bn }} — তহবিল ও দাতা তালিকা</h1>
     </div>
 
-    <a href="{{ route('events.show', $event->slug) }}" target="_blank" class="btn btn-outline btn-sm">
-        পাবলিক ইভেন্ট পেজ দেখুন ↗
-    </a>
+    <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+        <button type="button" class="btn btn-primary btn-sm" onclick="document.getElementById('cashBox').toggleAttribute('open')">
+            + নগদ অনুদান যোগ করুন
+        </button>
+        <a href="{{ route('admin.events.donations.export', $event->id) }}" class="btn btn-outline btn-sm">
+            ⬇ Excel (CSV) ডাউনলোড
+        </a>
+        <a href="{{ route('events.show', $event->slug) }}" target="_blank" class="btn btn-outline btn-sm">
+            পাবলিক ইভেন্ট পেজ দেখুন ↗
+        </a>
+    </div>
 </div>
+
+@if($errors->any())
+    <div class="alert alert-danger" style="margin-bottom: 16px;">
+        @foreach($errors->all() as $error)<div>{{ $error }}</div>@endforeach
+    </div>
+@endif
+
+<!-- Cash Donation Entry -->
+<details id="cashBox" class="form-card" style="margin-top: 0; margin-bottom: 20px; padding: 16px 20px;" {{ $errors->any() ? 'open' : '' }}>
+    <summary style="cursor: pointer; font-weight: 700; color: var(--primary-dark);">নগদ / হাতে সংগ্রহ করা অনুদান যোগ করুন (Cash Entry)</summary>
+    <form action="{{ route('admin.events.donations.cash', $event->id) }}" method="POST" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; margin-top: 14px; align-items: end;">
+        @csrf
+        <input type="text" name="donor_name" class="input-control" placeholder="দাতার নাম *" value="{{ old('donor_name') }}" required>
+        <input type="tel" name="donor_phone" class="input-control" placeholder="মোবাইল নম্বর *" value="{{ old('donor_phone') }}" inputmode="numeric" required>
+        <input type="text" name="member_id" class="input-control" placeholder="সদস্য আইডি (ঐচ্ছিক)" value="{{ old('member_id') }}">
+        <input type="number" name="amount" class="input-control" placeholder="পরিমাণ ৳ *" value="{{ old('amount') }}" min="1" step="1" required>
+        <input type="text" name="notes" class="input-control" placeholder="নোট (ঐচ্ছিক)" value="{{ old('notes') }}">
+        <button type="submit" class="btn btn-primary btn-sm">সংরক্ষণ করুন</button>
+    </form>
+    <div style="font-size: 12px; color: var(--text-muted); margin-top: 8px;">নগদ অনুদান সরাসরি অনুমোদিত (Verified) হিসেবে সংরক্ষিত হবে এবং মানি রিসিট তৈরি হবে।</div>
+</details>
 
 <!-- Event Financial Summary Card -->
 <div class="stats-grid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 18px; margin-bottom: 24px; width: 100%;">

@@ -22,7 +22,7 @@ use Illuminate\Support\Facades\Route;
 // Public Registration & Portal Routes
 Route::get('/', [MemberRegistrationController::class, 'index'])->name('home');
 Route::get('/register', [MemberRegistrationController::class, 'create'])->name('register');
-Route::post('/register', [MemberRegistrationController::class, 'store'])->name('register.store');
+Route::post('/register', [MemberRegistrationController::class, 'store'])->middleware('throttle:5,10')->name('register.store');
 Route::get('/registration/success/{form_id}', [MemberRegistrationController::class, 'success'])->name('registration.success');
 Route::get('/status', [MemberRegistrationController::class, 'status'])->name('status.check');
 Route::post('/status', [MemberRegistrationController::class, 'status'])->name('status.query');
@@ -31,7 +31,7 @@ Route::get('/guidelines', [MemberRegistrationController::class, 'guidelines'])->
 // Public Events & Event-wise Fund Collection Portal
 Route::get('/events', [EventController::class, 'index'])->name('events.index');
 Route::get('/events/{slug}', [EventController::class, 'show'])->name('events.show');
-Route::post('/events/{slug}/donate', [EventController::class, 'donate'])->name('events.donate');
+Route::post('/events/{slug}/donate', [EventController::class, 'donate'])->middleware('throttle:10,10')->name('events.donate');
 Route::get('/events/receipt/{receipt_no}', [EventController::class, 'receipt'])->name('events.receipt');
 
 // Public Complaints & Feedback Portal
@@ -104,6 +104,8 @@ Route::middleware(['auth', 'role:super_admin|admin|verifier'])->prefix('admin')-
     Route::put('/events/{id}', [AdminEventController::class, 'update'])->name('events.update');
     Route::delete('/events/{id}', [AdminEventController::class, 'destroy'])->name('events.destroy');
     Route::get('/events/{id}/donations', [AdminEventController::class, 'donations'])->name('events.donations');
+    Route::get('/events/{id}/donations/export', [AdminEventController::class, 'exportDonations'])->name('events.donations.export');
+    Route::post('/events/{id}/donations/cash', [AdminEventController::class, 'storeCashDonation'])->name('events.donations.cash');
     Route::post('/donations/{id}/status', [AdminEventController::class, 'updateDonationStatus'])->name('donations.status');
 
     // Complaint & Feedback Management
@@ -139,9 +141,11 @@ Route::prefix('cpanel-deploy')->name('cpanel.')->group(function () {
 $serveFileHandler = function ($path) {
     // Strip redundant prefix if present in URL (e.g. app/public/ or public/)
     $cleanPath = preg_replace('#^(app/public/|public/)#i', '', ltrim($path, '/'));
-    $filePath = storage_path('app/public/' . $cleanPath);
+    $baseDir = realpath(storage_path('app/public'));
+    $filePath = realpath(storage_path('app/public/' . $cleanPath));
 
-    if (!file_exists($filePath)) {
+    // Block path traversal (../) and anything outside storage/app/public
+    if (!$baseDir || !$filePath || !str_starts_with($filePath, $baseDir . DIRECTORY_SEPARATOR) || !is_file($filePath)) {
         abort(404);
     }
     

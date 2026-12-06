@@ -63,7 +63,7 @@ DB_DATABASE=username_cfclub
 DB_USERNAME=username_cfuser
 DB_PASSWORD=আপনার_ডাটাবেজ_পাসওয়ার্ড
 
-CPANEL_SETUP_KEY=cfclub2026
+CPANEL_SETUP_KEY=put-a-long-random-secret-here
 ```
 
 ---
@@ -78,7 +78,7 @@ cPanel File Manager-এ নিচের ফোল্ডারগুলোর প
 ### ধাপ ৬: ১-ক্লিক ব্রাউজার সেটআপ চালান (No SSH Required!)
 কোনো কমান্ড লাইন বা SSH ছাড়াই আপনার ব্রাউজারে নিচের ইউআরএলটি ওপেন করুন:
 
-👉 **`https://yourdomain.com/cpanel-deploy?key=cfclub2026`**
+👉 **`https://yourdomain.com/cpanel-deploy?key=YOUR_SECRET_KEY`**
 
 এই ড্যাশবোর্ড থেকে আপনি এক ক্লিকেই করতে পারবেন:
 1. **🚀 ডাটাবেজ মাইগ্রেশন চালান** (Creates all database tables)

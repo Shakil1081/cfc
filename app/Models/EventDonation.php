@@ -99,4 +99,18 @@ class EventDonation extends Model
             ],
         };
     }
+
+    /**
+     * Next unique receipt number: CFC-RCPT-YYYY-XXXX
+     */
+    public static function nextReceiptNo(): string
+    {
+        $year = date('Y');
+        $count = static::whereYear('created_at', $year)->count() + 1;
+        do {
+            $receiptNo = 'CFC-RCPT-' . $year . '-' . str_pad($count++, 4, '0', STR_PAD_LEFT);
+        } while (static::where('receipt_no', $receiptNo)->exists());
+
+        return $receiptNo;
+    }
 }

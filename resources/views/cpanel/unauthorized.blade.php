@@ -21,7 +21,7 @@
         <h2>নিরাপত্তা সতর্কতা: অননুমোদিত অ্যাক্সেস</h2>
         <p>cPanel ডিপ্লয়মেন্ট প্যানেল অ্যাক্সেস করতে সঠিক <code>CPANEL_SETUP_KEY</code> প্রবেশ করুন অথবা সুপার অ্যাডমিন হিসেবে লগইন করুন।</p>
         <form method="GET" action="{{ route('cpanel.dashboard') }}">
-            <input type="password" name="key" placeholder="Setup Key লিখুন (ডিফল্ট: cfclub2026)" required>
+            <input type="password" name="key" placeholder="Setup Key লিখুন" required>
             <button type="submit">প্যানেলে প্রবেশ করুন</button>
         </form>
     </div>
