@@ -17,6 +17,12 @@
 .optional-box summary::-webkit-details-marker{display:none;}
 .optional-box .optional-arrow{margin-left:auto;transition:transform .2s;}
 .optional-box[open] .optional-arrow{transform:rotate(180deg);}
+.voice-wrap{position:relative;display:block;}
+.voice-wrap .input-control{padding-right:46px;}
+.voice-btn{position:absolute;right:6px;top:6px;width:36px;height:36px;border:none;border-radius:50%;background:#ecfdf5;color:var(--primary);font-size:18px;cursor:pointer;display:flex;align-items:center;justify-content:center;}
+.voice-btn.listening{background:#ef4444;color:#fff;animation:voicePulse 1s infinite;}
+@keyframes voicePulse{0%{box-shadow:0 0 0 0 rgba(239,68,68,.5);}70%{box-shadow:0 0 0 10px rgba(239,68,68,0);}100%{box-shadow:0 0 0 0 rgba(239,68,68,0);}}
+.voice-tip{display:none;background:#ecfdf5;border:1px solid #a7f3d0;border-radius:var(--radius-md);padding:8px 12px;font-size:13px;color:#065f46;margin-bottom:14px;}
 </style>
 <!-- Hero Header -->
 <section class="hero-banner" style="padding: 28px 0 36px 0;">
@@ -70,6 +76,8 @@
                 শুধু <span class="required">*</span> চিহ্নিত ঘরগুলো পূরণ করলেই হবে — মাত্র ২ মিনিট। বাকি তথ্য ঐচ্ছিক। / <em>Only fields marked * are required.</em>
             </div>
 
+            <div class="voice-tip" id="voiceTip">🎤 বাংলায় টাইপ করতে কষ্ট হলে ঘরের পাশের মাইক বাটনে চাপ দিয়ে কথা বলুন — লেখা নিজে থেকেই বসে যাবে।</div>
+
             <!-- SECTION 1: Essential Information -->
             <div class="form-section-header">
                 <div class="section-num">১</div>
@@ -99,14 +107,14 @@
                 <div class="col-6">
                     <div class="input-group">
                         <label class="input-label">আপনার নিজের নাম লিখুন (বাংলা) <span class="required">*</span></label>
-                        <input type="text" name="name_bn" class="input-control @error('name_bn') is-invalid @enderror" value="{{ old('name_bn') }}" placeholder="আপনার নাম বাংলায় লিখুন" autocomplete="name" required>
+                        <input data-voice="bn-BD" type="text" name="name_bn" class="input-control @error('name_bn') is-invalid @enderror" value="{{ old('name_bn') }}" placeholder="আপনার নাম বাংলায় লিখুন" autocomplete="name" required>
                     </div>
                 </div>
 
                 <div class="col-6">
                     <div class="input-group">
                         <label class="input-label">Your Full Name (English) <span class="required">*</span></label>
-                        <input type="text" name="name_en" class="input-control @error('name_en') is-invalid @enderror" value="{{ old('name_en') }}" placeholder="Write Your Full Name in English" autocomplete="name" required>
+                        <input data-voice="en-US" type="text" name="name_en" class="input-control @error('name_en') is-invalid @enderror" value="{{ old('name_en') }}" placeholder="Write Your Full Name in English" autocomplete="name" required>
                     </div>
                 </div>
 
@@ -128,7 +136,7 @@
                 <div class="col-12">
                     <div class="input-group">
                         <label class="input-label">বর্তমান ঠিকানা <span class="required">*</span></label>
-                        <textarea name="present_address" rows="2" class="input-control @error('present_address') is-invalid @enderror" placeholder="বাসা/হোল্ডিং, রোড, এলাকা" required>{{ old('present_address') }}</textarea>
+                        <textarea data-voice="bn-BD" name="present_address" rows="2" class="input-control @error('present_address') is-invalid @enderror" placeholder="বাসা/হোল্ডিং, রোড, এলাকা" required>{{ old('present_address') }}</textarea>
                     </div>
                 </div>
 
@@ -179,7 +187,7 @@
 
                         <div id="medicalDetailsDiv" style="margin-top: 12px; display: {{ old('has_medical_issue') == '1' ? 'block' : 'none' }};">
                             <label class="input-label" style="font-size: 13px;">সমস্যার সংক্ষিপ্ত বিবরণ:</label>
-                            <textarea name="medical_issue_details" rows="2" class="input-control" placeholder="যেমন: হাঁপানি, উচ্চ রক্তচাপ, হৃদরোগ বা পুরাতন ইনজুরি">{{ old('medical_issue_details') }}</textarea>
+                            <textarea data-voice="bn-BD" name="medical_issue_details" rows="2" class="input-control" placeholder="যেমন: হাঁপানি, উচ্চ রক্তচাপ, হৃদরোগ বা পুরাতন ইনজুরি">{{ old('medical_issue_details') }}</textarea>
                         </div>
                     </div>
                 </div>
@@ -204,21 +212,21 @@
                     <div class="col-6">
                         <div class="input-group">
                             <label class="input-label">পেশা (Occupation)</label>
-                            <input type="text" name="occupation" class="input-control" value="{{ old('occupation') }}" placeholder="সার্ভিস / ব্যবসা / শিক্ষার্থী">
+                            <input data-voice="bn-BD" type="text" name="occupation" class="input-control" value="{{ old('occupation') }}" placeholder="সার্ভিস / ব্যবসা / শিক্ষার্থী">
                         </div>
                     </div>
 
                     <div class="col-6">
                         <div class="input-group">
                             <label class="input-label">পিতা / স্বামীর নাম</label>
-                            <input type="text" name="father_husband_name" class="input-control" value="{{ old('father_husband_name') }}" placeholder="পিতা অথবা স্বামীর নাম">
+                            <input data-voice="bn-BD" type="text" name="father_husband_name" class="input-control" value="{{ old('father_husband_name') }}" placeholder="পিতা অথবা স্বামীর নাম">
                         </div>
                     </div>
 
                     <div class="col-6">
                         <div class="input-group">
                             <label class="input-label">মাতার নাম</label>
-                            <input type="text" name="mother_name" class="input-control" value="{{ old('mother_name') }}" placeholder="মাতার নাম">
+                            <input data-voice="bn-BD" type="text" name="mother_name" class="input-control" value="{{ old('mother_name') }}" placeholder="মাতার নাম">
                         </div>
                     </div>
 
@@ -232,21 +240,21 @@
                     <div class="col-6">
                         <div class="input-group">
                             <label class="input-label">স্থায়ী ঠিকানা</label>
-                            <input type="text" name="permanent_address" class="input-control" value="{{ old('permanent_address') }}" placeholder="গ্রাম/মহল্লা, ডাকঘর, থানা, জেলা">
+                            <input data-voice="bn-BD" type="text" name="permanent_address" class="input-control" value="{{ old('permanent_address') }}" placeholder="গ্রাম/মহল্লা, ডাকঘর, থানা, জেলা">
                         </div>
                     </div>
 
                     <div class="col-4">
                         <div class="input-group">
                             <label class="input-label">জরুরী যোগাযোগ (নাম)</label>
-                            <input type="text" name="emergency_contact_person" class="input-control" value="{{ old('emergency_contact_person') }}" placeholder="জরুরী ব্যক্তির নাম">
+                            <input data-voice="bn-BD" type="text" name="emergency_contact_person" class="input-control" value="{{ old('emergency_contact_person') }}" placeholder="জরুরী ব্যক্তির নাম">
                         </div>
                     </div>
 
                     <div class="col-4">
                         <div class="input-group">
                             <label class="input-label">সম্পর্ক (Relation)</label>
-                            <input type="text" name="emergency_contact_relation" class="input-control" value="{{ old('emergency_contact_relation') }}" placeholder="পিতা / ভাই / স্ত্রী / বন্ধু">
+                            <input data-voice="bn-BD" type="text" name="emergency_contact_relation" class="input-control" value="{{ old('emergency_contact_relation') }}" placeholder="পিতা / ভাই / স্ত্রী / বন্ধু">
                         </div>
                     </div>
 
@@ -274,7 +282,7 @@
                     <div class="col-4">
                         <div class="input-group">
                             <label class="input-label">পূর্ব অভিজ্ঞতা</label>
-                            <input type="text" name="fitness_experience" class="input-control" value="{{ old('fitness_experience') }}" placeholder="রানিং / জিম / নতুন">
+                            <input data-voice="bn-BD" type="text" name="fitness_experience" class="input-control" value="{{ old('fitness_experience') }}" placeholder="রানিং / জিম / নতুন">
                         </div>
                     </div>
                 </div>
@@ -367,6 +375,73 @@
 
 @section('scripts')
 <script>
+// Voice typing (Bangla / English) using the browser's speech recognition
+(function () {
+    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SR) return; // not supported (e.g. Firefox): no mic buttons shown
+    document.getElementById('voiceTip').style.display = 'block';
+
+    let active = null; // { rec, btn }
+
+    function stop() {
+        if (active) { active.rec.stop(); }
+    }
+
+    document.querySelectorAll('[data-voice]').forEach(function (field) {
+        const wrap = document.createElement('span');
+        wrap.className = 'voice-wrap';
+        field.parentNode.insertBefore(wrap, field);
+        wrap.appendChild(field);
+
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'voice-btn';
+        btn.title = field.dataset.voice === 'bn-BD' ? 'বাংলায় বলুন' : 'Speak in English';
+        btn.setAttribute('aria-label', btn.title);
+        btn.textContent = '🎤';
+        wrap.appendChild(btn);
+
+        btn.addEventListener('click', function () {
+            if (active && active.btn === btn) { stop(); return; }
+            stop();
+
+            const rec = new SR();
+            rec.lang = field.dataset.voice;
+            rec.interimResults = true;
+            rec.continuous = field.tagName === 'TEXTAREA';
+            const before = field.value ? field.value.replace(/\s*$/, ' ') : '';
+            let finalText = '';
+
+            rec.onresult = function (e) {
+                let interim = '';
+                for (let i = e.resultIndex; i < e.results.length; i++) {
+                    const t = e.results[i][0].transcript;
+                    if (e.results[i].isFinal) { finalText += t + ' '; } else { interim += t; }
+                }
+                field.value = (before + finalText + interim).replace(/\s+/g, ' ').trimStart();
+            };
+            rec.onerror = function (e) {
+                if (e.error === 'not-allowed' || e.error === 'service-not-allowed') {
+                    alert('মাইক্রোফোন ব্যবহারের অনুমতি দিন (ব্রাউজারের সেটিংস থেকে)।');
+                }
+            };
+            rec.onend = function () {
+                btn.classList.remove('listening');
+                btn.textContent = '🎤';
+                field.value = field.value.trim();
+                field.dispatchEvent(new Event('input', { bubbles: true }));
+                if (active && active.rec === rec) active = null;
+            };
+
+            btn.classList.add('listening');
+            btn.textContent = '■';
+            active = { rec: rec, btn: btn };
+            field.focus();
+            rec.start();
+        });
+    });
+})();
+
 // Copy registration link
 function copyRegLink(btn) {
     const url = btn.dataset.url;
