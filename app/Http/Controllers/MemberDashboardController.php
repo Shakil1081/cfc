@@ -67,14 +67,14 @@ class MemberDashboardController extends Controller
             'height' => 'nullable|string|max:50',
             'weight' => 'nullable|string|max:50',
             'fitness_experience' => 'nullable|string|max:255',
-            'photo' => 'nullable|image|mimes:jpeg,png,jpg,webp|max:3072',
+            'photo' => 'nullable|image|mimes:jpeg,png,jpg,webp|max:10240',
         ]);
 
         if ($request->hasFile('photo')) {
             if ($member->photo_path) {
                 Storage::disk('public')->delete($member->photo_path);
             }
-            $validated['photo_path'] = $request->file('photo')->store('members/photos', 'public');
+            $validated['photo_path'] = \App\Services\ImageCompressor::store($request->file('photo'), 'members/photos');
             @chmod(storage_path('app/public/' . $validated['photo_path']), 0644);
             @chmod(storage_path('app/public/members/photos'), 0755);
             @chmod(storage_path('app/public/members'), 0755);

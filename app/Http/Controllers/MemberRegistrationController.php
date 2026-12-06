@@ -114,7 +114,7 @@ class MemberRegistrationController extends Controller
             'shift' => 'nullable|in:morning,ladies,evening',
 
             // Photo & Consent
-            'photo' => 'nullable|image|mimes:jpeg,png,jpg,webp|max:3072',
+            'photo' => 'nullable|image|mimes:jpeg,png,jpg,webp|max:10240',
             'terms_accepted' => 'required|accepted',
             'rules_agreed' => 'required|accepted',
         ], [
@@ -162,7 +162,7 @@ class MemberRegistrationController extends Controller
         // Process Photo Upload
         $photoPath = null;
         if ($request->hasFile('photo')) {
-            $photoPath = $request->file('photo')->store('members/photos', 'public');
+            $photoPath = \App\Services\ImageCompressor::store($request->file('photo'), 'members/photos');
             @chmod(storage_path('app/public/' . $photoPath), 0644);
             @chmod(storage_path('app/public/members/photos'), 0755);
             @chmod(storage_path('app/public/members'), 0755);

@@ -89,7 +89,7 @@
                             </div>
                             <div style="flex: 1;">
                                 <input type="file" name="photo" id="photoInput" class="input-control" accept="image/*" onchange="previewMobilePhoto(this)" style="padding: 8px;">
-                                <span class="input-help">মোবাইল ক্যামেরা বা গ্যালারি থেকে ছবি আপলোড করুন (Max 3MB)</span>
+                                <span class="input-help">মোবাইল ক্যামেরা বা গ্যালারি থেকে ছবি দিন — বড় ছবি নিজে থেকেই ছোট হয়ে যাবে</span>
                             </div>
                         </div>
                     </div>
@@ -344,19 +344,57 @@
 
 @section('scripts')
 <script>
-// Live Mobile Photo Preview
+// Live photo preview + automatic compression of big photos (max 1000px, JPEG)
+const PHOTO_MAX_SIDE = 1000, PHOTO_QUALITY = 0.82, PHOTO_SKIP_BELOW = 300 * 1024;
+
+function showPhotoPreview(file) {
+    const preview = document.getElementById('imagePreview');
+    preview.src = URL.createObjectURL(file);
+    preview.style.display = 'block';
+    document.getElementById('previewPlaceholder').style.display = 'none';
+}
+
 function previewMobilePhoto(input) {
-    if (input.files && input.files[0]) {
-        const reader = new FileReader();
-        reader.onload = function(e) {
-            const preview = document.getElementById('imagePreview');
-            const placeholder = document.getElementById('previewPlaceholder');
-            preview.src = e.target.result;
-            preview.style.display = 'block';
-            placeholder.style.display = 'none';
-        }
-        reader.readAsDataURL(input.files[0]);
+    const file = input.files && input.files[0];
+    if (!file) return;
+    const help = input.parentNode.querySelector('.input-help');
+
+    if (!file.type.startsWith('image/') || typeof DataTransfer === 'undefined') {
+        showPhotoPreview(file);
+        return;
     }
+
+    const img = new Image();
+    img.onload = function () {
+        const longest = Math.max(img.naturalWidth, img.naturalHeight);
+        if (file.size <= PHOTO_SKIP_BELOW && longest <= PHOTO_MAX_SIDE) {
+            showPhotoPreview(file);
+            return;
+        }
+        const scale = Math.min(1, PHOTO_MAX_SIDE / longest);
+        const canvas = document.createElement('canvas');
+        canvas.width = Math.round(img.naturalWidth * scale);
+        canvas.height = Math.round(img.naturalHeight * scale);
+        const ctx = canvas.getContext('2d');
+        ctx.fillStyle = '#fff';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+
+        canvas.toBlob(function (blob) {
+            if (!blob || blob.size >= file.size) { showPhotoPreview(file); return; }
+            const name = file.name.replace(/\.[^.]+$/, '') + '.jpg';
+            const small = new File([blob], name, { type: 'image/jpeg' });
+            const dt = new DataTransfer();
+            dt.items.add(small);
+            input.files = dt.files;
+            showPhotoPreview(small);
+            if (help) {
+                help.textContent = 'ছবি ছোট করা হয়েছে: ' + (file.size / 1048576).toFixed(1) + ' MB → ' + Math.round(small.size / 1024) + ' KB ✓';
+            }
+        }, 'image/jpeg', PHOTO_QUALITY);
+    };
+    img.onerror = function () { showPhotoPreview(file); };
+    img.src = URL.createObjectURL(file);
 }
 </script>
 @endsection
