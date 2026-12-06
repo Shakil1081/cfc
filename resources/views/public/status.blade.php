@@ -17,6 +17,9 @@
     <div class="form-card" style="padding: 30px; margin-bottom: 24px;">
         <form action="{{ route('status.query') }}" method="POST">
             @csrf
+            @if(session('verify_notice'))
+                <div class="alert alert-info" style="margin-bottom: 12px; background: #eff6ff; border: 1px solid #bfdbfe; color: #1e40af; padding: 10px 14px; border-radius: 8px;">🔒 {{ session('verify_notice') }}</div>
+            @endif
             @if($errors->any())
                 <div class="alert alert-danger" style="margin-bottom: 12px;">@foreach($errors->all() as $e)<div>{{ $e }}</div>@endforeach</div>
             @endif

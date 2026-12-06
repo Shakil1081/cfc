@@ -292,12 +292,25 @@ class MemberRegistrationController extends Controller
     }
 
     /**
+     * Send a visitor to the status page to prove it's their application (date of birth).
+     */
+    protected function askToVerify(string $formId)
+    {
+        session()->flash('verify_notice', 'গোপনীয়তার জন্য আবেদন ফরম দেখতে আপনার জন্ম তারিখ দিয়ে যাচাই করুন।');
+        session()->flash('_old_input', ['query' => $formId]);
+
+        return redirect()->route('status.check');
+    }
+
+    /**
      * Registration Success confirmation page.
      */
     public function success($form_id)
     {
         $member = Member::where('form_id', $form_id)->firstOrFail();
-        abort_unless($this->canViewFull($member), 404);
+        if (!$this->canViewFull($member)) {
+            return $this->askToVerify($member->form_id);
+        }
 
         return view('public.success', compact('member'));
     }
@@ -345,7 +358,9 @@ class MemberRegistrationController extends Controller
     public function printForm($form_id)
     {
         $member = Member::where('form_id', $form_id)->firstOrFail();
-        abort_unless($this->canViewFull($member), 404);
+        if (!$this->canViewFull($member)) {
+            return $this->askToVerify($member->form_id);
+        }
 
         return view('public.print_form', compact('member'));
     }
