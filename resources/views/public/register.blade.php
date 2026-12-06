@@ -28,7 +28,7 @@
 .reg-hero-slogan{font-size:34px;line-height:1.35;font-weight:800;margin:0 0 6px;color:#fff;letter-spacing:.2px;text-shadow:0 2px 12px rgba(0,0,0,.25);}
 .reg-hero-en{font-size:15px;font-style:italic;color:#a7f3d0;margin:0;letter-spacing:.3px;}
 .reg-hero-divider{width:64px;height:3px;border-radius:3px;background:var(--accent);margin:16px auto;}
-.reg-hero-sub{font-size:16px;font-weight:600;color:#ecfdf5;margin:0 0 12px;}
+.reg-hero-sub{font-size:16px;font-weight:600;color:#ecfdf5;margin:0;}
 .reg-hero-points{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;}
 .reg-hero-points span{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.22);padding:6px 12px;border-radius:50px;font-size:13px;font-weight:600;color:#fff;}
 .reg-br{display:none;}
@@ -49,11 +49,6 @@
         <div class="reg-hero-divider"></div>
 
         <p class="reg-hero-sub">স্থায়ী সদস্যপদের জন্য অনলাইনে আবেদন করুন</p>
-        <div class="reg-hero-points">
-            <span>⏱ মাত্র ২ মিনিট</span>
-            <span>📷 সেলফি দিয়ে ছবি</span>
-            <span>🎤 বলে বলে লিখুন</span>
-        </div>
     </div>
 </section>
 
