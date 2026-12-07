@@ -1000,3 +1000,40 @@ textarea.input-control {
     padding: 14px;
   }
 }
+
+/* ===== Full-width header: menu items on one line (Dec 2026) ===== */
+.navbar > .container {
+  max-width: 100%;
+  padding: 0 28px;
+}
+.nav-wrap { gap: 20px; }
+.brand-logo { flex-shrink: 0; }
+.brand-text h1, .brand-text span { white-space: nowrap; }
+.nav-links { gap: 4px; flex-wrap: nowrap; }
+.nav-links > li { flex-shrink: 0; }
+.nav-link, .nav-links .btn { white-space: nowrap; }
+.nav-link { padding: 7px 10px; }
+
+/* Laptops / tablets: too many items for one row → use the ☰ menu */
+@media (max-width: 1180px) {
+  .mobile-nav-toggle { display: block; }
+  .nav-links {
+    display: none;
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    background: #ffffff;
+    flex-direction: column;
+    align-items: stretch;
+    padding: 16px;
+    border-bottom: 2px solid var(--primary);
+    box-shadow: var(--shadow-xl);
+    gap: 8px;
+  }
+  .nav-links.show { display: flex; }
+  .nav-link { width: 100%; padding: 10px 14px; font-size: 15px; }
+}
+@media (max-width: 768px) {
+  .navbar > .container { padding: 0 12px; }
+}
