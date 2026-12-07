@@ -157,6 +157,28 @@
             </div>
         </div>
 
+        <!-- Pending migrations -->
+        <div style="margin-top: 24px; padding: 14px 18px; border-radius: 8px; font-size: 13.5px; {{ count($pendingMigrations) ? 'background:#fee2e2;border:1px solid #fca5a5;color:#991b1b;' : 'background:#d1fae5;border:1px solid #a7f3d0;color:#065f46;' }}">
+            @if(count($pendingMigrations))
+                <strong>⚠ {{ count($pendingMigrations) }}টি ডাটাবেস আপডেট বাকি আছে — উপরে "মাইগ্রেশন" চালান:</strong>
+                <ul style="margin: 6px 0 0 18px;">@foreach($pendingMigrations as $pm)<li><code>{{ $pm }}</code></li>@endforeach</ul>
+            @else
+                <strong>✓ সব ডাটাবেস আপডেট (migration) সম্পন্ন।</strong>
+            @endif
+        </div>
+
+        <!-- Last error from the log -->
+        <div style="margin-top: 16px; padding: 14px 18px; background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 13px;">
+            <strong>🐞 সর্বশেষ এরর (Last error)</strong>
+            @if($lastError)
+                <span style="color: #64748b;"> — {{ $lastError['time'] }} • {{ $lastError['file'] }}</span>
+                <pre style="margin-top: 8px; white-space: pre-wrap; word-break: break-word; background: #0f172a; color: #e2e8f0; padding: 12px; border-radius: 6px; font-size: 12px; max-height: 360px; overflow: auto;">{{ $lastError['text'] }}</pre>
+                <div style="color: #64748b;">এই লেখাটি কপি করে ডেভেলপারকে পাঠান।</div>
+            @else
+                <div style="color: #64748b; margin-top: 4px;">কোনো এরর পাওয়া যায়নি।</div>
+            @endif
+        </div>
+
         <div style="margin-top: 30px; padding: 14px 18px; background: #fef3c7; border: 1px solid #fde68a; border-radius: 8px; font-size: 13px; color: #92400e;">
             🔒 <strong>নিরাপত্তা টিপস:</strong> ডিপ্লয়মেন্ট ও ইনস্টলেশন সম্পন্ন করার পর <code>.env</code> ফাইলে <code>APP_DEBUG=false</code> করে দিন এবং প্রয়োজনে <code>CPANEL_SETUP_KEY</code> পরিবর্তন বা মুছে নিন।
         </div>

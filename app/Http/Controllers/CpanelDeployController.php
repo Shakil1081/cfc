@@ -52,8 +52,12 @@ class CpanelDeployController extends Controller
         // Check Directory Permissions
         $storageWritable = is_writable(storage_path());
         $bootstrapWritable = is_writable(base_path('bootstrap/cache'));
+        $lastError = $this->lastLoggedError();
+        $pendingMigrations = $this->pendingMigrations();
 
         return view('cpanel.dashboard', compact(
+            'lastError',
+            'pendingMigrations',
             'key',
             'dbConnected',
             'dbError',
@@ -61,6 +65,54 @@ class CpanelDeployController extends Controller
             'storageWritable',
             'bootstrapWritable'
         ));
+    }
+
+    /**
+     * The most recent ERROR entry from storage/logs (message + first lines of the trace).
+     */
+    protected function lastLoggedError(): ?array
+    {
+        $files = glob(storage_path('logs/*.log')) ?: [];
+        if (!$files) {
+            return null;
+        }
+        usort($files, fn ($a, $b) => filemtime($b) <=> filemtime($a));
+        $file = $files[0];
+
+        // Read only the end of the file (logs can be large)
+        $size = filesize($file);
+        $fh = fopen($file, 'r');
+        fseek($fh, max(0, $size - 200000));
+        $tail = stream_get_contents($fh);
+        fclose($fh);
+
+        if (!preg_match_all('/^\[(\d{4}-\d{2}-\d{2} [\d:]+)\] \w+\.(ERROR|CRITICAL|EMERGENCY|ALERT): (.*)$/m', $tail, $m, PREG_OFFSET_CAPTURE)) {
+            return null;
+        }
+        $i = count($m[0]) - 1;
+        $start = $m[0][$i][1];
+        $block = substr($tail, $start, 6000);
+        $lines = array_slice(explode("\n", $block), 0, 25);
+
+        // Hide anything that looks like a password or key
+        $text = preg_replace('/(password|passwd|secret|key|token)([\'"]?\s*[=:>]+\s*)[^\s,\'")]+/i', '$1$2***', implode("\n", $lines));
+
+        return ['time' => $m[1][$i][0], 'file' => basename($file), 'text' => $text];
+    }
+
+    /**
+     * Migration files that have not been run yet.
+     */
+    protected function pendingMigrations(): array
+    {
+        try {
+            $ran = \Illuminate\Support\Facades\DB::table('migrations')->pluck('migration')->all();
+        } catch (\Throwable $e) {
+            return [];
+        }
+        $files = array_map(fn ($f) => basename($f, '.php'), glob(database_path('migrations/*.php')) ?: []);
+
+        return array_values(array_diff($files, $ran));
     }
 
     /**
