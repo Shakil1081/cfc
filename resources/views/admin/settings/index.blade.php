@@ -173,6 +173,14 @@
 
             <div class="col-6">
                 <div class="input-group">
+                    <label class="input-label">হোয়াটসঅ্যাপ নম্বর</label>
+                    <input type="tel" name="whatsapp_number" class="input-control" value="{{ old('whatsapp_number', setting('whatsapp_number')) }}" placeholder="01XXXXXXXXX" inputmode="numeric">
+                    <span class="input-help">দিলে ওয়েবসাইটের কোণে সবুজ হোয়াটসঅ্যাপ বাটন দেখাবে। খালি রাখলে বাটন লুকানো থাকবে।</span>
+                </div>
+            </div>
+
+            <div class="col-6">
+                <div class="input-group">
                     <label class="input-label">স্থায়ী সদস্যপদ নির্ধারিত এককালীন ফি (টাকা)</label>
                     <input type="number" name="membership_fee" class="input-control" value="{{ old('membership_fee', setting('membership_fee', 0)) }}">
                 </div>
