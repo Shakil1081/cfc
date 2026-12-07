@@ -49,7 +49,7 @@ class AdminSettingController extends Controller
 
             // Media uploads
             'site_logo' => 'nullable|image|mimes:jpg,jpeg,png,webp,svg|max:2048',
-            'site_favicon' => 'nullable|mimes:ico,png,jpg,svg|max:1024',
+            'site_favicon' => 'nullable|mimes:ico,png,jpg,jpeg,webp,svg|max:1024',
             'og_image' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:3072',
 
             // Payment
