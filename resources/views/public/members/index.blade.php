@@ -33,6 +33,7 @@
 .dir-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;}
 @media (max-width:900px){.dir-grid{grid-template-columns:repeat(3,1fr);}}
 .dir-card{background:#fff;border:1px solid var(--border-color);border-radius:14px;padding:16px 12px;text-align:center;box-shadow:0 1px 3px rgba(0,0,0,.05);transition:transform .15s, box-shadow .15s;}
+.dir-card{cursor:pointer;}
 .dir-card:hover{transform:translateY(-2px);box-shadow:0 6px 18px rgba(0,0,0,.08);}
 .dir-photo{width:92px;height:110px;border-radius:10px;object-fit:cover;border:3px solid var(--primary);margin:0 auto 10px;display:block;background:#f1f5f9;}
 .dir-initial{width:92px;height:110px;border-radius:10px;border:3px solid var(--primary);margin:0 auto 10px;display:flex;align-items:center;justify-content:center;font-size:36px;font-weight:800;color:#fff;background:linear-gradient(135deg,#059669,#047857);}
@@ -49,6 +50,22 @@
 .dir-pager a:hover{background:var(--primary-dark);}
 .dir-pager span.btn-disabled{background:#e2e8f0;color:#94a3b8;cursor:not-allowed;}
 .dir-pager .dir-page-info{font-size:14px;color:var(--text-muted);font-weight:600;}
+.mm-back{position:fixed;inset:0;background:rgba(15,23,42,.72);display:none;align-items:center;justify-content:center;z-index:9999;padding:16px;}
+.mm-back.open{display:flex;animation:mmf .18s ease;}
+@keyframes mmf{from{opacity:0}to{opacity:1}}
+.mm-box{background:#fff;border-radius:20px;max-width:440px;width:100%;max-height:92vh;overflow:auto;position:relative;text-align:center;padding:0 0 22px;box-shadow:0 20px 60px rgba(0,0,0,.4);animation:mmz .2s ease;}
+@keyframes mmz{from{transform:scale(.92)}to{transform:scale(1)}}
+.mm-top{background:linear-gradient(135deg,#065f46,#059669);height:90px;border-radius:20px 20px 0 0;}
+.mm-box .dir-photo,.mm-box .dir-initial{width:190px;height:230px;margin:-60px auto 14px;border:5px solid #fff;box-shadow:0 6px 20px rgba(0,0,0,.2);border-radius:16px;}
+.mm-box .dir-initial{font-size:80px;}
+.mm-box .dir-name{font-size:22px;}
+.mm-box .dir-name-en{font-size:15px;}
+.mm-box .dir-id{font-size:14px;padding:4px 12px;margin-top:12px;}
+.mm-box .dir-tags{font-size:14px;margin-top:12px;}
+.mm-box .dir-tags span{padding:4px 12px;}
+.mm-since{margin-top:12px;color:var(--text-muted);font-size:13.5px;font-weight:600;}
+.mm-club{margin-top:14px;font-size:13px;color:var(--primary-dark);font-weight:700;}
+.mm-x{position:absolute;top:10px;right:12px;width:36px;height:36px;border-radius:50%;border:none;background:rgba(255,255,255,.9);font-size:20px;cursor:pointer;line-height:1;}
 </style>
 
 <section class="hero-banner" style="padding: 28px 0 34px 0;">
@@ -135,7 +152,8 @@
         </div>
         <div class="dir-grid">
             @foreach($members as $m)
-                <div class="dir-card">
+                <div class="dir-card" role="button" tabindex="0" title="বড় করে দেখুন"
+                     data-since="{{ $m->approved_at ? \Carbon\Carbon::parse($m->approved_at)->format('M Y') : '' }}">
                     @if($m->photo_path)
                         <img class="dir-photo" src="{{ storage_asset($m->photo_path) }}" alt="{{ $m->name_bn }}" loading="lazy">
                     @else
@@ -179,7 +197,37 @@
         <a href="{{ route('register') }}" class="btn btn-primary">সদস্যপদের জন্য আবেদন করুন →</a>
     </div>
 </div>
+<div class="mm-back" id="mmBack" aria-hidden="true">
+    <div class="mm-box" role="dialog" aria-modal="true">
+        <button type="button" class="mm-x" id="mmX" aria-label="বন্ধ করুন">✕</button>
+        <div class="mm-top"></div>
+        <div id="mmBody"></div>
+        <div class="mm-club">✅ {{ setting('site_name_bn', 'চন্দ্রিমা ফিটনেস ক্লাব') }} — অনুমোদিত সদস্য</div>
+    </div>
+</div>
 <script>
+// Member card → large popup (uses only what is already on the card)
+(function () {
+    var back = document.getElementById('mmBack'), body = document.getElementById('mmBody');
+    function open(card) {
+        body.innerHTML = card.innerHTML;
+        var img = body.querySelector('img'); if (img) img.removeAttribute('loading');
+        if (card.dataset.since) {
+            var d = document.createElement('div'); d.className = 'mm-since';
+            d.textContent = '📅 সদস্য: ' + card.dataset.since + ' থেকে'; body.appendChild(d);
+        }
+        back.classList.add('open'); back.setAttribute('aria-hidden', 'false');
+        document.body.style.overflow = 'hidden';
+    }
+    function close() { back.classList.remove('open'); back.setAttribute('aria-hidden', 'true'); document.body.style.overflow = ''; }
+    document.querySelectorAll('.dir-card').forEach(function (c) {
+        c.addEventListener('click', function () { open(c); });
+        c.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(c); } });
+    });
+    document.getElementById('mmX').addEventListener('click', close);
+    back.addEventListener('click', function (e) { if (e.target === back) close(); });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') close(); });
+})();
 // Count-up animation for the hero numbers
 (function () {
     var els = document.querySelectorAll('.dir-stats .cnt');
