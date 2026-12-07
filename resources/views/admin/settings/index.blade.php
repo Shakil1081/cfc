@@ -153,7 +153,7 @@
             <div class="col-6">
                 <div class="input-group">
                     <label class="input-label">হেল্পলাইন / যোগাযোগ ফোন নম্বর</label>
-                    <input type="text" name="contact_phone" class="input-control" value="{{ old('contact_phone', setting('contact_phone', '01711002233')) }}">
+                    <input type="text" name="contact_phone" class="input-control" value="{{ old('contact_phone', setting('contact_phone', '01854-444071')) }}">
                 </div>
             </div>
 
