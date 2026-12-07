@@ -21,6 +21,11 @@ class AdminSettingController extends Controller
      */
     public function update(Request $request)
     {
+        // Accept numbers typed with spaces or dashes ("01892 604444")
+        $request->merge([
+            'whatsapp_number' => \App\Services\SmsService::localNumber($request->input('whatsapp_number')),
+        ]);
+
         $validated = $request->validate([
             // General
             'site_name_bn' => 'nullable|string|max:255',
@@ -35,7 +40,7 @@ class AdminSettingController extends Controller
             'contact_email' => 'nullable|string|max:100',
             'emergency_phone' => 'nullable|string|max:100',
             'facebook_url' => 'nullable|url|max:255',
-            'whatsapp_number' => ['nullable', 'regex:/^(\+?88)?01[3-9]\d{8}$/'],
+            'whatsapp_number' => ['nullable', 'regex:/^01[3-9]\d{8}$/'],
 
             // Shifts
             'shift_morning' => 'nullable|string|max:100',

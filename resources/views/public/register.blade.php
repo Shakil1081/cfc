@@ -145,7 +145,7 @@
                 <div class="col-6">
                     <div class="input-group">
                         <label class="input-label">মোবাইল নম্বর <span class="required">*</span></label>
-                        <input type="tel" name="phone" inputmode="numeric" pattern="01[3-9][0-9]{8}" maxlength="11" class="input-control @error('phone') is-invalid @enderror" value="{{ old('phone') }}" placeholder="01XXXXXXXXX" autocomplete="tel" title="১১ ডিজিটের মোবাইল নম্বর (01XXXXXXXXX)" required>
+                        <input type="tel" name="phone" inputmode="numeric" maxlength="20" class="input-control @error('phone') is-invalid @enderror" value="{{ old('phone') }}" placeholder="01XXXXXXXXX" autocomplete="tel" title="১১ ডিজিটের মোবাইল নম্বর (01XXXXXXXXX)" required>
                         <span class="input-help">লগইন আইডি ও এসএমএস নোটিফিকেশনের জন্য ব্যবহৃত হবে</span>
                     </div>
                 </div>
@@ -227,7 +227,7 @@
                             <div class="col-4">
                                 <div class="input-group" style="margin-bottom: 0;">
                                     <label class="input-label">মোবাইল নম্বর <span class="required">*</span></label>
-                                    <input type="tel" name="emergency_contact_phone" inputmode="numeric" pattern="(\+?88)?01[3-9][0-9]{8}" maxlength="14" class="input-control @error('emergency_contact_phone') is-invalid @enderror" value="{{ old('emergency_contact_phone') }}" placeholder="01XXXXXXXXX" title="১১ ডিজিটের মোবাইল নম্বর" required>
+                                    <input type="tel" name="emergency_contact_phone" inputmode="numeric" maxlength="20" class="input-control @error('emergency_contact_phone') is-invalid @enderror" value="{{ old('emergency_contact_phone') }}" placeholder="01XXXXXXXXX" title="১১ ডিজিটের মোবাইল নম্বর" required>
                                 </div>
                             </div>
                         </div>
@@ -624,6 +624,19 @@ function closeSelfie() {
 
 document.getElementById('previewContainer').addEventListener('keydown', function (e) {
     if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openSelfie(); }
+});
+
+// Phone boxes: allow "01703 305309", "01892-604444", "+8801..." — keep digits only
+document.querySelectorAll('input[type="tel"]').forEach(function (el) {
+    function clean() {
+        let d = el.value.replace(/[^0-9]/g, '');
+        if (d.startsWith('880')) d = d.slice(2);      // +880 1703... → 01703...
+        if (d.length === 10 && d.startsWith('1')) d = '0' + d; // 1703305309 → 01703305309
+        el.value = d;
+    }
+    el.addEventListener('blur', clean);
+    el.addEventListener('paste', function () { setTimeout(clean, 0); });
+    if (el.form) el.form.addEventListener('submit', clean);
 });
 
 // Copy registration link

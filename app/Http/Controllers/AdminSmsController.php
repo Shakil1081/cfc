@@ -75,7 +75,8 @@ class AdminSmsController extends Controller
     public function test(Request $request, SmsService $sms)
     {
         $this->authorizeAdmin();
-        $request->validate(['test_number' => ['required', 'regex:/^(\+?88)?01[3-9]\d{8}$/']], [
+        $request->merge(['test_number' => SmsService::localNumber($request->input('test_number'))]);
+        $request->validate(['test_number' => ['required', 'regex:/^01[3-9]\d{8}$/']], [
             'test_number.regex' => 'সঠিক মোবাইল নম্বর দিন।',
         ]);
 

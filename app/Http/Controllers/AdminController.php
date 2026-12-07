@@ -101,6 +101,11 @@ class AdminController extends Controller
     {
         $member = Member::findOrFail($id);
 
+        $request->merge([
+            'phone' => \App\Services\SmsService::localNumber($request->input('phone')),
+            'emergency_contact_phone' => \App\Services\SmsService::localNumber($request->input('emergency_contact_phone')),
+        ]);
+
         $validated = $request->validate([
             'name_bn' => 'required|string|max:255',
             'name_en' => 'required|string|max:255',

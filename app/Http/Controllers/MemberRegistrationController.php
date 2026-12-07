@@ -59,12 +59,18 @@ class MemberRegistrationController extends Controller
         if (str_starts_with($phoneDigits, '880')) {
             $phoneDigits = substr($phoneDigits, 2);
         }
+        if (strlen($phoneDigits) === 10 && str_starts_with($phoneDigits, '1')) {
+            $phoneDigits = '0' . $phoneDigits; // 1703305309 → 01703305309
+        }
         $request->merge(['phone' => $phoneDigits]);
 
         // Same clean-up for the emergency number
         $emDigits = preg_replace('/\D+/', '', (string) $request->input('emergency_contact_phone'));
         if (str_starts_with($emDigits, '880')) {
             $emDigits = substr($emDigits, 2);
+        }
+        if (strlen($emDigits) === 10 && str_starts_with($emDigits, '1')) {
+            $emDigits = '0' . $emDigits;
         }
         $request->merge(['emergency_contact_phone' => $emDigits]);
 

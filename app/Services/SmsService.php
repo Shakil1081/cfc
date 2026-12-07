@@ -222,4 +222,21 @@ class SmsService
             '{মেম্বার আইডি}' => $m->member_id ?? $m->form_id, '{member_id}' => $m->member_id ?? $m->form_id,
         ]);
     }
+
+    /** "+880 1703-305309" / "01703 305309" → "01703305309" (unchanged if not a BD mobile). */
+    public static function localNumber(?string $n): ?string
+    {
+        if ($n === null || trim($n) === '') {
+            return $n;
+        }
+        $d = preg_replace('/\D+/', '', $n);
+        if (str_starts_with($d, '880')) {
+            $d = substr($d, 2);
+        }
+        if (strlen($d) === 10 && str_starts_with($d, '1')) {
+            $d = '0' . $d;
+        }
+
+        return preg_match('/^01[3-9]\d{8}$/', $d) ? $d : trim($n);
+    }
 }
