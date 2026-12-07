@@ -62,6 +62,8 @@
                                 <a href="{{ route('admin.committees.show', $c->id) }}" class="btn btn-sm btn-primary">
                                     👥 সদস্য যুক্ত / দেখুন
                                 </a>
+                                @php($editData = ['url' => route('admin.committees.update', $c->id), 'name_bn' => $c->name_bn, 'name_en' => $c->name_en, 'committee_type' => $c->committee_type, 'session_year' => $c->session_year, 'term_start' => optional($c->term_start)->format('Y-m-d'), 'term_end' => optional($c->term_end)->format('Y-m-d'), 'description' => $c->description, 'is_active' => (bool) $c->is_active])
+                                <button type="button" class="btn btn-sm btn-secondary" title="সম্পাদনা" data-committee="{{ json_encode($editData) }}" onclick="editCommittee(JSON.parse(this.dataset.committee))">✏️ এডিট</button>
                                 <form action="{{ route('admin.committees.destroy', $c->id) }}" method="POST" style="display: inline;" onsubmit="return confirm('আপনি কি নিশ্চিত যে এই কমিটিটি মুছে ফেলতে চান?')">
                                     @csrf
                                     @method('DELETE')
@@ -87,12 +89,16 @@
 
     <!-- Right: Create New Committee Form -->
     <div style="background: #fff; border: 1px solid var(--border-color); border-radius: var(--radius-lg); padding: 24px; box-shadow: var(--shadow-sm); height: fit-content;">
-        <h3 style="font-size: 17px; color: var(--primary-dark); margin-bottom: 16px; border-bottom: 2px solid var(--primary-light); padding-bottom: 8px;">
+        <h3 id="committeeFormTitle" style="font-size: 17px; color: var(--primary-dark); margin-bottom: 16px; border-bottom: 2px solid var(--primary-light); padding-bottom: 8px;">
             ➕ নতুন কমিটি তৈরি করুন
         </h3>
 
-        <form action="{{ route('admin.committees.store') }}" method="POST">
+        <form id="committeeForm" action="{{ route('admin.committees.store') }}" method="POST">
             @csrf
+            <input type="hidden" name="_method" id="committeeMethod" value="POST" disabled>
+            @if($errors->any())
+                <div class="alert alert-danger" style="margin-bottom: 14px;">@foreach($errors->all() as $e)<div>{{ $e }}</div>@endforeach</div>
+            @endif
 
             <div class="input-group" style="margin-bottom: 14px;">
                 <label class="input-label">কমিটির নাম (বাংলা) <span class="required">*</span></label>
@@ -145,8 +151,26 @@
             <button type="submit" class="btn btn-primary" style="width: 100%; justify-content: center;">
                 💾 কমিটি সংরক্ষণ করুন
             </button>
+            <button type="button" id="cancelEdit" class="btn btn-secondary" style="width: 100%; justify-content: center; margin-top: 8px; display: none;" onclick="location.reload()">
+                ✖ এডিট বাতিল
+            </button>
         </form>
     </div>
 
 </div>
+<script>
+function editCommittee(c) {
+    var f = document.getElementById('committeeForm');
+    f.action = c.url;
+    var m = document.getElementById('committeeMethod'); m.value = 'PUT'; m.disabled = false;
+    ['name_bn', 'name_en', 'committee_type', 'session_year', 'term_start', 'term_end', 'description'].forEach(function (k) {
+        f.elements[k].value = c[k] || '';
+    });
+    f.elements['is_active'].checked = !!c.is_active;
+    document.getElementById('committeeFormTitle').textContent = '✏️ কমিটি সম্পাদনা: ' + c.name_bn;
+    document.getElementById('cancelEdit').style.display = '';
+    f.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    f.elements['name_bn'].focus();
+}
+</script>
 @endsection
