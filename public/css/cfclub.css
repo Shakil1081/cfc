@@ -1037,3 +1037,20 @@ textarea.input-control {
 @media (max-width: 768px) {
   .navbar > .container { padding: 0 12px; }
 }
+
+
+/* ===== Pagination (Bootstrap-5 markup from Laravel, styled without Bootstrap) ===== */
+nav .d-flex.justify-content-between.flex-fill.d-sm-none { display: none !important; }
+nav .d-none.flex-sm-fill.d-sm-flex { display: flex !important; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; width: 100%; }
+nav .small.text-muted { font-size: 13px; color: var(--text-muted, #64748b); margin: 0; }
+nav .small.text-muted .fw-semibold { font-weight: 700; color: var(--text-dark, #0f172a); }
+.pagination { display: flex; flex-wrap: wrap; gap: 4px; list-style: none; padding: 0; margin: 0; }
+.pagination .page-item .page-link { display: inline-flex; align-items: center; justify-content: center; min-width: 36px; height: 36px; padding: 0 10px; border: 1px solid var(--border-color, #e2e8f0); border-radius: 8px; background: #fff; color: var(--text-dark, #0f172a); font-size: 14px; font-weight: 600; text-decoration: none; line-height: 1; transition: background .15s, border-color .15s; }
+.pagination .page-item .page-link:hover { background: #ecfdf5; border-color: var(--primary, #059669); color: var(--primary-dark, #047857); }
+.pagination .page-item.active .page-link { background: var(--primary, #059669); border-color: var(--primary, #059669); color: #fff; }
+.pagination .page-item.disabled .page-link { color: #94a3b8; background: #f8fafc; cursor: not-allowed; }
+.pagination svg { width: 16px; height: 16px; }
+@media (max-width: 600px) {
+  nav .d-none.flex-sm-fill.d-sm-flex { justify-content: center; }
+  nav .small.text-muted { width: 100%; text-align: center; }
+}
