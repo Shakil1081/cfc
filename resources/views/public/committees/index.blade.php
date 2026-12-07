@@ -69,7 +69,7 @@
                             <span class="badge badge-info" style="font-size: 12px; padding: 4px 10px; margin-bottom: 8px;">
                                 {{ $cm->designation_bn }}
                             </span>
-                            @if($cm->designation_en)
+                            @if($cm->designation_en && !\Illuminate\Support\Str::contains($cm->designation_bn, $cm->designation_en))
                                 <div style="font-size: 11px; color: var(--text-muted); margin-top: -4px; margin-bottom: 6px;">{{ $cm->designation_en }}</div>
                             @endif
 
