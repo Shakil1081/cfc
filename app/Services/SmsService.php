@@ -161,10 +161,7 @@ class SmsService
             if (\App\Models\SmsLog::where('target', 'Welcome: ' . $member->form_id)->where('sent', '>', 0)->exists()) {
                 return;
             }
-            $text = strtr((string) setting('sms_welcome_text', self::DEFAULT_WELCOME), [
-                '{name}' => $member->name_bn ?: $member->name_en,
-                '{form_id}' => $member->form_id,
-            ]);
+            $text = self::fillPlaceholders((string) setting('sms_welcome_text', self::DEFAULT_WELCOME), $member);
             $result = $this->send([$member->phone], $text);
             \App\Models\SmsLog::create([
                 'target' => 'Welcome: ' . $member->form_id,
@@ -199,5 +196,30 @@ class SmsService
         }
 
         return null;
+    }
+
+    /** Placeholders usable in messages (Bangla and English spellings). */
+    public const PLACEHOLDERS = ['{নাম}', '{name}', '{ফর্ম আইডি}', '{form_id}', '{মেম্বার আইডি}', '{member_id}'];
+
+    public static function hasPlaceholders(string $text): bool
+    {
+        foreach (self::PLACEHOLDERS as $p) {
+            if (str_contains($text, $p)) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    public static function fillPlaceholders(string $text, \App\Models\Member $m): string
+    {
+        $name = $m->name_bn ?: $m->name_en;
+
+        return strtr($text, [
+            '{নাম}' => $name, '{name}' => $name,
+            '{ফর্ম আইডি}' => $m->form_id, '{form_id}' => $m->form_id,
+            '{মেম্বার আইডি}' => $m->member_id ?? $m->form_id, '{member_id}' => $m->member_id ?? $m->form_id,
+        ]);
     }
 }

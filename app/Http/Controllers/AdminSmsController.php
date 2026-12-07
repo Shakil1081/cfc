@@ -120,9 +120,35 @@ class AdminSmsController extends Controller
             return back()->withInput()->with('error', 'এই গ্রুপে কোনো সঠিক মোবাইল নম্বর পাওয়া যায়নি।');
         }
 
-        @set_time_limit(300);
-        $result = $sms->send($numbers, $request->input('message'));
-        $this->log($label, $request->input('message'), count($numbers), $result);
+        @set_time_limit(600);
+        $message = $request->input('message');
+        $memberQuery = $this->recipients($request)[2] ?? null;
+
+        if (SmsService::hasPlaceholders($message)) {
+            if (!$memberQuery) {
+                return back()->withInput()->with('error', '{নাম} / {ফর্ম আইডি} শুধু সদস্য গ্রুপে কাজ করে (ইভেন্ট দাতা বা নিজে লেখা নম্বরে নয়)।');
+            }
+            // Personalised: one SMS per member with their own name / form ID
+            $result = ['sent' => 0, 'failed' => 0, 'response' => ''];
+            $seen = [];
+            foreach ($memberQuery->orderBy('id')->cursor() as $m) {
+                $num = SmsService::normalizeNumbers([$m->phone])[0] ?? null;
+                if (!$num || isset($seen[$num])) {
+                    continue;
+                }
+                $seen[$num] = true;
+                $r = $sms->send([$num], SmsService::fillPlaceholders($message, $m));
+                $result['sent'] += $r['sent'];
+                $result['failed'] += $r['failed'];
+                if ($r['failed']) {
+                    $result['response'] = $r['response'];
+                }
+            }
+            $this->log($label . ' (personalised)', $message, count($seen), $result);
+        } else {
+            $result = $sms->send($numbers, $message);
+            $this->log($label, $message, count($numbers), $result);
+        }
 
         return back()->with($result['failed'] ? 'error' : 'success',
             "মোট {$result['sent']} জনকে এসএমএস পাঠানো হয়েছে" . ($result['failed'] ? ", {$result['failed']}টি ব্যর্থ। " . (SmsService::explain($result['response']) ? 'কারণ: ' . SmsService::explain($result['response']) . ' ' : '') . "(গেটওয়ের উত্তর: {$result['response']})" : '।'));
@@ -176,7 +202,7 @@ class AdminSmsController extends Controller
                 return [[], ''];
         }
 
-        return [SmsService::normalizeNumbers($members->pluck('phone')), $label];
+        return [SmsService::normalizeNumbers((clone $members)->pluck('phone')), $label, $members];
     }
 
     protected function log(string $target, string $message, int $recipients, array $result): void

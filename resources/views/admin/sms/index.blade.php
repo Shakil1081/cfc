@@ -96,6 +96,12 @@
 
         <label class="sms-label">মেসেজ</label>
         <textarea name="message" id="smsMessage" rows="4" class="input-control" maxlength="1000" placeholder="যেমন: প্রিয় সদস্য, আগামী শুক্রবার সকাল ৭টায় ক্লাবের বার্ষিক দৌড় প্রতিযোগিতা। - CF Club" required>{{ old('message') }}</textarea>
+        <div class="sms-hint" style="margin-top: 6px; display: flex; gap: 6px; flex-wrap: wrap; align-items: center;">
+            প্রত্যেকের নিজের তথ্য বসাতে চাপ দিন:
+            @foreach(['{নাম}', '{ফর্ম আইডি}', '{মেম্বার আইডি}'] as $ph)
+                <button type="button" class="btn btn-outline btn-sm" style="padding: 2px 8px; font-size: 12px;" onclick="insertPh('{{ $ph }}')">{{ $ph }}</button>
+            @endforeach
+        </div>
         <div class="sms-hint" style="margin-top: 4px;">
             <span id="smsChars">0</span> অক্ষর • <strong id="smsParts">0</strong> এসএমএস প্রতি জন
             (বাংলা: ৭০ অক্ষর/এসএমএস, ইংরেজি: ১৬০ অক্ষর/এসএমএস)
@@ -282,6 +288,14 @@
         document.getElementById('smsChars').textContent = len;
         document.getElementById('smsParts').textContent = len === 0 ? 0 : (len <= single ? 1 : Math.ceil(len / multi));
     }
+
+    // Insert a placeholder at the cursor
+    window.insertPh = function (ph) {
+        const st = msg.selectionStart ?? msg.value.length, en = msg.selectionEnd ?? msg.value.length;
+        msg.value = msg.value.slice(0, st) + ph + msg.value.slice(en);
+        msg.focus(); msg.selectionStart = msg.selectionEnd = st + ph.length;
+        updateParts();
+    };
 
     // Welcome SMS counter
     const wt = document.getElementById('welcomeText');
