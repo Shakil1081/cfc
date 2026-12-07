@@ -91,8 +91,8 @@
                     </div>
                 @endif
                 <div class="brand-text">
-                    <h1>{{ setting('site_name_en', 'CF CLUB') }}</h1>
-                    <span>{{ setting('site_name_bn', 'চন্দ্রিমা ফিটনেস ক্লাব') }} • DHAKA</span>
+                    <h1 style="letter-spacing: 0; line-height: 1.3;">{{ setting('site_name_bn', 'চন্দ্রিমা ফিটনেস ক্লাব') }}</h1>
+                    <span>{{ setting('site_name_en', 'CF Club') }} • ঢাকা</span>
                 </div>
             </a>
 
