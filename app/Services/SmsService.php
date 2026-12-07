@@ -104,6 +104,10 @@ class SmsService
         }
 
         parse_str((string) setting('sms_extra_params', ''), $extra);
+        // BulkSMSBD rejects requests without type=text (error 1003)
+        if (str_contains((string) setting('sms_api_url'), 'bulksmsbd') && !isset($extra['type'])) {
+            $extra['type'] = 'text';
+        }
         $successText = (string) setting('sms_success_text', '');
 
         foreach (array_chunk($numbers, $batchSize) as $batch) {
@@ -174,5 +178,26 @@ class SmsService
         } catch (\Throwable $e) {
             report($e);
         }
+    }
+
+    /**
+     * Turn a gateway reply into a short Bangla hint for common problems.
+     */
+    public static function explain(string $response): ?string
+    {
+        $hints = [
+            '1003' => 'সব তথ্য দেওয়া হয়নি — Sender ID খালি আছে কিনা দেখুন (BulkSMSBD-তে Sender ID বাধ্যতামূলক)।',
+            '1002' => 'Sender ID ভুল বা অনুমোদিত নয় — প্রোভাইডারের প্যানেলে অনুমোদিত Sender ID দিন।',
+            '1001' => 'নম্বরটি সঠিক নয়।',
+            '1005' => 'API Key ভুল — প্রোভাইডারের প্যানেল থেকে সঠিক API Key কপি করে দিন।',
+            '1007' => 'ব্যালেন্স শেষ — প্রোভাইডারের অ্যাকাউন্টে টাকা রিচার্জ করুন।',
+            '1011' => 'আইপি অনুমোদিত নয় — প্রোভাইডারের প্যানেলে সার্ভারের IP হোয়াইটলিস্ট করুন।',
+            '1032' => 'আইপি অনুমোদিত নয় — প্রোভাইডারের প্যানেলে সার্ভারের IP হোয়াইটলিস্ট করুন।',
+        ];
+        if (preg_match('/"response_code"\s*:\s*(\d+)/', $response, $m) && isset($hints[$m[1]])) {
+            return $hints[$m[1]];
+        }
+
+        return null;
     }
 }

@@ -79,12 +79,19 @@ class AdminSmsController extends Controller
             'test_number.regex' => 'সঠিক মোবাইল নম্বর দিন।',
         ]);
 
-        $message = 'CF Club: SMS gateway test. এসএমএস গেটওয়ে সঠিকভাবে কাজ করছে।';
+        if (!setting('sms_sender_id') && str_contains((string) setting('sms_api_url'), 'bulksmsbd')) {
+            return back()->with('error', 'Sender ID খালি আছে। BulkSMSBD-তে Sender ID বাধ্যতামূলক — "গেটওয়ে সেটআপ"-এ Sender ID দিয়ে সংরক্ষণ করুন, তারপর আবার টেস্ট করুন।');
+        }
+
+        $message = 'চন্দ্রিমা ফিটনেস ক্লাব: এসএমএস গেটওয়ে সঠিকভাবে কাজ করছে।';
         $result = $sms->send([$request->input('test_number')], $message);
         $this->log('Test', $message, 1, $result);
 
+        $hint = SmsService::explain($result['response']);
+
         return back()->with($result['sent'] ? 'success' : 'error',
-            $result['sent'] ? 'টেস্ট এসএমএস পাঠানো হয়েছে।' : 'টেস্ট এসএমএস পাঠানো যায়নি। গেটওয়ের উত্তর: ' . $result['response']);
+            $result['sent'] ? 'টেস্ট এসএমএস পাঠানো হয়েছে।'
+                : 'টেস্ট এসএমএস পাঠানো যায়নি। ' . ($hint ? "কারণ: {$hint} " : '') . '(গেটওয়ের উত্তর: ' . $result['response'] . ')');
     }
 
     /** Count recipients for the chosen group (used by the page before sending). */
@@ -118,7 +125,7 @@ class AdminSmsController extends Controller
         $this->log($label, $request->input('message'), count($numbers), $result);
 
         return back()->with($result['failed'] ? 'error' : 'success',
-            "মোট {$result['sent']} জনকে এসএমএস পাঠানো হয়েছে" . ($result['failed'] ? ", {$result['failed']}টি ব্যর্থ। গেটওয়ের উত্তর: {$result['response']}" : '।'));
+            "মোট {$result['sent']} জনকে এসএমএস পাঠানো হয়েছে" . ($result['failed'] ? ", {$result['failed']}টি ব্যর্থ। " . (SmsService::explain($result['response']) ? 'কারণ: ' . SmsService::explain($result['response']) . ' ' : '') . "(গেটওয়ের উত্তর: {$result['response']})" : '।'));
     }
 
     /** @return array{0: string[], 1: string} normalized numbers and a readable label */

@@ -156,8 +156,9 @@
                 <div class="sms-hint">এনক্রিপ্ট করে রাখা হয়, কখনো দেখানো হয় না।</div>
             </div>
             <div>
-                <label class="sms-label">Sender ID / Masking</label>
-                <input type="text" name="sms_sender_id" class="input-control" value="{{ setting('sms_sender_id') }}" placeholder="যেমন: CF Club বা 8809XXXXXXXXX">
+                <label class="sms-label">Sender ID / Masking <span style="color:#dc2626;">*</span></label>
+                <input type="text" name="sms_sender_id" class="input-control" value="{{ setting('sms_sender_id') }}" placeholder="যেমন: 8809XXXXXXXXX">
+                <div class="sms-hint">প্রোভাইডারের প্যানেলে দেওয়া Sender ID হুবহু লিখুন (BulkSMSBD-তে বাধ্যতামূলক)।</div>
             </div>
         </div>
 
