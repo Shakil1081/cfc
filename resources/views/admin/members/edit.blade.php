@@ -116,7 +116,16 @@
             <div class="col-4">
                 <div class="input-group">
                     <label class="input-label">পেশা</label>
-                    <input type="text" name="occupation" class="input-control" value="{{ old('occupation', $member->occupation) }}">
+                    @php
+                        $profList = ['শিক্ষার্থী (Student)', 'চাকরিজীবী (Job)', 'ব্যবসায়ী (Business)', 'ডাক্তার (Doctor)', 'ইঞ্জিনিয়ার (Engineer)', 'শিক্ষক (Teacher)', 'গৃহিণী (Homemaker)', 'অবসরপ্রাপ্ত (Retired)'];
+                        $curOcc = old('occupation', $member->occupation);
+                    @endphp
+                    <input type="text" name="occupation" class="input-control" list="occupationList" value="{{ $curOcc }}" placeholder="তালিকা থেকে বাছুন বা লিখুন">
+                    <datalist id="occupationList">
+                        @foreach($profList as $p)
+                            <option value="{{ $p }}">
+                        @endforeach
+                    </datalist>
                 </div>
             </div>
 
