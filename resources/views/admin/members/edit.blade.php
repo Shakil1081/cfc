@@ -243,6 +243,8 @@
                 <div class="input-group">
                     <label class="input-label">মেম্বার আইডি (Member ID)</label>
                     <input type="text" name="member_id" class="input-control" value="{{ old('member_id', $member->member_id) }}" placeholder="e.g. CFC-PERM-1001">
+                    <span class="input-help">পরিবর্তন করা যাবে; একই আইডি দুইজনের হতে পারবে না। আইডি কার্ডও নতুন আইডিতে হবে।</span>
+                    @error('member_id')<span style="color:#dc2626;font-size:12.5px;">{{ $message === 'The member id has already been taken.' ? 'এই মেম্বার আইডি অন্য সদস্যের আছে।' : $message }}</span>@enderror
                 </div>
             </div>
 

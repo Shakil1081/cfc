@@ -140,7 +140,7 @@ class AdminController extends Controller
             'paid_amount' => 'nullable|numeric|min:0',
             'paid_amount_words' => 'nullable|string|max:255',
             'status' => 'required|in:pending,verified,id_card_issued,rejected',
-            'member_id' => 'nullable|string|max:50',
+            'member_id' => ['nullable', 'string', 'max:50', 'regex:/^[A-Za-z0-9\-]+$/', \Illuminate\Validation\Rule::unique('members', 'member_id')->ignore($member->id)],
             'receipt_no' => 'nullable|string|max:50',
             'approved_by' => 'nullable|string|max:255',
             'admin_notes' => 'nullable|string',
