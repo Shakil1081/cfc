@@ -29,7 +29,6 @@
     <meta name="keywords" content="{{ setting('meta_keywords', 'CF Club, চন্দ্রিমা ফিটনেস ক্লাব, ফিটনেস ক্লাব ঢাকা, মোহাম্মদপুর, রানিং ক্লাব, সকালের ব্যায়াম') }}">
     <meta name="author" content="{{ setting('meta_author', 'CF Club Executive Committee') }}">
     <meta name="robots" content="{{ $robots }}">
-    <meta name="theme-color" content="#059669">
     <link rel="canonical" href="{{ $canonical }}">
 
     <!-- Open Graph (Facebook, WhatsApp, Messenger, LinkedIn) -->
@@ -62,10 +61,8 @@
         <meta name="twitter:image" content="{{ $metaImage }}">
     @endif
 
-    <!-- Dynamic Favicon -->
-    @if(setting('site_favicon'))
-        <link rel="icon" type="image/x-icon" href="{{ storage_asset(setting('site_favicon')) }}">
-    @endif
+    <!-- Favicon -->
+    @include('partials.favicon')
 
     <link rel="stylesheet" href="{{ asset('css/cfclub.css') }}?v={{ time() }}">
     @yield('styles')

@@ -6,6 +6,7 @@
     <title>@yield('title', 'অ্যাডমিন প্যানেল - CF Club')</title>
     <link rel="stylesheet" href="{{ asset('css/cfclub.css') }}?v={{ time() }}">
     @yield('styles')
+    @include('partials.favicon')
 </head>
 <body>
 

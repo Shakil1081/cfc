@@ -40,6 +40,7 @@
         .btn-danger { background: #dc2626; color: #fff; }
         .btn-outline { background: #fff; border: 1px solid var(--border); color: var(--text-dark); }
     </style>
+  @include('partials.favicon')
 </head>
 <body>
 

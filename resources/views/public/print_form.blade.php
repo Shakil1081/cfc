@@ -313,6 +313,7 @@
       text-decoration: none;
     }
   </style>
+  @include('partials.favicon')
 </head>
 <body>
 
