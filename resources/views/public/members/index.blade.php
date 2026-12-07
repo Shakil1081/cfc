@@ -7,8 +7,27 @@
 
 @section('content')
 <style>
-.dir-stats{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:14px;}
-.dir-stats span{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.25);padding:6px 14px;border-radius:50px;font-size:13px;font-weight:700;color:#fff;}
+.dir-stats{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:16px;}
+.dir-stats .st{background:rgba(255,255,255,.13);border:1px solid rgba(255,255,255,.25);padding:10px 16px;border-radius:14px;color:#fff;min-width:104px;text-align:center;}
+.dir-stats .st b{display:block;font-size:24px;font-weight:800;line-height:1.1;}
+.dir-stats .st small{font-size:12.5px;opacity:.9;font-weight:600;}
+.hero-cta{display:inline-flex;align-items:center;gap:8px;margin-top:18px;background:#fbbf24;color:#1f2937;font-weight:800;padding:12px 24px;border-radius:50px;text-decoration:none;box-shadow:0 6px 18px rgba(0,0,0,.25);font-size:15.5px;}
+.hero-cta:hover{background:#f59e0b;color:#111;}
+.why-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:24px;}
+@media (max-width:900px){.why-grid{grid-template-columns:repeat(2,1fr);}}
+.why{background:#fff;border:1px solid var(--border-color);border-radius:14px;padding:16px 14px;box-shadow:0 1px 3px rgba(0,0,0,.05);}
+.why .ic{font-size:28px;}
+.why h4{font-size:15px;margin:6px 0 4px;color:var(--primary-dark);}
+.why p{font-size:12.8px;color:var(--text-muted);margin:0;line-height:1.5;}
+.why a{color:var(--primary);font-weight:700;font-size:12.8px;}
+.new-wrap{background:linear-gradient(135deg,#ecfdf5,#fefce8);border:1px solid #a7f3d0;border-radius:16px;padding:16px 18px;margin-bottom:24px;}
+.new-wrap h3{font-size:17px;color:var(--primary-dark);margin:0 0 12px;}
+.new-row{display:flex;gap:14px;overflow-x:auto;padding-bottom:6px;scroll-snap-type:x mandatory;}
+.new-m{flex:0 0 96px;text-align:center;scroll-snap-align:start;}
+.new-m img,.new-m .ini{width:72px;height:72px;border-radius:50%;object-fit:cover;border:3px solid #fff;box-shadow:0 0 0 2px var(--primary);display:block;margin:0 auto 6px;background:#f1f5f9;}
+.new-m .ini{display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:800;color:#fff;background:linear-gradient(135deg,#059669,#047857);}
+.new-m .nm{font-size:12.5px;font-weight:700;color:var(--text-dark);line-height:1.3;}
+.new-m .wl{font-size:11px;color:#b45309;font-weight:700;}
 .dir-filter{display:flex;gap:10px;flex-wrap:wrap;align-items:center;}
 .dir-filter .input-control{margin:0;}
 .dir-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;}
@@ -37,15 +56,49 @@
         <h1 class="hero-title" style="font-size: 30px;">সদস্য তালিকা</h1>
         <p class="hero-subtitle">{{ setting('site_name_bn', 'চন্দ্রিমা ফিটনেস ক্লাব') }}-এর অনুমোদিত স্থায়ী সদস্যবৃন্দ</p>
         <div class="dir-stats">
-            <span>মোট সদস্য: {{ $totals['all'] }} জন</span>
-            <span>সকাল: {{ $totals['morning'] }}</span>
-            <span>মহিলা: {{ $totals['ladies'] }}</span>
-            <span>বিকাল: {{ $totals['evening'] }}</span>
+            <div class="st"><b class="cnt" data-n="{{ $totals['all'] }}">{{ $totals['all'] }}</b><small>👥 মোট সদস্য</small></div>
+            <div class="st"><b class="cnt" data-n="{{ $totals['morning'] }}">{{ $totals['morning'] }}</b><small>🌅 সকাল শিফট</small></div>
+            <div class="st"><b class="cnt" data-n="{{ $totals['ladies'] }}">{{ $totals['ladies'] }}</b><small>👩 মহিলা শিফট</small></div>
+            <div class="st"><b class="cnt" data-n="{{ $totals['evening'] }}">{{ $totals['evening'] }}</b><small>🌇 বিকাল শিফট</small></div>
+            @if($totals['partners'] > 0)
+                <div class="st"><b class="cnt" data-n="{{ $totals['partners'] }}">{{ $totals['partners'] }}</b><small>🎁 ছাড় সুবিধা</small></div>
+            @endif
         </div>
+        <a href="{{ route('register') }}" class="hero-cta">✍️ এখনই ফ্রি নিবন্ধন করুন →</a>
     </div>
 </section>
 
 <div class="container" style="margin-top: 24px; margin-bottom: 60px;">
+
+    @if(!request()->hasAny(['q', 'shift', 'blood', 'page']))
+    <!-- Why join -->
+    <div class="why-grid">
+        <div class="why"><div class="ic">🆓</div><h4>সম্পূর্ণ ফ্রি নিবন্ধন</h4><p>কোনো ফি নেই — ২ মিনিটে অনলাইনে ফরম পূরণ করুন।</p></div>
+        <div class="why"><div class="ic">🎁</div><h4>সদস্য ছাড় সুবিধা</h4><p>হাসপাতাল ও প্রতিষ্ঠানে সদস্যদের জন্য বিশেষ ছাড়। <a href="{{ route('benefits') }}">দেখুন →</a></p></div>
+        <div class="why"><div class="ic">🏃</div><h4>নিয়মিত ইভেন্ট</h4><p>দৌড়, ফিটনেস ক্যাম্প ও সামাজিক আয়োজনে অংশ নিন। <a href="{{ route('events.index') }}">ইভেন্ট →</a></p></div>
+        <div class="why"><div class="ic">🤝</div><h4>বন্ধুত্বপূর্ণ কমিউনিটি</h4><p>সকাল, বিকাল ও মহিলা শিফটে একসাথে সুস্থ থাকুন।</p></div>
+    </div>
+
+    @if($newest->isNotEmpty())
+    <!-- Newest members -->
+    <div class="new-wrap">
+        <h3>🎉 নতুন যোগ দিয়েছেন — স্বাগতম!</h3>
+        <div class="new-row">
+            @foreach($newest as $n)
+                <div class="new-m">
+                    @if($n->photo_path)
+                        <img src="{{ storage_asset($n->photo_path) }}" alt="{{ $n->name_bn }}" loading="lazy">
+                    @else
+                        <div class="ini">{{ mb_substr($n->name_bn ?: $n->name_en, 0, 1) }}</div>
+                    @endif
+                    <div class="nm">{{ $n->name_bn ?: $n->name_en }}</div>
+                    <div class="wl">স্বাগতম 👋</div>
+                </div>
+            @endforeach
+        </div>
+    </div>
+    @endif
+    @endif
 
     <!-- Search & filters -->
     <div class="form-card" style="margin-top: 0; margin-bottom: 20px; padding: 16px 18px;">
@@ -126,4 +179,22 @@
         <a href="{{ route('register') }}" class="btn btn-primary">সদস্যপদের জন্য আবেদন করুন →</a>
     </div>
 </div>
+<script>
+// Count-up animation for the hero numbers
+(function () {
+    var els = document.querySelectorAll('.dir-stats .cnt');
+    els.forEach(function (el) {
+        var n = parseInt(el.dataset.n, 10) || 0, t0 = null;
+        if (n < 2) return;
+        el.textContent = '0';
+        function step(ts) {
+            t0 = t0 || ts;
+            var p = Math.min((ts - t0) / 1200, 1);
+            el.textContent = Math.round(n * (1 - Math.pow(1 - p, 3)));
+            if (p < 1) requestAnimationFrame(step);
+        }
+        requestAnimationFrame(step);
+    });
+})();
+</script>
 @endsection

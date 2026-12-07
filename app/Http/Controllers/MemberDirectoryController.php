@@ -43,6 +43,13 @@ class MemberDirectoryController extends Controller
             'evening' => (clone $base)->where('shift', 'evening')->count(),
         ];
 
-        return view('public.members.index', compact('members', 'totals'));
+        // Newest approved members for the welcome strip (only on the unfiltered first page)
+        $newest = $request->hasAny(['q', 'shift', 'blood']) || $members->currentPage() > 1 ? collect()
+            : (clone $base)->orderByDesc('approved_at')->orderByDesc('id')->limit(8)->get(['id', 'name_bn', 'name_en', 'photo_path', 'approved_at']);
+
+        $totals['partners'] = \App\Models\Partner::forDisplay()->count();
+        $totals['events'] = rescue(fn () => \App\Models\Event::count(), 0, false);
+
+        return view('public.members.index', compact('members', 'totals', 'newest'));
     }
 }
