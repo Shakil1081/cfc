@@ -165,6 +165,8 @@ function checkMemberRegistration() {
         .then(res => res.json())
         .then(data => {
             if (data.found) {
+                const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+                ['name_bn','name_en','member_id','phone'].forEach(k => data.member[k] = esc(data.member[k]));
                 warnBox.style.display = 'none';
                 statusBox.innerHTML = `
                     <div style="background: #ecfdf5; border: 1.5px solid #a7f3d0; border-radius: var(--radius-md); padding: 14px; display: flex; align-items: center; gap: 14px;">

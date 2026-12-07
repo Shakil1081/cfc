@@ -195,12 +195,6 @@ function lookupMemberInfo() {
                 if (!document.getElementById('inputName').value) {
                     document.getElementById('inputName').value = data.member.name_bn;
                 }
-                if (!document.getElementById('inputPhone').value) {
-                    document.getElementById('inputPhone').value = data.member.phone;
-                }
-                if (data.member.email && !document.getElementById('inputEmail').value) {
-                    document.getElementById('inputEmail').value = data.member.email;
-                }
             } else {
                 successBox.style.display = 'none';
                 alert('প্রদত্ত মেম্বার আইডি বা নম্বরে কোনো সদস্য পাওয়া যায়নি। তবে আপনি সাধারণ অভিযোগকারী হিসেবে ফর্মটি পূরণ করে জমা দিতে পারবেন।');
