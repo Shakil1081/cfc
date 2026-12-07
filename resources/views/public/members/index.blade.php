@@ -63,6 +63,8 @@
 .mm-box .dir-id{font-size:14px;padding:4px 12px;margin-top:12px;}
 .mm-box .dir-tags{font-size:14px;margin-top:12px;}
 .mm-box .dir-tags span{padding:4px 12px;}
+.dir-desig{display:inline-block;margin-top:6px;background:#fef3c7;color:#92400e;border:1px solid #fcd34d;font-size:11.5px;font-weight:700;padding:3px 10px;border-radius:20px;}
+.mm-box .dir-desig{font-size:14px;padding:5px 14px;}
 .mm-since{margin-top:12px;color:var(--text-muted);font-size:13.5px;font-weight:600;}
 .mm-club{margin-top:14px;font-size:13px;color:var(--primary-dark);font-weight:700;}
 .mm-x{position:absolute;top:10px;right:12px;width:36px;height:36px;border-radius:50%;border:none;background:rgba(255,255,255,.9);font-size:20px;cursor:pointer;line-height:1;}
@@ -161,6 +163,9 @@
                     @endif
                     <div class="dir-name">{{ $m->name_bn }}</div>
                     <div class="dir-name-en">{{ $m->name_en }}</div>
+                    @foreach($designations[$m->id] ?? [] as $d)
+                        <div class="dir-desig">⭐ {{ $d }}</div>
+                    @endforeach
                     @if($m->member_id)
                         <div class="dir-id">{{ $m->member_id }}</div>
                     @endif

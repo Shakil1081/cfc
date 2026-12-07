@@ -50,6 +50,15 @@ class MemberDirectoryController extends Controller
         $totals['partners'] = \App\Models\Partner::forDisplay()->count();
         $totals['events'] = rescue(fn () => \App\Models\Event::count(), 0, false);
 
-        return view('public.members.index', compact('members', 'totals', 'newest'));
+        // Committee designations (active committees only) for the members on this page
+        $designations = rescue(fn () => \App\Models\CommitteeMember::query()
+            ->whereIn('member_id', $members->pluck('id'))
+            ->whereHas('committee', fn ($c) => $c->where('is_active', true))
+            ->orderBy('rank_order')
+            ->get(['member_id', 'designation_bn'])
+            ->groupBy('member_id')
+            ->map(fn ($rows) => $rows->pluck('designation_bn')->unique()->values()), collect(), false);
+
+        return view('public.members.index', compact('members', 'totals', 'newest', 'designations'));
     }
 }
