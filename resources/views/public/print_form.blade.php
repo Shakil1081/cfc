@@ -552,6 +552,10 @@
 
   <!-- PDF download: renders the form exactly as shown (Bangla text included) onto A4 pages -->
   <script src="https://cdn.jsdelivr.net/npm/html2pdf.js@0.10.1/dist/html2pdf.bundle.min.js"></script>
+  <style>
+    /* html2canvas draws letter-spaced text glyph by glyph, which breaks Bangla conjuncts (যুক্তাক্ষর) */
+    .pdf-mode, .pdf-mode * { letter-spacing: normal !important; word-spacing: normal !important; font-variant-ligatures: normal !important; }
+  </style>
   <script>
   function downloadPdf() {
     const btn = document.getElementById('pdfBtn');
