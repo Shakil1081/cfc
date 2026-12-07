@@ -74,9 +74,17 @@ class AdminCommitteeController extends Controller
             'member_id' => 'required|exists:members,id',
             'designation_bn' => 'required|string|max:255',
             'designation_en' => 'nullable|string|max:255',
-            'rank_order' => 'required|integer',
+            'rank_order' => 'nullable|integer',
             'remarks' => 'nullable|string|max:255',
+        ], [
+            'member_id.required' => 'তালিকা থেকে একজন সদস্য নির্বাচন করুন।',
         ]);
+
+        if (empty($validated['designation_en']) && preg_match('/\(([^)]+)\)/u', $validated['designation_bn'], $m)) {
+            $validated['designation_en'] = trim($m[1]);
+        }
+        $validated['rank_order'] = $validated['rank_order']
+            ?? ((int) CommitteeMember::where('committee_id', $committee->id)->max('rank_order') + 1);
 
         CommitteeMember::updateOrCreate(
             [

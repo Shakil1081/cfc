@@ -97,25 +97,28 @@
 
         <form action="{{ route('admin.committees.members.add', $committee->id) }}" method="POST">
             @csrf
+            @if($errors->any())
+                <div class="alert alert-danger" style="margin-bottom: 14px;">@foreach($errors->all() as $e)<div>{{ $e }}</div>@endforeach</div>
+            @endif
 
-            <!-- Member Dropdown from Database -->
+            <!-- 1. Pick an existing member (searchable) -->
             <div class="input-group" style="margin-bottom: 14px;">
-                <label class="input-label">ক্লাব সদস্য নির্বাচন করুন <span class="required">*</span></label>
-                <select name="member_id" class="input-control" required>
-                    <option value="">নিবন্ধিত সদস্য নির্বাচন করুন</option>
+                <label class="input-label">১. সদস্য খুঁজুন ও নির্বাচন করুন <span class="required">*</span></label>
+                <input type="text" id="memberSearch" class="input-control" list="memberOptions" autocomplete="off"
+                       placeholder="নাম, আইডি বা মোবাইল নম্বর লিখুন..." required>
+                <datalist id="memberOptions">
                     @foreach($availableMembers as $m)
-                        <option value="{{ $m->id }}">
-                            {{ $m->name_bn }} ({{ $m->name_en }}) — {{ $m->member_id ?? $m->form_id }} [{{ $m->phone }}]
-                        </option>
+                        <option data-id="{{ $m->id }}" value="{{ $m->name_bn }} ({{ $m->name_en }}) — {{ $m->member_id ?? $m->form_id }} — {{ $m->phone }}"></option>
                     @endforeach
-                </select>
-                <span class="input-help">শুধুমাত্র রেজিস্টার্ড মেম্বারদের কমিটিতে যুক্ত করা যাবে</span>
+                </datalist>
+                <input type="hidden" name="member_id" id="memberId" value="{{ old('member_id') }}">
+                <span class="input-help" id="memberPicked">তালিকা থেকে একজন সদস্য বেছে নিন ({{ $availableMembers->count() }} জন)</span>
             </div>
 
-            <!-- Designation (Bangla) -->
+            <!-- 2. Designation -->
             <div class="input-group" style="margin-bottom: 14px;">
-                <label class="input-label">পদবী (বাংলা) <span class="required">*</span></label>
-                <input type="text" name="designation_bn" class="input-control" list="adminDesignationList" placeholder="যেমন: সভাপতি / সাধারণ সম্পাদক" required>
+                <label class="input-label">২. পদবী <span class="required">*</span></label>
+                <input type="text" name="designation_bn" id="designationBn" class="input-control" list="adminDesignationList" placeholder="যেমন: সভাপতি / সাধারণ সম্পাদক" required>
                 <datalist id="adminDesignationList">
                     <option value="সভাপতি (President)">
                     <option value="সহ-সভাপতি (Vice President)">
@@ -123,32 +126,31 @@
                     <option value="যুগ্ম-সাধারণ সম্পাদক (Joint Secretary)">
                     <option value="কোষাধ্যক্ষ (Treasurer)">
                     <option value="সাংগঠনিক সম্পাদক (Organizing Secretary)">
-                    <option value="ক্রীড়া ও ফিটনেস সম্পাদক (Sports & Fitness Secretary)">
+                    <option value="ক্রীড়া ও ফিটনেস সম্পাদক (Sports & Fitness Secretary)">
                     <option value="দপ্তর ও প্রচার সম্পাদক (Office & Media Secretary)">
                     <option value="মাঠ ও সরঞ্জাম রক্ষণাবেক্ষণ সম্পাদক (Ground Secretary)">
                     <option value="কার্যকরী সদস্য (Executive Member)">
                     <option value="উপদেষ্টা (Advisor)">
                 </datalist>
+                <span class="input-help">তালিকা থেকে বাছুন অথবা নিজে লিখুন</span>
             </div>
 
-            <!-- Designation (English) -->
-            <div class="input-group" style="margin-bottom: 14px;">
-                <label class="input-label">Designation (English)</label>
-                <input type="text" name="designation_en" class="input-control" placeholder="e.g. President / General Secretary">
-            </div>
-
-            <!-- Rank Order -->
-            <div class="input-group" style="margin-bottom: 14px;">
-                <label class="input-label">ক্রম / Rank Order <span class="required">*</span></label>
-                <input type="number" name="rank_order" class="input-control" value="{{ ($committee->members->count() + 1) }}" required>
-                <span class="input-help">১ = সভাপতি, ২ = সহ-সভাপতি, ৩ = সাধারণ সম্পাদক ইত্যাদি</span>
-            </div>
-
-            <!-- Remarks -->
-            <div class="input-group" style="margin-bottom: 20px;">
-                <label class="input-label">মন্তব্য / বিশেষ দায়িত্ব (ঐচ্ছিক)</label>
-                <input type="text" name="remarks" class="input-control" placeholder="যেমন: সকাল শিফট তদারকি">
-            </div>
+            <details style="margin-bottom: 18px;">
+                <summary style="cursor: pointer; color: var(--text-muted); font-size: 13px;">আরও অপশন (ঐচ্ছিক)</summary>
+                <div class="input-group" style="margin: 12px 0;">
+                    <label class="input-label">Designation (English)</label>
+                    <input type="text" name="designation_en" id="designationEn" class="input-control" placeholder="খালি রাখলে বন্ধনীর ইংরেজি অংশ নেওয়া হবে">
+                </div>
+                <div class="input-group" style="margin-bottom: 12px;">
+                    <label class="input-label">ক্রম / Rank Order</label>
+                    <input type="number" name="rank_order" class="input-control" value="{{ ($committee->members->count() + 1) }}">
+                    <span class="input-help">১ = সভাপতি, ২ = সহ-সভাপতি ... (খালি রাখলে শেষে যুক্ত হবে)</span>
+                </div>
+                <div class="input-group">
+                    <label class="input-label">মন্তব্য / বিশেষ দায়িত্ব</label>
+                    <input type="text" name="remarks" class="input-control" placeholder="যেমন: সকাল শিফট তদারকি">
+                </div>
+            </details>
 
             <button type="submit" class="btn btn-primary" style="width: 100%; justify-content: center;">
                 ➕ সদস্য ও পদবী সংরক্ষণ করুন
@@ -157,4 +159,23 @@
     </div>
 
 </div>
+<script>
+(function () {
+    var search = document.getElementById('memberSearch'), hidden = document.getElementById('memberId'),
+        help = document.getElementById('memberPicked'), opts = document.querySelectorAll('#memberOptions option');
+    function pick() {
+        hidden.value = '';
+        opts.forEach(function (o) { if (o.value === search.value) hidden.value = o.dataset.id; });
+        search.setCustomValidity(hidden.value ? '' : 'তালিকা থেকে একজন সদস্য বেছে নিন');
+        help.textContent = hidden.value ? '✅ নির্বাচিত: ' + search.value : 'তালিকা থেকে একজন সদস্য বেছে নিন';
+    }
+    search.addEventListener('input', pick); search.addEventListener('change', pick);
+    // English designation = text inside ( ) of the chosen Bangla designation, if left empty
+    var bn = document.getElementById('designationBn'), en = document.getElementById('designationEn');
+    bn.addEventListener('change', function () {
+        var m = bn.value.match(/\(([^)]+)\)/);
+        if (m && !en.value) en.value = m[1];
+    });
+})();
+</script>
 @endsection
