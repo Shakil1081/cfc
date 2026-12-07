@@ -45,9 +45,9 @@ Route::get('/print-form/{form_id}', [MemberRegistrationController::class, 'print
 Route::get('/id-card/{id}', [MemberRegistrationController::class, 'idCard'])->name('id.card');
 
 // Public Committee Roster & Separate Committee Application Form (Strictly for Registered Members)
-Route::get('/committees', [CommitteeController::class, 'index'])->name('committees.index');
+Route::get('/committees', [CommitteeController::class, 'index'])->middleware(['noscrape', 'throttle:30,1'])->name('committees.index');
 Route::get('/benefits', [\App\Http\Controllers\PartnerController::class, 'index'])->name('benefits');
-Route::get('/members', [\App\Http\Controllers\MemberDirectoryController::class, 'index'])->name('members.directory');
+Route::get('/members', [\App\Http\Controllers\MemberDirectoryController::class, 'index'])->middleware(['noscrape', 'throttle:30,1'])->name('members.directory');
 Route::get('/committee/apply', [CommitteeController::class, 'createApplication'])->name('committee.apply');
 Route::post('/committee/apply', [CommitteeController::class, 'storeApplication'])->middleware('throttle:5,10')->name('committee.apply.store');
 Route::get('/committee/lookup-member', [CommitteeController::class, 'lookupMember'])->middleware('throttle:15,1')->name('committee.lookup.member');
@@ -190,5 +190,5 @@ $serveFileHandler = function ($path) {
     ]);
 };
 
-Route::get('/media/{path}', $serveFileHandler)->where('path', '.*')->name('media.file');
-Route::get('/storage/{path}', $serveFileHandler)->where('path', '.*')->name('storage.fallback');
+Route::get('/media/{path}', $serveFileHandler)->where('path', '.*')->middleware(['noscrape', 'throttle:150,1'])->name('media.file');
+Route::get('/storage/{path}', $serveFileHandler)->where('path', '.*')->middleware(['noscrape', 'throttle:150,1'])->name('storage.fallback');

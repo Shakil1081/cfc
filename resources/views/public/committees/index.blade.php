@@ -3,6 +3,8 @@
 @section('title', 'কমিটি ও কার্যনির্বাহী পরিষদ - চন্দ্রিমা ফিটনেস ক্লাব')
 @section('meta_description', 'চন্দ্রিমা ফিটনেস ক্লাব (CF Club)-এর কার্যনির্বাহী কমিটি ও পরিষদের সদস্যদের তালিকা।')
 
+@section('robots', 'noindex, nofollow')
+
 @section('content')
 <!-- Hero Header -->
 <section class="hero-banner" style="padding: 28px 0 34px 0;">

@@ -3,6 +3,8 @@
 @section('title', 'সদস্য তালিকা - ' . setting('site_name_bn', 'চন্দ্রিমা ফিটনেস ক্লাব'))
 @section('meta_description', setting('site_name_bn', 'চন্দ্রিমা ফিটনেস ক্লাব') . '-এর অনুমোদিত স্থায়ী সদস্যদের তালিকা — সকাল, বিকাল ও মহিলা শিফট।')
 
+@section('robots', 'noindex, nofollow')
+
 @section('content')
 <style>
 .dir-stats{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:14px;}

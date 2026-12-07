@@ -1,2 +1,22 @@
 User-agent: *
-Disallow:
+Disallow: /members
+Disallow: /committees
+Disallow: /media/
+Disallow: /storage/
+Disallow: /admin
+Disallow: /member/
+Disallow: /print-form/
+Disallow: /id-card/
+Disallow: /status
+
+User-agent: GPTBot
+Disallow: /
+
+User-agent: CCBot
+Disallow: /
+
+User-agent: ClaudeBot
+Disallow: /
+
+User-agent: Bytespider
+Disallow: /
