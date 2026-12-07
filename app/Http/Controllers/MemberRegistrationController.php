@@ -136,7 +136,7 @@ class MemberRegistrationController extends Controller
             'shift' => 'nullable|in:morning,ladies,evening',
 
             // Photo & Consent
-            'photo' => 'nullable|image|mimes:jpeg,png,jpg,webp|max:10240',
+            'photo' => 'required|image|mimes:jpeg,png,jpg,webp|max:10240',
             'terms_accepted' => 'required|accepted', // one checkbox covers guidelines + club rules
         ], [
             'phone.regex' => 'সঠিক ১১ ডিজিটের মোবাইল নম্বর দিন (যেমন: 01712345678)।',

@@ -105,7 +105,7 @@
                 <!-- Photo Upload with Live Preview -->
                 <div class="col-12">
                     <div class="input-group">
-                        <label class="input-label">পাসপোর্ট সাইজের ছবি (Photo)</label>
+                        <label class="input-label">পাসপোর্ট সাইজের ছবি (Photo) <span class="required">*</span></label>
                         <div class="photo-uploader-wrap">
                             <div class="photo-preview-box" id="previewContainer" role="button" tabindex="0" title="সেলফি তুলুন" onclick="openSelfie()" style="cursor: pointer;">
                                 <span id="previewPlaceholder">
@@ -123,6 +123,8 @@
                                 <!-- Fallback for phones without live camera access: opens the front camera app -->
                                 <input type="file" id="selfieFallback" accept="image/*" capture="user" style="display: none;" onchange="useFileForPhoto(this.files[0])">
                                 <span class="input-help">সেলফি তুলুন অথবা গ্যালারি থেকে ছবি দিন — বড় ছবি নিজে থেকেই ছোট হয়ে যাবে</span>
+                                <div id="photoRequiredMsg" style="display: none; color: #dc2626; font-size: 13px; font-weight: 700; margin-top: 4px;">⚠️ ছবি দেওয়া বাধ্যতামূলক — সেলফি তুলুন অথবা গ্যালারি থেকে ছবি দিন।</div>
+                                @error('photo')<div style="color: #dc2626; font-size: 13px; font-weight: 700; margin-top: 4px;">⚠️ ছবি দেওয়া বাধ্যতামূলক — সেলফি তুলুন অথবা গ্যালারি থেকে ছবি দিন।</div>@enderror
                             </div>
                         </div>
                     </div>
@@ -639,6 +641,26 @@ document.querySelectorAll('input[type="tel"]').forEach(function (el) {
     if (el.form) el.form.addEventListener('submit', clean);
 });
 
+// Photo is required: the file input is hidden, so check it ourselves on submit
+(function () {
+    const input = document.getElementById('photoInput');
+    if (!input || !input.form) return;
+    input.form.addEventListener('submit', function (e) {
+        if (input.files && input.files.length) return;
+        e.preventDefault(); e.stopImmediatePropagation();
+        const msg = document.getElementById('photoRequiredMsg');
+        msg.style.display = 'block';
+        document.getElementById('previewContainer').style.outline = '3px solid #dc2626';
+        document.getElementById('previewContainer').scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }, true);
+    input.addEventListener('change', function () {
+        if (input.files && input.files.length) {
+            document.getElementById('photoRequiredMsg').style.display = 'none';
+            document.getElementById('previewContainer').style.outline = '';
+        }
+    });
+})();
+
 // Copy registration link
 function copyRegLink(btn) {
     const url = btn.dataset.url;
@@ -651,6 +673,7 @@ function copyRegLink(btn) {
 const PHOTO_MAX_SIDE = 1000, PHOTO_QUALITY = 0.82, PHOTO_SKIP_BELOW = 300 * 1024;
 
 function showPhotoPreview(file) {
+    const _m = document.getElementById('photoRequiredMsg'); if (_m) { _m.style.display = 'none'; document.getElementById('previewContainer').style.outline = ''; }
     const preview = document.getElementById('imagePreview');
     preview.src = URL.createObjectURL(file);
     preview.style.display = 'block';
