@@ -274,17 +274,32 @@
       border-top: 1px solid #e5e7eb;
     }
 
+    /* A4 paper with a safe white margin on every side, whatever the browser's margin setting */
+    @page {
+      size: A4 portrait;
+      margin: 14mm 14mm 14mm 14mm;
+    }
+
     @media print {
-      body {
-        background: none;
+      html, body {
+        background: #fff;
         padding: 0;
+        margin: 0;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
       }
       .form-container {
         border: none;
+        border-radius: 0;
         box-shadow: none;
-        padding: 10px 15px;
+        padding: 0;
+        margin: 0;
         max-width: 100%;
+        width: 100%;
       }
+      /* keep blocks from being cut across two pages */
+      .section-title, .form-group, .grid-2, .grid-3, table, tr, img { break-inside: avoid; page-break-inside: avoid; }
+      .section-title { break-after: avoid; page-break-after: avoid; }
       .no-print {
         display: none !important;
       }
@@ -319,10 +334,11 @@
 
   <div class="print-btn-bar no-print">
     <a href="{{ route('home') }}" class="btn" style="background: #6b7280;">🏠 ফিরে যান</a>
-    <button class="btn" onclick="window.print()">🖨️ প্রিন্ট / PDF সেভ করুন (Print Form)</button>
+    <button class="btn" onclick="window.print()">🖨️ প্রিন্ট করুন</button>
+    <button class="btn" id="pdfBtn" onclick="downloadPdf()" style="background: #b91c1c;">⬇ PDF ডাউনলোড</button>
   </div>
 
-  <div class="form-container">
+  <div class="form-container" id="printArea">
     <!-- Header -->
     <div class="header">
       <div class="club-info">
@@ -534,5 +550,36 @@
     </div>
   </div>
 
+  <!-- PDF download: renders the form exactly as shown (Bangla text included) onto A4 pages -->
+  <script src="https://cdn.jsdelivr.net/npm/html2pdf.js@0.10.1/dist/html2pdf.bundle.min.js"></script>
+  <script>
+  function downloadPdf() {
+    const btn = document.getElementById('pdfBtn');
+    if (typeof html2pdf === 'undefined') { window.print(); return; } // library blocked: fall back to print → Save as PDF
+    const original = btn.textContent;
+    btn.disabled = true; btn.textContent = '⏳ তৈরি হচ্ছে...';
+    const area = document.getElementById('printArea');
+    area.classList.add('pdf-mode');
+    html2pdf().set({
+      margin: [12, 12, 12, 12],               // mm, all sides
+      filename: @json('CF-Club-Application-' . $member->form_id . '.pdf'),
+      image: { type: 'jpeg', quality: 0.95 },
+      html2canvas: { scale: 2, useCORS: true, backgroundColor: '#ffffff' },
+      jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' },
+      pagebreak: { mode: ['css', 'legacy'], avoid: ['.section-title', '.form-group', '.grid-2', '.grid-3', 'tr', 'img'] }
+    }).from(area).save().then(function () {
+      area.classList.remove('pdf-mode');
+      btn.disabled = false; btn.textContent = original;
+    }).catch(function () {
+      area.classList.remove('pdf-mode');
+      btn.disabled = false; btn.textContent = original;
+      window.print();
+    });
+  }
+  </script>
+  <style>
+    /* While building the PDF: flat white page, no card shadow/border (margins come from the PDF) */
+    .pdf-mode { box-shadow: none !important; border: none !important; border-radius: 0 !important; padding: 0 !important; max-width: 760px !important; }
+  </style>
 </body>
 </html>
