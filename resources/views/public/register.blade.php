@@ -25,6 +25,7 @@
 .reg-hero{padding:34px 0 44px !important;text-align:center;}
 .reg-hero::before{content:"";position:absolute;left:-80px;bottom:-120px;width:280px;height:280px;border-radius:50%;background:rgba(255,255,255,.06);pointer-events:none;}
 .reg-hero-slogan{font-size:34px;line-height:1.35;font-weight:800;margin:0 0 6px;color:#fff;letter-spacing:.2px;text-shadow:0 2px 12px rgba(0,0,0,.25);}
+.reg-hero-club{display:inline-block;font-size:20px;font-weight:800;color:#064e3b;background:#fff;padding:6px 20px;border-radius:50px;margin-bottom:14px;box-shadow:0 4px 14px rgba(0,0,0,.18);letter-spacing:.3px;}
 .reg-hero-en{font-size:15px;font-style:italic;color:#a7f3d0;margin:0;letter-spacing:.3px;}
 .reg-hero-divider{width:64px;height:3px;border-radius:3px;background:var(--accent);margin:16px auto;}
 .reg-hero-sub{font-size:16px;font-weight:600;color:#ecfdf5;margin:0;}
@@ -34,6 +35,7 @@
 @media (max-width:600px){
   .reg-hero{padding:26px 0 34px !important;}
   .reg-hero-slogan{font-size:25px;}
+  .reg-hero-club{font-size:17px;padding:5px 16px;margin-bottom:12px;}
   .reg-br{display:inline;}
   .reg-hero-en{font-size:13px;}
   .reg-hero-sub{font-size:14.5px;}
@@ -44,6 +46,7 @@
 <!-- Hero Header -->
 <section class="hero-banner reg-hero">
     <div class="container hero-content">
+        <div class="reg-hero-club">{{ setting('site_name_bn', 'চন্দ্রিমা ফিটনেস ক্লাব') }}</div>
         <h1 class="reg-hero-slogan">সুস্থ দেহ প্রশান্ত মন,<br class="reg-br"> কর্মব্যস্ত সুখী জীবন</h1>
 
         <div class="reg-hero-divider"></div>
