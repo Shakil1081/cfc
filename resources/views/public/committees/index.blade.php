@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'ক্লাব কমিটি ও কার্যনির্বাহী পরিষদ - CF Club')
+@section('title', 'কমিটি ও কার্যনির্বাহী পরিষদ - চন্দ্রিমা ফিটনেস ক্লাব')
 @section('meta_description', 'চন্দ্রিমা ফিটনেস ক্লাব (CF Club)-এর কার্যনির্বাহী কমিটি ও পরিষদের সদস্যদের তালিকা।')
 
 @section('content')
@@ -8,7 +8,7 @@
 <section class="hero-banner" style="padding: 28px 0 34px 0;">
     <div class="container hero-content">
         <div class="hero-badge">পরিচালনা পরিষদ ও উপ-কমিটি</div>
-        <h1 class="hero-title" style="font-size: 30px;">CF Club কমিটি ও কার্যনির্বাহী পরিষদ</h1>
+        <h1 class="hero-title" style="font-size: 30px;">চন্দ্রিমা ফিটনেস ক্লাব — কমিটি ও কার্যনির্বাহী পরিষদ</h1>
         <p class="hero-subtitle">ক্লাব পরিচালনা, মাঠ ব্যবস্থাপনা ও ফিটনেস কার্যক্রমে নেতৃত্বদানকারী ব্যক্তিবর্গ</p>
         <div style="margin-top: 14px;">
             <a href="{{ route('committee.apply') }}" class="btn btn-primary" style="box-shadow: 0 4px 14px rgba(0,0,0,0.25);">
