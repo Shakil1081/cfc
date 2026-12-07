@@ -34,7 +34,7 @@ class MemberDirectoryController extends Controller
         }
 
         $members = $query->orderByRaw('approved_at IS NULL, approved_at ASC')->orderBy('id')
-            ->paginate(24)->withQueryString();
+            ->paginate(12)->withQueryString(); // 3 rows of 4
 
         $totals = [
             'all' => (clone $base)->count(),

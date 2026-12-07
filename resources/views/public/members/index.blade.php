@@ -9,7 +9,8 @@
 .dir-stats span{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.25);padding:6px 14px;border-radius:50px;font-size:13px;font-weight:700;color:#fff;}
 .dir-filter{display:flex;gap:10px;flex-wrap:wrap;align-items:center;}
 .dir-filter .input-control{margin:0;}
-.dir-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:16px;}
+.dir-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;}
+@media (max-width:900px){.dir-grid{grid-template-columns:repeat(3,1fr);}}
 .dir-card{background:#fff;border:1px solid var(--border-color);border-radius:14px;padding:16px 12px;text-align:center;box-shadow:0 1px 3px rgba(0,0,0,.05);transition:transform .15s, box-shadow .15s;}
 .dir-card:hover{transform:translateY(-2px);box-shadow:0 6px 18px rgba(0,0,0,.08);}
 .dir-photo{width:92px;height:110px;border-radius:10px;object-fit:cover;border:3px solid var(--primary);margin:0 auto 10px;display:block;background:#f1f5f9;}
@@ -20,7 +21,13 @@
 .dir-tags{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin-top:8px;font-size:11.5px;}
 .dir-tags span{background:#f1f5f9;padding:2px 8px;border-radius:20px;color:#334155;font-weight:600;}
 .dir-tags .blood{background:#fee2e2;color:#b91c1c;}
-@media (max-width:480px){.dir-grid{grid-template-columns:repeat(2,1fr);gap:10px;}.dir-photo,.dir-initial{width:76px;height:92px;}}
+@media (max-width:600px){.dir-grid{grid-template-columns:repeat(2,1fr);gap:10px;}.dir-photo,.dir-initial{width:76px;height:92px;}}
+.dir-pager{display:flex;justify-content:center;align-items:center;gap:10px;margin-top:24px;flex-wrap:wrap;}
+.dir-pager a,.dir-pager span.btn-disabled{display:inline-flex;align-items:center;gap:6px;padding:10px 18px;border-radius:10px;font-weight:700;font-size:14px;text-decoration:none;}
+.dir-pager a{background:var(--primary);color:#fff;}
+.dir-pager a:hover{background:var(--primary-dark);}
+.dir-pager span.btn-disabled{background:#e2e8f0;color:#94a3b8;cursor:not-allowed;}
+.dir-pager .dir-page-info{font-size:14px;color:var(--text-muted);font-weight:600;}
 </style>
 
 <section class="hero-banner" style="padding: 28px 0 34px 0;">
@@ -69,7 +76,7 @@
         </div>
     @else
         <div style="font-size: 13px; color: var(--text-muted); margin-bottom: 10px;">
-            {{ $members->total() }} জন সদস্য দেখানো হচ্ছে
+            মোট {{ $members->total() }} জন সদস্য — {{ $members->firstItem() }}–{{ $members->lastItem() }} দেখানো হচ্ছে
         </div>
         <div class="dir-grid">
             @foreach($members as $m)
@@ -93,7 +100,21 @@
         </div>
 
         @if($members->hasPages())
-            <div style="margin-top: 24px;">{{ $members->links() }}</div>
+            <nav class="dir-pager" aria-label="পৃষ্ঠা">
+                @if($members->onFirstPage())
+                    <span class="btn-disabled">← আগের</span>
+                @else
+                    <a href="{{ $members->previousPageUrl() }}">← আগের</a>
+                @endif
+
+                <span class="dir-page-info">পৃষ্ঠা {{ $members->currentPage() }} / {{ $members->lastPage() }}</span>
+
+                @if($members->hasMorePages())
+                    <a href="{{ $members->nextPageUrl() }}">পরের {{ min($members->perPage(), $members->total() - $members->currentPage() * $members->perPage()) }} জন →</a>
+                @else
+                    <span class="btn-disabled">পরের →</span>
+                @endif
+            </nav>
         @endif
     @endif
 
