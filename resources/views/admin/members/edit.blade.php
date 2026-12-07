@@ -188,7 +188,12 @@
             <div class="col-4">
                 <div class="input-group">
                     <label class="input-label">সম্পর্ক</label>
-                    <input type="text" name="emergency_contact_relation" class="input-control" value="{{ old('emergency_contact_relation', $member->emergency_contact_relation) }}">
+                    <input type="text" name="emergency_contact_relation" class="input-control" list="relationList" value="{{ old('emergency_contact_relation', $member->emergency_contact_relation) }}" placeholder="তালিকা থেকে বাছুন বা লিখুন">
+                    <datalist id="relationList">
+                        @foreach(['পিতা', 'মাতা', 'স্বামী', 'স্ত্রী', 'পুত্র', 'কন্যা', 'সন্তান', 'ছেলে', 'মেয়ে', 'ভাই', 'বোন', 'বন্ধু', 'আত্মীয়'] as $r)
+                            <option value="{{ $r }}">
+                        @endforeach
+                    </datalist>
                 </div>
             </div>
 

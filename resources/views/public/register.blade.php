@@ -218,7 +218,7 @@
                                     <label class="input-label">সম্পর্ক <span class="required">*</span></label>
                                     <input data-voice="bn-BD" type="text" name="emergency_contact_relation" list="relationList" class="input-control @error('emergency_contact_relation') is-invalid @enderror" value="{{ old('emergency_contact_relation') }}" placeholder="পিতা / ভাই / স্ত্রী / বন্ধু" required>
                                     <datalist id="relationList">
-                                        @foreach(['পিতা', 'মাতা', 'স্বামী', 'স্ত্রী', 'ভাই', 'বোন', 'ছেলে', 'মেয়ে', 'বন্ধু', 'আত্মীয়'] as $r)
+                                        @foreach(['পিতা', 'মাতা', 'স্বামী', 'স্ত্রী', 'পুত্র', 'কন্যা', 'সন্তান', 'ছেলে', 'মেয়ে', 'ভাই', 'বোন', 'বন্ধু', 'আত্মীয়'] as $r)
                                             <option value="{{ $r }}">
                                         @endforeach
                                     </datalist>
