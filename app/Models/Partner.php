@@ -57,4 +57,21 @@ class Partner extends Model
 
         return rtrim(rtrim(number_format((float) $this->discount_percent, 2, '.', ''), '0'), '.') . '%';
     }
+
+    /**
+     * Visible partners for display; returns an empty list if the table is missing
+     * (e.g. code updated but migrations not run yet) so pages never crash.
+     */
+    public static function forDisplay(?int $limit = null): \Illuminate\Support\Collection
+    {
+        try {
+            $q = static::visible()->orderBy('sort_order')->orderByDesc('discount_percent')->orderBy('name');
+
+            return $limit ? $q->take($limit)->get() : $q->get();
+        } catch (\Throwable $e) {
+            report($e);
+
+            return collect();
+        }
+    }
 }

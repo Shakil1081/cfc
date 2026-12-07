@@ -35,7 +35,7 @@
 <div class="container" style="margin-top: 24px; margin-bottom: 60px;">
     
     <!-- Member discounts -->
-    @php $myPartners = \App\Models\Partner::visible()->orderBy('sort_order')->orderByDesc('discount_percent')->get(); @endphp
+    @php $myPartners = \App\Models\Partner::forDisplay(); @endphp
     @if($myPartners->isNotEmpty())
         <div style="background: #fff; border: 1px solid var(--border-color); border-radius: var(--radius-lg); padding: 20px; margin-bottom: 24px;">
             <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 12px;">

@@ -449,7 +449,7 @@
     </div>
 
     <!-- Member discounts preview -->
-    @php $topPartners = \App\Models\Partner::visible()->orderBy('sort_order')->orderByDesc('discount_percent')->take(4)->get(); @endphp
+    @php $topPartners = \App\Models\Partner::forDisplay(4); @endphp
     @if($topPartners->isNotEmpty())
         <div class="form-card" style="margin-top: 24px;">
             <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 14px;">
