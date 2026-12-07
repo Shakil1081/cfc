@@ -110,6 +110,7 @@
             
             <ul class="nav-links" id="mainNavLinks">
                 <li><a href="{{ route('home') }}" class="nav-link {{ request()->routeIs('home') || request()->routeIs('register') ? 'active' : '' }}">আবেদন ফরম</a></li>
+                <li><a href="{{ route('benefits') }}" class="nav-link {{ request()->routeIs('benefits') ? 'active' : '' }}">🎁 সদস্য সুবিধা</a></li>
                 <li><a href="{{ route('members.directory') }}" class="nav-link {{ request()->routeIs('members.directory') ? 'active' : '' }}">সদস্য তালিকা</a></li>
                 <li><a href="{{ route('guidelines') }}" class="nav-link {{ request()->routeIs('guidelines') ? 'active' : '' }}">নির্দেশিকা</a></li>
                 <li><a href="{{ route('status.check') }}" class="nav-link {{ request()->routeIs('status.check') ? 'active' : '' }}">স্ট্যাটাস যাচাই</a></li>
@@ -204,6 +205,7 @@
                     <h4 style="color: #fff; margin-bottom: 12px; font-size: 15px;">গুরুত্বপূর্ণ লিংক</h4>
                     <ul style="list-style: none; display: flex; flex-direction: column; gap: 8px;">
                         <li><a href="{{ route('home') }}" style="color: #94a3b8;">সদস্যপদ রেজিস্ট্রেশন</a></li>
+                        <li><a href="{{ route('benefits') }}" style="color: #94a3b8;">সদস্য সুবিধা ও ছাড়</a></li>
                         <li><a href="{{ route('members.directory') }}" style="color: #94a3b8;">সদস্য তালিকা</a></li>
                         <li><a href="{{ route('guidelines') }}" style="color: #94a3b8;">নিয়ম ও নিরাপত্তা নির্দেশিকা</a></li>
                         <li><a href="{{ route('status.check') }}" style="color: #94a3b8;">সদস্যপদ স্ট্যাটাস যাচাই</a></li>

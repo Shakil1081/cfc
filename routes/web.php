@@ -46,6 +46,7 @@ Route::get('/id-card/{id}', [MemberRegistrationController::class, 'idCard'])->na
 
 // Public Committee Roster & Separate Committee Application Form (Strictly for Registered Members)
 Route::get('/committees', [CommitteeController::class, 'index'])->name('committees.index');
+Route::get('/benefits', [\App\Http\Controllers\PartnerController::class, 'index'])->name('benefits');
 Route::get('/members', [\App\Http\Controllers\MemberDirectoryController::class, 'index'])->name('members.directory');
 Route::get('/committee/apply', [CommitteeController::class, 'createApplication'])->name('committee.apply');
 Route::post('/committee/apply', [CommitteeController::class, 'storeApplication'])->name('committee.apply.store');
@@ -124,6 +125,12 @@ Route::middleware(['auth', 'role:super_admin|admin|verifier'])->prefix('admin')-
     Route::delete('/complaints/{id}', [AdminComplaintController::class, 'destroy'])->name('complaints.destroy');
 
     // Site Settings & SEO Configuration
+    // Member discounts / partner businesses
+    Route::get('/partners', [\App\Http\Controllers\PartnerController::class, 'adminIndex'])->name('partners.index');
+    Route::post('/partners', [\App\Http\Controllers\PartnerController::class, 'store'])->name('partners.store');
+    Route::put('/partners/{id}', [\App\Http\Controllers\PartnerController::class, 'update'])->name('partners.update');
+    Route::delete('/partners/{id}', [\App\Http\Controllers\PartnerController::class, 'destroy'])->name('partners.destroy');
+
     // SMS Gateway & Group SMS
     Route::get('/sms', [\App\Http\Controllers\AdminSmsController::class, 'index'])->name('sms.index');
     Route::post('/sms/settings', [\App\Http\Controllers\AdminSmsController::class, 'saveSettings'])->name('sms.settings');

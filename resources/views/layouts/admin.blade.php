@@ -52,6 +52,11 @@
                         </a>
                     </li>
                     <li>
+                        <a href="{{ route('admin.partners.index') }}" class="admin-nav-link {{ request()->routeIs('admin.partners.*') ? 'active' : '' }}">
+                            সদস্য ছাড় / পার্টনার
+                        </a>
+                    </li>
+                    <li>
                         <a href="{{ route('admin.complaints.index') }}" class="admin-nav-link {{ request()->routeIs('admin.complaints.*') ? 'active' : '' }}">
                             অভিযোগ ও মতামত
                         </a>

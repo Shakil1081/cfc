@@ -34,6 +34,18 @@
 
 <div class="container" style="margin-top: 24px; margin-bottom: 60px;">
     
+    <!-- Member discounts -->
+    @php $myPartners = \App\Models\Partner::visible()->orderBy('sort_order')->orderByDesc('discount_percent')->get(); @endphp
+    @if($myPartners->isNotEmpty())
+        <div style="background: #fff; border: 1px solid var(--border-color); border-radius: var(--radius-lg); padding: 20px; margin-bottom: 24px;">
+            <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 12px;">
+                <h3 style="font-size: 17px; color: var(--primary-dark); margin: 0;">🎁 আপনার সদস্য সুবিধা ও ছাড়</h3>
+                <span style="font-size: 12.5px; color: var(--text-muted);">প্রতিষ্ঠানে আপনার আইডি কার্ড দেখান</span>
+            </div>
+            @include('partials.partner-cards', ['partners' => $myPartners])
+        </div>
+    @endif
+
     <!-- Quick Action Banner -->
     <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; margin-bottom: 24px;">
         

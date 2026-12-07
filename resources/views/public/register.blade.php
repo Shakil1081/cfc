@@ -448,6 +448,18 @@
         </div>
     </div>
 
+    <!-- Member discounts preview -->
+    @php $topPartners = \App\Models\Partner::visible()->orderBy('sort_order')->orderByDesc('discount_percent')->take(4)->get(); @endphp
+    @if($topPartners->isNotEmpty())
+        <div class="form-card" style="margin-top: 24px;">
+            <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 14px;">
+                <h3 style="color: var(--primary-dark); font-size: 18px; margin: 0;">🎁 সদস্য হলে যেসব ছাড় পাবেন</h3>
+                <a href="{{ route('benefits') }}" class="btn btn-outline btn-sm">সব দেখুন →</a>
+            </div>
+            @include('partials.partner-cards', ['partners' => $topPartners])
+        </div>
+    @endif
+
     <!-- QR code: scan to open this registration page -->
     @php
         $regUrl = route('register');
