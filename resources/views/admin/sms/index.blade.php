@@ -19,6 +19,11 @@
     <span class="badge {{ $configured ? 'badge-success' : 'badge-warning' }}" style="font-size: 13px; padding: 6px 12px;">
         {{ $configured ? '● গেটওয়ে চালু আছে' : '● গেটওয়ে সেটআপ করা হয়নি / বন্ধ' }}
     </span>
+    @if($hasKey)
+        <span class="badge badge-info" style="font-size: 13px; padding: 6px 12px;" title="গেটওয়ে অ্যাকাউন্টের অবশিষ্ট ব্যালেন্স">
+            💰 অবশিষ্ট ব্যালেন্স: {{ $balance !== null ? '৳ '.$balance : 'জানা যায়নি' }}
+        </span>
+    @endif
 </div>
 
 @if($errors->any())

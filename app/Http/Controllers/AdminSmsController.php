@@ -26,6 +26,7 @@ class AdminSmsController extends Controller
         return view('admin.sms.index', [
             'configured' => $sms->isConfigured(),
             'hasKey' => (bool) $sms->apiKey(),
+            'balance' => $sms->balance(),
             'presets' => SmsService::PRESETS,
             'events' => Event::latest('event_date')->get(['id', 'title_bn']),
             'logs' => SmsLog::latest()->paginate(15),

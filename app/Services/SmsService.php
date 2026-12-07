@@ -224,6 +224,32 @@ class SmsService
     }
 
     /** "+880 1703-305309" / "01703 305309" → "01703305309" (unchanged if not a BD mobile). */
+    /**
+     * Remaining SMS balance from the gateway (BulkSMSBD / sms.net.bd). Null if unknown.
+     */
+    public function balance(): ?string
+    {
+        $key = $this->apiKey();
+        $url = (string) setting('sms_api_url', '');
+        if (!$key || $url === '') {
+            return null;
+        }
+        try {
+            if (str_contains($url, 'bulksmsbd')) {
+                $j = Http::timeout(8)->get('http://bulksmsbd.net/api/getBalanceApi', ['api_key' => $key])->json();
+                $b = $j['balance'] ?? null;
+            } elseif (str_contains($url, 'sms.net.bd')) {
+                $j = Http::timeout(8)->get('https://api.sms.net.bd/user/balance/', ['api_key' => $key])->json();
+                $b = $j['data']['balance'] ?? null;
+            } else {
+                return null;
+            }
+            return $b === null ? null : (string) $b;
+        } catch (\Throwable $e) {
+            return null;
+        }
+    }
+
     public static function localNumber(?string $n): ?string
     {
         if ($n === null || trim($n) === '') {
