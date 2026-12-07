@@ -249,10 +249,10 @@ class AdminController extends Controller
             $updates['member_id'] = 'CFC-PERM-' . str_pad($member->id + 1000, 4, '0', STR_PAD_LEFT);
             $updates['approved_at'] = now();
             $updates['approved_by'] = auth()->user()->name ?? 'CF Club Admin';
-            if ($member->paid_amount == 0) {
-                $updates['paid_amount'] = 1000.00;
-                $updates['paid_amount_words'] = 'এক হাজার টাকা মাত্র';
-                $updates['receipt_no'] = 'REC-2026-' . str_pad($member->id + 100, 4, '0', STR_PAD_LEFT);
+            // Only paid memberships get a fee receipt; free registrations skip it
+            if ($member->paid_amount == 0 && $member->membership_fee > 0) {
+                $updates['paid_amount'] = $member->membership_fee;
+                $updates['receipt_no'] = 'REC-' . date('Y') . '-' . str_pad($member->id + 100, 4, '0', STR_PAD_LEFT);
             }
         }
 

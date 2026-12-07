@@ -81,8 +81,8 @@
 
                 <div class="input-group" style="margin-bottom: 12px;">
                     <label class="input-label" style="font-size: 13px;">মোট প্রদানকৃত অর্থ (৳) <span class="required">*</span></label>
-                    <input type="number" name="paid_amount" class="input-control" value="{{ old('paid_amount', $member->paid_amount > 0 ? $member->paid_amount : 1000) }}" required placeholder="1000">
-                    <span class="input-help">এককালীন সদস্যপদ ফি: ১,০০০ টাকা</span>
+                    <input type="number" name="paid_amount" class="input-control" value="{{ old('paid_amount', $member->paid_amount > 0 ? $member->paid_amount : (float) $member->membership_fee) }}" min="0" required placeholder="0">
+                    <span class="input-help">{{ $member->membership_fee > 0 ? 'এককালীন সদস্যপদ ফি: ৳ ' . number_format($member->membership_fee, 0) : 'এই সদস্যের নিবন্ধন বিনামূল্যে — ০ রাখুন' }}</span>
                 </div>
 
                 <div class="input-group" style="margin-bottom: 12px;">
@@ -199,7 +199,7 @@
             <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; font-size: 14px;">
                 <div><span style="color: var(--text-muted);">শিফট:</span> <strong>{{ $member->shift_label }}</strong></div>
                 <div><span style="color: var(--text-muted);">সদস্যপদ ধরন:</span> <strong>{{ $member->membership_type }}</strong></div>
-                <div><span style="color: var(--text-muted);">এককালীন ফি:</span> <strong>৳ {{ number_format($member->membership_fee, 2) }}</strong></div>
+                <div><span style="color: var(--text-muted);">এককালীন ফি:</span> <strong>{{ $member->membership_fee <= 0 ? 'বিনামূল্যে' : '' }} ৳ {{ number_format($member->membership_fee, 2) }}</strong></div>
                 <div>
                     <span style="color: var(--text-muted);">মোট প্রদানকৃত অর্থ:</span> 
                     <strong style="color: {{ $member->paid_amount > 0 ? 'var(--primary)' : '#dc2626' }}; font-size: 16px;">

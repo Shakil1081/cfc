@@ -249,7 +249,7 @@ class MemberRegistrationController extends Controller
             'medical_issue_details' => $hasMedical ? ($validated['medical_issue_details'] ?? null) : null,
             'membership_type' => 'Permanent Membership',
             'shift' => $validated['shift'] ?? 'morning',
-            'membership_fee' => 1000.00,
+            'membership_fee' => (float) setting('membership_fee', 0), // 0 = free registration
             'paid_amount' => 0.00, // Admin will verify and approve
             'paid_amount_words' => null,
             'status' => 'pending',

@@ -39,6 +39,7 @@
   .reg-hero-sub{font-size:14.5px;}
   .reg-hero-points span{font-size:12px;padding:5px 10px;}
 }
+.reg-hero-free{display:inline-block;margin-top:12px;background:var(--accent);color:#064e3b;font-weight:800;font-size:15px;padding:6px 16px;border-radius:50px;}
 </style>
 <!-- Hero Header -->
 <section class="hero-banner reg-hero">
@@ -48,6 +49,9 @@
         <div class="reg-hero-divider"></div>
 
         <p class="reg-hero-sub">স্থায়ী সদস্যপদের জন্য অনলাইনে আবেদন করুন</p>
+        @if((float) setting('membership_fee', 0) <= 0)
+            <div class="reg-hero-free">🎉 নিবন্ধন সম্পূর্ণ বিনামূল্যে</div>
+        @endif
     </div>
 </section>
 
@@ -372,7 +376,11 @@
                 <ol class="guidelines-list">
                     <li>আমি অঙ্গীকার করিতেছি যে, ক্লাবের সমস্ত নিয়ম-কানুন ও শৃঙ্খলা সম্পূর্ণভাবে মেনে চলব।</li>
                     <li>ব্যায়াম চলাকালীন নিজের অসাবধানতা বা শারীরিক অসুস্থতাজনিত কারণে কোনো দুর্ঘটনা ঘটলে ক্লাব কর্তৃপক্ষ দায়ী থাকবে না।</li>
-                    <li>স্থায়ী সদস্যপদের নিয়ম অনুযায়ী নির্ধারিত এককালীন ফি পরিশোধ করতে হবে।</li>
+@if((float) setting('membership_fee', 0) > 0)
+                    <li>স্থায়ী সদস্যপদের নিয়ম অনুযায়ী নির্ধারিত এককালীন ফি (৳ {{ number_format((float) setting('membership_fee'), 0) }}) পরিশোধ করতে হবে।</li>
+                    @else
+                    <li>স্থায়ী সদস্যপদ সম্পূর্ণ বিনামূল্যে — কোনো নিবন্ধন ফি নেই।</li>
+                    @endif
                     <li>ক্লাবের সরঞ্জাম ব্যবহারের পর যথাস্থানে গুছিয়ে রাখতে হবে এবং অন্যের নিরাপত্তায় বিঘ্ন সৃষ্টি করা যাবে না।</li>
                 </ol>
             </div>

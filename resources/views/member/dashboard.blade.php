@@ -180,9 +180,11 @@
                 
                 <div style="background: #f8fafc; border: 1px dashed var(--border-color); border-radius: var(--radius-md); padding: 16px; text-align: center; margin-bottom: 16px;">
                     <div style="font-size: 13px; color: var(--text-muted);">এককালীন স্থায়ী সদস্যপদ ফি</div>
-                    <div style="font-size: 26px; font-weight: 800; color: var(--primary); margin: 4px 0;">৳ {{ number_format($member->membership_fee, 2) }}</div>
+                    <div style="font-size: 26px; font-weight: 800; color: var(--primary); margin: 4px 0;">{{ $member->membership_fee > 0 ? '৳ ' . number_format($member->membership_fee, 2) : 'বিনামূল্যে (Free)' }}</div>
                     
-                    @if($member->paid_amount > 0)
+                    @if($member->membership_fee <= 0)
+                        <span class="badge badge-success">✓ কোনো ফি প্রযোজ্য নয়</span>
+                    @elseif($member->paid_amount > 0)
                         <span class="badge badge-success">✓ পরিশোধিত (৳ {{ number_format($member->paid_amount, 2) }})</span>
                     @else
                         <span class="badge badge-warning">যাচাই ও পেমেন্ট অপেক্ষমাণ</span>
