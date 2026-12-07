@@ -185,12 +185,18 @@ class AdminController extends Controller
 
         $validated = $request->validate([
             'status' => 'required|in:pending,verified,id_card_issued,rejected',
+            'membership_fee' => 'nullable|numeric|min:0',
             'paid_amount' => 'required|numeric|min:0',
             'paid_amount_words' => 'nullable|string|max:255',
             'receipt_no' => 'nullable|string|max:50',
             'approved_by' => 'required|string|max:255',
             'admin_notes' => 'nullable|string|max:1000',
             'password' => 'nullable|string|min:6',
+        ], [
+            'paid_amount.required' => 'প্রদানকৃত অর্থের পরিমাণ লিখুন (বিনামূল্যে হলে ০)।',
+            'paid_amount.numeric' => 'প্রদানকৃত অর্থ শুধু সংখ্যায় লিখুন।',
+            'approved_by.required' => 'অনুমোদনকারীর নাম লিখুন।',
+            'password.min' => 'পাসওয়ার্ড কমপক্ষে ৬ অক্ষরের হতে হবে।',
         ]);
 
         // Auto-generate Member ID if moving to verified / id_card_issued and doesn't exist
@@ -202,14 +208,15 @@ class AdminController extends Controller
         // Auto receipt number if empty and payment is made
         $receiptNo = $validated['receipt_no'];
         if (empty($receiptNo) && $validated['paid_amount'] > 0) {
-            $receiptNo = 'REC-2026-' . str_pad($member->id + 100, 4, '0', STR_PAD_LEFT);
+            $receiptNo = 'REC-' . date('Y') . '-' . str_pad($member->id + 100, 4, '0', STR_PAD_LEFT);
         }
 
         $member->update([
             'status' => $validated['status'],
+            'membership_fee' => $validated['membership_fee'] ?? $member->membership_fee,
             'member_id' => $memberId,
             'paid_amount' => $validated['paid_amount'],
-            'paid_amount_words' => $validated['paid_amount_words'] ?? ($validated['paid_amount'] == 1000 ? 'এক হাজার টাকা মাত্র' : null),
+            'paid_amount_words' => $validated['paid_amount'] > 0 ? ($validated['paid_amount_words'] ?? null) : null,
             'receipt_no' => $receiptNo,
             'approved_by' => $validated['approved_by'],
             'approved_at' => now(),

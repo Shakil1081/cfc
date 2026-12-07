@@ -66,8 +66,15 @@
                 <span>✅</span> সদস্যপদ যাচাই ও ফি অনুমোদন
             </h3>
 
-            <form action="{{ route('admin.members.verify', $member->id) }}" method="POST">
+            <form action="{{ route('admin.members.verify', $member->id) }}" method="POST" autocomplete="off">
                 @csrf
+
+                @if($errors->any())
+                    <div class="alert alert-danger" style="margin-bottom: 12px; font-size: 13px;">
+                        <strong>সংরক্ষণ হয়নি:</strong>
+                        @foreach($errors->all() as $error)<div>• {{ $error }}</div>@endforeach
+                    </div>
+                @endif
 
                 <div class="input-group" style="margin-bottom: 12px;">
                     <label class="input-label" style="font-size: 13px;">অনুমোদনের স্ট্যাটাস <span class="required">*</span></label>
@@ -79,20 +86,27 @@
                     </select>
                 </div>
 
-                <div class="input-group" style="margin-bottom: 12px;">
-                    <label class="input-label" style="font-size: 13px;">মোট প্রদানকৃত অর্থ (৳) <span class="required">*</span></label>
-                    <input type="number" name="paid_amount" class="input-control" value="{{ old('paid_amount', $member->paid_amount > 0 ? $member->paid_amount : (float) $member->membership_fee) }}" min="0" required placeholder="0">
-                    <span class="input-help">{{ $member->membership_fee > 0 ? 'এককালীন সদস্যপদ ফি: ৳ ' . number_format($member->membership_fee, 0) : 'এই সদস্যের নিবন্ধন বিনামূল্যে — ০ রাখুন' }}</span>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+                    <div class="input-group" style="margin-bottom: 12px;">
+                        <label class="input-label" style="font-size: 13px;">সদস্যপদ ফি (৳)</label>
+                        <input type="number" name="membership_fee" class="input-control" value="{{ old('membership_fee', (int) $member->membership_fee) }}" min="0" step="1">
+                        <span class="input-help">০ = বিনামূল্যে</span>
+                    </div>
+                    <div class="input-group" style="margin-bottom: 12px;">
+                        <label class="input-label" style="font-size: 13px;">মোট প্রদানকৃত অর্থ (৳) <span class="required">*</span></label>
+                        <input type="number" name="paid_amount" id="paidAmount" class="input-control" value="{{ old('paid_amount', (int) $member->paid_amount) }}" min="0" step="1" required>
+                    </div>
                 </div>
 
                 <div class="input-group" style="margin-bottom: 12px;">
                     <label class="input-label" style="font-size: 13px;">অর্থ (কথায়)</label>
-                    <input type="text" name="paid_amount_words" class="input-control" value="{{ old('paid_amount_words', $member->paid_amount_words ?? 'এক হাজার টাকা মাত্র') }}" placeholder="এক হাজার টাকা মাত্র">
+                    <input type="text" name="paid_amount_words" id="paidWords" class="input-control" value="{{ old('paid_amount_words', $member->paid_amount_words) }}" placeholder="যেমন: পাঁচশত টাকা মাত্র">
+                    <span class="input-help">টাকার পরিমাণ বদলালে এই ঘর খালি হয়ে যাবে — নতুন করে লিখুন</span>
                 </div>
 
                 <div class="input-group" style="margin-bottom: 12px;">
                     <label class="input-label" style="font-size: 13px;">মানি রসিদ নম্বর (Receipt No)</label>
-                    <input type="text" name="receipt_no" class="input-control" value="{{ old('receipt_no', $member->receipt_no ?? ('REC-2026-' . str_pad($member->id + 100, 4, '0', STR_PAD_LEFT))) }}" placeholder="REC-2026-XXXX">
+                    <input type="text" name="receipt_no" class="input-control" value="{{ old('receipt_no', $member->receipt_no) }}" placeholder="খালি রাখলে টাকা দিলে নিজে থেকে তৈরি হবে">
                 </div>
 
                 <div class="input-group" style="margin-bottom: 12px;">
@@ -102,7 +116,7 @@
 
                 <div class="input-group" style="margin-bottom: 12px;">
                     <label class="input-label" style="font-size: 13px;">সদস্য লগইন পাসওয়ার্ড সেট করুন (ঐচ্ছিক)</label>
-                    <input type="password" name="password" class="input-control" placeholder="নতুন পাসওয়ার্ড (ডিফল্ট: মোবাইল নম্বর)">
+                    <input type="password" name="password" class="input-control" placeholder="নতুন পাসওয়ার্ড (ডিফল্ট: মোবাইল নম্বর)" autocomplete="new-password" minlength="6">
                     <span class="input-help">খালি রাখলে মোবাইল নম্বরটিই পাসওয়ার্ড থাকবে</span>
                 </div>
 
@@ -199,13 +213,15 @@
             <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; font-size: 14px;">
                 <div><span style="color: var(--text-muted);">শিফট:</span> <strong>{{ $member->shift_label }}</strong></div>
                 <div><span style="color: var(--text-muted);">সদস্যপদ ধরন:</span> <strong>{{ $member->membership_type }}</strong></div>
-                <div><span style="color: var(--text-muted);">এককালীন ফি:</span> <strong>{{ $member->membership_fee <= 0 ? 'বিনামূল্যে' : '' }} ৳ {{ number_format($member->membership_fee, 2) }}</strong></div>
+                <div><span style="color: var(--text-muted);">এককালীন ফি:</span> <strong>{{ $member->membership_fee <= 0 ? 'বিনামূল্যে (Free)' : '৳ ' . number_format($member->membership_fee, 2) }}</strong></div>
                 <div>
                     <span style="color: var(--text-muted);">মোট প্রদানকৃত অর্থ:</span> 
                     <strong style="color: {{ $member->paid_amount > 0 ? 'var(--primary)' : '#dc2626' }}; font-size: 16px;">
                         ৳ {{ number_format($member->paid_amount, 2) }}
                     </strong>
-                    @if($member->paid_amount == 0)
+                    @if($member->paid_amount == 0 && $member->membership_fee <= 0)
+                        <span class="badge badge-success" style="font-size: 11px; margin-left: 6px;">ফি প্রযোজ্য নয়</span>
+                    @elseif($member->paid_amount == 0)
                         <span class="badge badge-warning" style="font-size: 11px; margin-left: 6px;">বকেয়া / যাচাই অপেক্ষমাণ</span>
                     @else
                         <span class="badge badge-success" style="font-size: 11px; margin-left: 6px;">পরিশোধিত</span>
@@ -219,4 +235,16 @@
     </div>
 
 </div>
+@endsection
+
+@section('scripts')
+<script>
+// Amount in words must match the amount: clear it when the amount is changed
+(function () {
+    const amt = document.getElementById('paidAmount'), words = document.getElementById('paidWords');
+    if (!amt || !words) return;
+    const original = amt.value;
+    amt.addEventListener('input', function () { if (amt.value !== original) words.value = ''; });
+})();
+</script>
 @endsection
