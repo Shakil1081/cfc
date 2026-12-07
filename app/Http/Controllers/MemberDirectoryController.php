@@ -33,8 +33,10 @@ class MemberDirectoryController extends Controller
             $query->where('blood_group', $request->input('blood'));
         }
 
+        $perPage = in_array((int) $request->input('per_page'), [10, 20, 50, 100], true) ? (int) $request->input('per_page') : 12;
+
         $members = $query->orderByRaw('approved_at IS NULL, approved_at ASC')->orderBy('id')
-            ->paginate(12)->withQueryString(); // 3 rows of 4
+            ->paginate($perPage)->withQueryString();
 
         $totals = [
             'all' => (clone $base)->count(),
