@@ -49,6 +49,9 @@
             <meta property="og:image:height" content="630">
         @endif
     @endif
+    @if(setting('facebook_url', 'https://www.facebook.com/ChandrimaFitnessClub'))
+        <meta property="article:publisher" content="{{ setting('facebook_url', 'https://www.facebook.com/ChandrimaFitnessClub') }}">
+    @endif
     @yield('og_extra')
 
     <!-- Twitter / X -->
@@ -107,6 +110,9 @@
                 <li><a href="{{ route('guidelines') }}" class="nav-link {{ request()->routeIs('guidelines') ? 'active' : '' }}">নির্দেশিকা</a></li>
                 <li><a href="{{ route('status.check') }}" class="nav-link {{ request()->routeIs('status.check') ? 'active' : '' }}">স্ট্যাটাস যাচাই</a></li>
                 <li><a href="{{ route('complaints.index') }}" class="nav-link {{ request()->routeIs('complaints.*') ? 'active' : '' }}">অভিযোগ / মতামত</a></li>
+                @if(setting('facebook_url', 'https://www.facebook.com/ChandrimaFitnessClub'))
+                    <li><a href="{{ setting('facebook_url', 'https://www.facebook.com/ChandrimaFitnessClub') }}" target="_blank" rel="noopener" class="nav-link" title="ফেসবুক পেজ" aria-label="Facebook" style="color: #1877f2; display: inline-flex; align-items: center; gap: 6px;"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M24 12.07C24 5.4 18.63 0 12 0S0 5.4 0 12.07C0 18.1 4.39 23.1 10.13 24v-8.44H7.08v-3.49h3.05V9.41c0-3.02 1.79-4.69 4.53-4.69 1.31 0 2.68.24 2.68.24v2.97h-1.51c-1.49 0-1.96.93-1.96 1.88v2.26h3.33l-.53 3.49h-2.8V24C19.61 23.1 24 18.1 24 12.07z"/></svg><span class="fb-nav-text">ফেসবুক</span></a></li>
+                @endif
                 
                 @auth
                     @if(auth()->user()->isAdmin() || auth()->user()->hasRole('super_admin') || auth()->user()->hasRole('admin') || auth()->user()->hasRole('verifier'))
@@ -171,6 +177,12 @@
                     <p style="color: #cbd5e1; font-weight: 500; font-size: 13px;">
                         {{ setting('address_bn', 'এভিনিউ-০১, গ্রীন সিটি, মোহাম্মদপুর, ঢাকা-১২০৭') }}
                     </p>
+                    @if(setting('facebook_url', 'https://www.facebook.com/ChandrimaFitnessClub'))
+                        <a href="{{ setting('facebook_url', 'https://www.facebook.com/ChandrimaFitnessClub') }}" target="_blank" rel="noopener" aria-label="Facebook"
+                           style="display: inline-flex; align-items: center; gap: 8px; margin-top: 12px; background: #1877f2; color: #fff; padding: 8px 14px; border-radius: 8px; font-weight: 700; font-size: 13.5px; text-decoration: none;">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M24 12.07C24 5.4 18.63 0 12 0S0 5.4 0 12.07C0 18.1 4.39 23.1 10.13 24v-8.44H7.08v-3.49h3.05V9.41c0-3.02 1.79-4.69 4.53-4.69 1.31 0 2.68.24 2.68.24v2.97h-1.51c-1.49 0-1.96.93-1.96 1.88v2.26h3.33l-.53 3.49h-2.8V24C19.61 23.1 24 18.1 24 12.07z"/></svg> ফেসবুক পেজে যুক্ত থাকুন
+                        </a>
+                    @endif
                     @if(setting('contact_phone'))
                         <p style="color: #a7f3d0; font-size: 12.5px; margin-top: 6px;">
                             হেল্পলাইন: {{ setting('contact_phone') }} {{ setting('contact_email') ? '• ' . setting('contact_email') : '' }}

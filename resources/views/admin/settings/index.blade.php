@@ -166,6 +166,13 @@
 
             <div class="col-6">
                 <div class="input-group">
+                    <label class="input-label">ফেসবুক পেজ লিংক</label>
+                    <input type="url" name="facebook_url" class="input-control" value="{{ old('facebook_url', setting('facebook_url', 'https://www.facebook.com/ChandrimaFitnessClub')) }}" placeholder="https://www.facebook.com/...">
+                </div>
+            </div>
+
+            <div class="col-6">
+                <div class="input-group">
                     <label class="input-label">স্থায়ী সদস্যপদ নির্ধারিত এককালীন ফি (টাকা)</label>
                     <input type="number" name="membership_fee" class="input-control" value="{{ old('membership_fee', setting('membership_fee', 0)) }}">
                 </div>

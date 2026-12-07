@@ -34,6 +34,7 @@ class AdminSettingController extends Controller
             'contact_phone' => 'nullable|string|max:100',
             'contact_email' => 'nullable|string|max:100',
             'emergency_phone' => 'nullable|string|max:100',
+            'facebook_url' => 'nullable|url|max:255',
 
             // Shifts
             'shift_morning' => 'nullable|string|max:100',
@@ -82,6 +83,7 @@ class AdminSettingController extends Controller
             'contact_phone' => 'contact',
             'contact_email' => 'contact',
             'emergency_phone' => 'contact',
+            'facebook_url' => 'contact',
             'shift_morning' => 'shifts',
             'shift_ladies' => 'shifts',
             'shift_evening' => 'shifts',

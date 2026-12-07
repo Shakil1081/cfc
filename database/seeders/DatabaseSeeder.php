@@ -121,6 +121,7 @@ class DatabaseSeeder extends Seeder
         // 7. Seed Default Site Settings
         $defaultSettings = [
             'site_name_bn' => ['চন্দ্রিমা ফিটনেস ক্লাব', 'general'],
+            'facebook_url' => ['https://www.facebook.com/ChandrimaFitnessClub', 'contact'],
             'site_name_en' => ['CF Club (Community Fitness Club)', 'general'],
             'tagline_bn' => ['সুস্থ দেহ প্রশান্ত মন, কর্মব্যস্ত সুখী জীবন', 'general'],
             'tagline_en' => ['Healthy Body, Peaceful Mind, Busy & Happy Life', 'general'],
