@@ -131,6 +131,9 @@
                     <option value="মাঠ ও সরঞ্জাম রক্ষণাবেক্ষণ সম্পাদক (Ground Secretary)">
                     <option value="কার্যকরী সদস্য (Executive Member)">
                     <option value="উপদেষ্টা (Advisor)">
+                    <option value="প্রধান প্রশিক্ষক / ওস্তাদ (Head Trainer)">
+                    <option value="প্রশিক্ষক / ওস্তাদ (Trainer)">
+                    <option value="মহিলা প্রশিক্ষক (Lady Trainer)">
                 </datalist>
                 <span class="input-help">তালিকা থেকে বাছুন অথবা নিজে লিখুন</span>
             </div>
