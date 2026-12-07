@@ -20,7 +20,7 @@
         </div>
     @endif
 
-    <form action="{{ route('admin.members.update', $member->id) }}" method="POST" enctype="multipart/form-data">
+    <form action="{{ route('admin.members.update', $member->id) }}" method="POST" enctype="multipart/form-data" autocomplete="off">
         @csrf
         @method('PUT')
 
@@ -151,7 +151,7 @@
             <div class="col-6">
                 <div class="input-group">
                     <label class="input-label">ই-মেইল</label>
-                    <input type="email" name="email" class="input-control" value="{{ old('email', $member->email) }}">
+                    <input type="email" name="email" class="input-control" value="{{ old('email', $member->email) }}" autocomplete="off" placeholder="সদস্যের ই-মেইল (ঐচ্ছিক)">
                 </div>
             </div>
 
@@ -251,7 +251,7 @@
             <div class="col-12">
                 <div class="input-group">
                     <label class="input-label">সদস্য লগইন পাসওয়ার্ড সেট/রিসেট (ঐচ্ছিক)</label>
-                    <input type="password" name="password" class="input-control" placeholder="নতুন পাসওয়ার্ড লিখুন (পরিবর্তন না করতে চাইলে খালি রাখুন)">
+                    <input type="password" name="password" class="input-control" placeholder="নতুন পাসওয়ার্ড লিখুন (পরিবর্তন না করতে চাইলে খালি রাখুন)" autocomplete="new-password" minlength="6">
                     <span class="input-help">খালি রাখলে আগের পাসওয়ার্ড বা ডিফল্ট পাসওয়ার্ড বহাল থাকবে</span>
                 </div>
             </div>

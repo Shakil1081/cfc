@@ -116,7 +116,11 @@ class AdminController extends Controller
             'present_address' => 'required|string',
             'permanent_address' => 'nullable|string',
             'phone' => 'required|string|max:20',
-            'email' => 'nullable|email|max:255',
+            'email' => [
+                'nullable', 'email', 'max:255',
+                // Must not belong to another login account (e.g. an admin's)
+                \Illuminate\Validation\Rule::unique('users', 'email')->ignore($member->user_id),
+            ],
             'emergency_contact_person' => 'nullable|string|max:255',
             'emergency_contact_phone' => 'nullable|string|max:20',
             'emergency_contact_relation' => 'nullable|string|max:100',
@@ -135,6 +139,8 @@ class AdminController extends Controller
             'approved_by' => 'nullable|string|max:255',
             'admin_notes' => 'nullable|string',
             'photo' => 'nullable|image|mimes:jpeg,png,jpg,webp|max:10240',
+        ], [
+            'email.unique' => 'এই ই-মেইল অন্য একটি অ্যাকাউন্টে (যেমন অ্যাডমিন) ব্যবহৃত হচ্ছে। সদস্যের নিজের ই-মেইল দিন অথবা খালি রাখুন।',
         ]);
 
         if ($request->hasFile('photo')) {
