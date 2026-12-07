@@ -217,6 +217,11 @@
                         <option value="id_card_issued" {{ old('status', $member->status) == 'id_card_issued' ? 'selected' : '' }}>💳 কার্ড ইস্যু সম্পন্ন (ID Issued)</option>
                         <option value="rejected" {{ old('status', $member->status) == 'rejected' ? 'selected' : '' }}>✕ বাতিলকৃত (Rejected)</option>
                     </select>
+                    <input type="hidden" name="show_in_directory" value="0">
+                    <label style="display: inline-flex; align-items: center; gap: 6px; margin-top: 8px; cursor: pointer; font-size: 13px;">
+                        <input type="checkbox" name="show_in_directory" value="1" {{ old('show_in_directory', $member->show_in_directory ?? true) ? 'checked' : '' }}>
+                        পাবলিক সদস্য তালিকায় দেখাবে
+                    </label>
                 </div>
             </div>
 

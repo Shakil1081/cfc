@@ -46,6 +46,7 @@ Route::get('/id-card/{id}', [MemberRegistrationController::class, 'idCard'])->na
 
 // Public Committee Roster & Separate Committee Application Form (Strictly for Registered Members)
 Route::get('/committees', [CommitteeController::class, 'index'])->name('committees.index');
+Route::get('/members', [\App\Http\Controllers\MemberDirectoryController::class, 'index'])->name('members.directory');
 Route::get('/committee/apply', [CommitteeController::class, 'createApplication'])->name('committee.apply');
 Route::post('/committee/apply', [CommitteeController::class, 'storeApplication'])->name('committee.apply.store');
 Route::get('/committee/lookup-member', [CommitteeController::class, 'lookupMember'])->name('committee.lookup.member');

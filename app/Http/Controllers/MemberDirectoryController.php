@@ -1,0 +1,48 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\Member;
+use Illuminate\Http\Request;
+
+/**
+ * Public list of approved members. Shows only non-sensitive details:
+ * photo, name, member ID, shift, blood group and joining date.
+ */
+class MemberDirectoryController extends Controller
+{
+    public function index(Request $request)
+    {
+        $base = Member::whereIn('status', ['verified', 'id_card_issued'])
+            ->where('show_in_directory', true);
+
+        $query = (clone $base);
+
+        if ($request->filled('q')) {
+            $q = trim($request->input('q'));
+            $query->where(function ($w) use ($q) {
+                $w->where('name_bn', 'like', "%{$q}%")
+                  ->orWhere('name_en', 'like', "%{$q}%")
+                  ->orWhere('member_id', 'like', "%{$q}%");
+            });
+        }
+        if (in_array($request->input('shift'), ['morning', 'ladies', 'evening'], true)) {
+            $query->where('shift', $request->input('shift'));
+        }
+        if (in_array($request->input('blood'), ['A+', 'A-', 'B+', 'B-', 'O+', 'O-', 'AB+', 'AB-'], true)) {
+            $query->where('blood_group', $request->input('blood'));
+        }
+
+        $members = $query->orderByRaw('approved_at IS NULL, approved_at ASC')->orderBy('id')
+            ->paginate(24)->withQueryString();
+
+        $totals = [
+            'all' => (clone $base)->count(),
+            'morning' => (clone $base)->where('shift', 'morning')->count(),
+            'ladies' => (clone $base)->where('shift', 'ladies')->count(),
+            'evening' => (clone $base)->where('shift', 'evening')->count(),
+        ];
+
+        return view('public.members.index', compact('members', 'totals'));
+    }
+}

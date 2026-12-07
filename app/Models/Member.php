@@ -23,6 +23,7 @@ class Member extends Model
         'tshirt_size',
         'gender',
         'religion',
+        'show_in_directory',
         'nid_passport',
         'occupation',
         'present_address',

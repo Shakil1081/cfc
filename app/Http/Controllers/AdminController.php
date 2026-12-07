@@ -111,6 +111,7 @@ class AdminController extends Controller
             'tshirt_size' => 'nullable|in:XS,S,M,L,XL,XXL,XXXL',
             'gender' => 'nullable|in:male,female,other',
             'religion' => 'nullable|in:islam,hinduism,buddhism,christianity,other',
+            'show_in_directory' => 'nullable|boolean',
             'nid_passport' => 'nullable|string|max:50',
             'occupation' => 'nullable|string|max:255',
             'present_address' => 'required|string',
