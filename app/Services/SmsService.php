@@ -140,4 +140,39 @@ class SmsService
 
         return ['sent' => $sent, 'failed' => $failed, 'response' => $last];
     }
+
+    public const DEFAULT_WELCOME = 'ধন্যবাদ! চন্দ্রিমা ফিটনেস ক্লাবে আপনার নিবন্ধন সম্পন্ন হয়েছে।';
+
+    /**
+     * Send the automatic "registration complete" SMS to a new member.
+     * Never throws: registration must succeed even if SMS fails.
+     */
+    public function sendWelcome(\App\Models\Member $member): void
+    {
+        try {
+            if (setting('sms_welcome_enabled', '1') !== '1' || !$this->isConfigured()) {
+                return;
+            }
+            // One welcome SMS per member, ever
+            if (\App\Models\SmsLog::where('target', 'Welcome: ' . $member->form_id)->where('sent', '>', 0)->exists()) {
+                return;
+            }
+            $text = strtr((string) setting('sms_welcome_text', self::DEFAULT_WELCOME), [
+                '{name}' => $member->name_bn ?: $member->name_en,
+                '{form_id}' => $member->form_id,
+            ]);
+            $result = $this->send([$member->phone], $text);
+            \App\Models\SmsLog::create([
+                'target' => 'Welcome: ' . $member->form_id,
+                'message' => $text,
+                'recipients' => 1,
+                'sent' => $result['sent'],
+                'failed' => $result['failed'],
+                'response' => $result['response'],
+                'sent_by' => 'Auto',
+            ]);
+        } catch (\Throwable $e) {
+            report($e);
+        }
+    }
 }

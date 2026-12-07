@@ -184,4 +184,17 @@ class AdminSmsController extends Controller
             'sent_by' => auth()->user()->name ?? null,
         ]);
     }
+
+    public function saveWelcome(Request $request)
+    {
+        $this->authorizeAdmin();
+        $v = $request->validate([
+            'sms_welcome_text' => 'required|string|max:300',
+        ], ['sms_welcome_text.required' => 'মেসেজ লিখুন।']);
+
+        Setting::set('sms_welcome_text', trim($v['sms_welcome_text']), 'sms');
+        Setting::set('sms_welcome_enabled', $request->has('sms_welcome_enabled') ? '1' : '0', 'sms');
+
+        return back()->with('success', 'নিবন্ধনের স্বয়ংক্রিয় এসএমএস সংরক্ষিত হয়েছে।');
+    }
 }

@@ -111,6 +111,27 @@
     </form>
 </div>
 
+<!-- ========== AUTO SMS ON REGISTRATION ========== -->
+<div class="form-card" style="margin-top: 0; margin-bottom: 24px;">
+    <h3 style="margin-bottom: 6px; color: var(--primary-dark);">🤖 নিবন্ধনের পর স্বয়ংক্রিয় এসএমএস</h3>
+    <p class="sms-hint" style="margin-bottom: 12px;">কেউ রেজিস্ট্রেশন সম্পন্ন করলেই তার মোবাইলে এই মেসেজ চলে যাবে। <code>{name}</code> = সদস্যের নাম, <code>{form_id}</code> = ফর্ম আইডি।</p>
+    <form action="{{ route('admin.sms.welcome') }}" method="POST">
+        @csrf
+        <textarea name="sms_welcome_text" id="welcomeText" rows="2" class="input-control" maxlength="300" required>{{ old('sms_welcome_text', setting('sms_welcome_text', \App\Services\SmsService::DEFAULT_WELCOME)) }}</textarea>
+        <div class="sms-hint" style="margin-top: 4px;"><span id="welcomeChars">0</span> অক্ষর • <strong id="welcomeParts">0</strong> এসএমএস</div>
+        <div style="display: flex; gap: 16px; align-items: center; margin-top: 12px; flex-wrap: wrap;">
+            <label style="display: inline-flex; align-items: center; gap: 8px; cursor: pointer;">
+                <input type="checkbox" name="sms_welcome_enabled" value="1" {{ setting('sms_welcome_enabled', '1') === '1' ? 'checked' : '' }} style="width: 18px; height: 18px;">
+                <strong>চালু রাখুন</strong>
+            </label>
+            <button type="submit" class="btn btn-primary btn-sm">সংরক্ষণ করুন</button>
+            @unless($configured)
+                <span class="sms-hint" style="color: #b45309;">গেটওয়ে চালু না থাকলে এসএমএস যাবে না।</span>
+            @endunless
+        </div>
+    </form>
+</div>
+
 <!-- ========== 2. GATEWAY SETTINGS ========== -->
 <details class="form-card" style="margin-top: 0; margin-bottom: 24px;" {{ $configured ? '' : 'open' }}>
     <summary style="cursor: pointer; font-weight: 700; font-size: 17px; color: var(--primary-dark);">২. এসএমএস গেটওয়ে সেটআপ (Gateway Configuration)</summary>
@@ -260,6 +281,15 @@
         document.getElementById('smsChars').textContent = len;
         document.getElementById('smsParts').textContent = len === 0 ? 0 : (len <= single ? 1 : Math.ceil(len / multi));
     }
+
+    // Welcome SMS counter
+    const wt = document.getElementById('welcomeText');
+    function welcomeParts() {
+        const t = wt.value, uni = /[^\x00-\x7F]/.test(t), one = uni ? 70 : 160, multi = uni ? 67 : 153;
+        document.getElementById('welcomeChars').textContent = t.length;
+        document.getElementById('welcomeParts').textContent = t.length === 0 ? 0 : (t.length <= one ? 1 : Math.ceil(t.length / multi));
+    }
+    wt.addEventListener('input', welcomeParts); welcomeParts();
 
     form.querySelectorAll('input[name="target"]').forEach(function (r) { r.addEventListener('change', syncTarget); });
     form.querySelectorAll('.sub-choice select, .sub-choice textarea').forEach(function (el) { el.addEventListener('input', updateCount); });

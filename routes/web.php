@@ -127,6 +127,7 @@ Route::middleware(['auth', 'role:super_admin|admin|verifier'])->prefix('admin')-
     // SMS Gateway & Group SMS
     Route::get('/sms', [\App\Http\Controllers\AdminSmsController::class, 'index'])->name('sms.index');
     Route::post('/sms/settings', [\App\Http\Controllers\AdminSmsController::class, 'saveSettings'])->name('sms.settings');
+    Route::post('/sms/welcome', [\App\Http\Controllers\AdminSmsController::class, 'saveWelcome'])->name('sms.welcome');
     Route::post('/sms/test', [\App\Http\Controllers\AdminSmsController::class, 'test'])->middleware('throttle:5,1')->name('sms.test');
     Route::post('/sms/count', [\App\Http\Controllers\AdminSmsController::class, 'count'])->name('sms.count');
     Route::post('/sms/send', [\App\Http\Controllers\AdminSmsController::class, 'send'])->middleware('throttle:10,1')->name('sms.send');

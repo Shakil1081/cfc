@@ -260,6 +260,9 @@ class MemberRegistrationController extends Controller
 
         $this->rememberOwnForm($member->form_id);
 
+        // Automatic thank-you SMS (Admin → SMS; skipped if gateway is off)
+        app(\App\Services\SmsService::class)->sendWelcome($member);
+
         return redirect()->route('registration.success', ['form_id' => $member->form_id]);
     }
 
