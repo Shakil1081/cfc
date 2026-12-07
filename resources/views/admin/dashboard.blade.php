@@ -137,7 +137,7 @@
                             {{ $m->created_at->format('d/m/Y') }}
                         </td>
                         <td style="text-align: right; white-space: nowrap;">
-                            <a href="{{ route('admin.members.show', $m->id) }}" class="btn btn-sm btn-outline">বিস্তারিত</a>
+                            <a href="{{ route('admin.members.show', $m->admin_key) }}" class="btn btn-sm btn-outline">বিস্তারিত</a>
                             <a href="{{ route('print.form', $m->form_id) }}" target="_blank" class="btn btn-sm btn-secondary" title="প্রিন্ট ফরম">🖨️</a>
                         </td>
                     </tr>

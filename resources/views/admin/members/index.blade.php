@@ -106,7 +106,7 @@
                         <td><strong style="color: #b91c1c;">{{ $m->blood_group ?? '-' }}</strong></td>
                         <td style="font-weight: 600;">৳ {{ number_format($m->paid_amount, 0) }}</td>
                         <td>
-                            <form action="{{ route('admin.members.status', $m->id) }}" method="POST" style="display: inline;">
+                            <form action="{{ route('admin.members.status', $m->admin_key) }}" method="POST" style="display: inline;">
                                 @csrf
                                 <select name="status" onchange="this.form.submit()" style="padding: 4px 8px; border-radius: 20px; font-size: 12px; font-weight: 600; cursor: pointer; border: 1px solid var(--border-color); background: {{ $m->status_badge['bg'] }}; color: {{ $m->status_badge['color'] }};">
                                     <option value="pending" {{ $m->status == 'pending' ? 'selected' : '' }}>⏳ অপেক্ষমাণ</option>
@@ -117,8 +117,8 @@
                             </form>
                         </td>
                         <td style="text-align: right; white-space: nowrap;">
-                            <a href="{{ route('admin.members.show', $m->id) }}" class="btn btn-sm btn-outline" title="বিস্তারিত">বিস্তারিত</a>
-                            <a href="{{ route('admin.members.edit', $m->id) }}" class="btn btn-sm btn-secondary" title="সম্পাদনা">সম্পাদনা</a>
+                            <a href="{{ route('admin.members.show', $m->admin_key) }}" class="btn btn-sm btn-outline" title="বিস্তারিত">বিস্তারিত</a>
+                            <a href="{{ route('admin.members.edit', $m->admin_key) }}" class="btn btn-sm btn-secondary" title="সম্পাদনা">সম্পাদনা</a>
                             <a href="{{ route('print.form', $m->form_id) }}" target="_blank" class="btn btn-sm btn-secondary" title="প্রিন্ট ফরম">ফরম</a>
                             @if($m->member_id)
                                 <a href="{{ route('id.card', $m->member_id) }}" target="_blank" class="btn btn-sm btn-primary" title="আইডি কার্ড" style="display: inline-flex; align-items: center; gap: 4px;">

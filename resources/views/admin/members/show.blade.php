@@ -20,7 +20,7 @@
                 ডিজিটাল আইডি কার্ড
             </a>
         @endif
-        <a href="{{ route('admin.members.edit', $member->id) }}" class="btn btn-secondary btn-sm" style="display: inline-flex; align-items: center; gap: 6px;">
+        <a href="{{ route('admin.members.edit', $member->admin_key) }}" class="btn btn-secondary btn-sm" style="display: inline-flex; align-items: center; gap: 6px;">
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
             তথ্য সম্পাদনা
         </a>
@@ -66,7 +66,7 @@
                 <span>✅</span> সদস্যপদ যাচাই ও ফি অনুমোদন
             </h3>
 
-            <form action="{{ route('admin.members.verify', $member->id) }}" method="POST" autocomplete="off">
+            <form action="{{ route('admin.members.verify', $member->admin_key) }}" method="POST" autocomplete="off">
                 @csrf
 
                 @if($errors->any())
@@ -136,7 +136,7 @@
         <div style="background: #fff; border: 1px solid #fecaca; border-radius: var(--radius-lg); padding: 18px;">
             <h4 style="font-size: 14px; color: #dc2626; margin-bottom: 8px;">সদস্য মুছে ফেলুন</h4>
             <p style="font-size: 12px; color: var(--text-muted); margin-bottom: 12px;">এই সদস্যের সকল তথ্য ও ছবি স্থায়ীভাবে মুছে যাবে।</p>
-            <form action="{{ route('admin.members.destroy', $member->id) }}" method="POST" onsubmit="return confirm('আপনি কি নিশ্চিত যে এই সদস্যকে মুছে ফেলতে চান?')">
+            <form action="{{ route('admin.members.destroy', $member->admin_key) }}" method="POST" onsubmit="return confirm('আপনি কি নিশ্চিত যে এই সদস্যকে মুছে ফেলতে চান?')">
                 @csrf
                 @method('DELETE')
                 <button type="submit" class="btn btn-sm btn-secondary" style="color: #dc2626; border-color: #fca5a5; width: 100%;">

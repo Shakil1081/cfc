@@ -124,7 +124,7 @@
                         <div><strong>{{ $complaint->member->name_bn }}</strong></div>
                         <div style="color: var(--text-muted); font-size: 12px;">শিফট: {{ $complaint->member->shift_label }} • রক্তের গ্রুপ: {{ $complaint->member->blood_group ?? 'N/A' }}</div>
                     </div>
-                    <a href="{{ route('admin.members.show', $complaint->member->id) }}" target="_blank" class="btn btn-outline btn-sm" style="margin-top: 10px; width: 100%; text-align: center;">
+                    <a href="{{ route('admin.members.show', $complaint->member->admin_key) }}" target="_blank" class="btn btn-outline btn-sm" style="margin-top: 10px; width: 100%; text-align: center;">
                         সদস্য প্রোফাইল দেখুন →
                     </a>
                 </div>

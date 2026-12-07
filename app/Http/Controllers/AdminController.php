@@ -81,7 +81,7 @@ class AdminController extends Controller
      */
     public function show($id)
     {
-        $member = Member::findOrFail($id);
+        $member = Member::findByAdminKey($id);
         return view('admin.members.show', compact('member'));
     }
 
@@ -90,7 +90,7 @@ class AdminController extends Controller
      */
     public function edit($id)
     {
-        $member = Member::findOrFail($id);
+        $member = Member::findByAdminKey($id);
         return view('admin.members.edit', compact('member'));
     }
 
@@ -99,7 +99,7 @@ class AdminController extends Controller
      */
     public function update(Request $request, $id)
     {
-        $member = Member::findOrFail($id);
+        $member = Member::findByAdminKey($id);
 
         $request->merge([
             'phone' => \App\Services\SmsService::localNumber($request->input('phone')),
@@ -184,7 +184,7 @@ class AdminController extends Controller
             $member->user->update($userUpdates);
         }
 
-        return redirect()->route('admin.members.show', $member->id)
+        return redirect()->route('admin.members.show', $member->admin_key)
             ->with('success', 'সদস্য তথ্য সফলভাবে আপডেট করা হয়েছে!');
     }
 
@@ -193,7 +193,7 @@ class AdminController extends Controller
      */
     public function verifyMember(Request $request, $id)
     {
-        $member = Member::findOrFail($id);
+        $member = Member::findByAdminKey($id);
 
         $validated = $request->validate([
             'status' => 'required|in:pending,verified,id_card_issued,rejected',
@@ -246,7 +246,7 @@ class AdminController extends Controller
             $member->user->update($userUpdates);
         }
 
-        return redirect()->route('admin.members.show', $member->id)
+        return redirect()->route('admin.members.show', $member->admin_key)
             ->with('success', "সদস্যপদ সফলভাবে যাচাই ও অনুমোদন করা হয়েছে! (মেম্বার আইডি: {$member->member_id})");
     }
 
@@ -255,7 +255,7 @@ class AdminController extends Controller
      */
     public function updateStatus(Request $request, $id)
     {
-        $member = Member::findOrFail($id);
+        $member = Member::findByAdminKey($id);
         $status = $request->input('status');
 
         if (!in_array($status, ['pending', 'verified', 'id_card_issued', 'rejected'])) {
@@ -291,7 +291,7 @@ class AdminController extends Controller
      */
     public function destroy($id)
     {
-        $member = Member::findOrFail($id);
+        $member = Member::findByAdminKey($id);
         if ($member->photo_path) {
             Storage::disk('public')->delete($member->photo_path);
         }

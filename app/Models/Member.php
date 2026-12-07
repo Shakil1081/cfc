@@ -8,6 +8,35 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class Member extends Model
 {
+    /** Random UUID for admin URLs, so links don't reveal or allow guessing 1, 2, 3... */
+    protected static function booted(): void
+    {
+        static::creating(function (Member $m) {
+            if (empty($m->uuid) && \Illuminate\Support\Facades\Schema::hasColumn('members', 'uuid')) {
+                $m->uuid = (string) \Illuminate\Support\Str::uuid();
+            }
+        });
+    }
+
+    /** Key used in admin links: the UUID (falls back to id only until the migration has run). */
+    public function getAdminKeyAttribute(): string
+    {
+        return (string) ($this->uuid ?: $this->id);
+    }
+
+    /** Find a member from an admin URL key: UUID only; a plain number works only for a member without UUID. */
+    public static function findByAdminKey($key): self
+    {
+        $key = (string) $key;
+        if (\Illuminate\Support\Str::isUuid($key)) {
+            return static::where('uuid', $key)->firstOrFail();
+        }
+        abort_unless(ctype_digit($key), 404);
+        $m = static::findOrFail($key);
+        abort_if(!empty($m->uuid), 404);
+        return $m;
+    }
+
     use HasFactory;
 
     protected $fillable = [

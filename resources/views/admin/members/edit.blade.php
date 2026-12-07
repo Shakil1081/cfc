@@ -4,7 +4,7 @@
 
 @section('content')
 <div style="margin-bottom: 20px;">
-    <a href="{{ route('admin.members.show', $member->id) }}" style="color: var(--text-muted); font-size: 13.5px;">← প্রোফাইলে ফিরে যান</a>
+    <a href="{{ route('admin.members.show', $member->admin_key) }}" style="color: var(--text-muted); font-size: 13.5px;">← প্রোফাইলে ফিরে যান</a>
     <h1 style="font-size: 24px; color: var(--text-dark); margin-top: 4px;">সদস্য তথ্য সম্পাদনা</h1>
 </div>
 
@@ -20,7 +20,7 @@
         </div>
     @endif
 
-    <form action="{{ route('admin.members.update', $member->id) }}" method="POST" enctype="multipart/form-data" autocomplete="off">
+    <form action="{{ route('admin.members.update', $member->admin_key) }}" method="POST" enctype="multipart/form-data" autocomplete="off">
         @csrf
         @method('PUT')
 
@@ -302,7 +302,7 @@
         </div>
 
         <div style="display: flex; justify-content: flex-end; gap: 12px;">
-            <a href="{{ route('admin.members.show', $member->id) }}" class="btn btn-secondary">বাতিল</a>
+            <a href="{{ route('admin.members.show', $member->admin_key) }}" class="btn btn-secondary">বাতিল</a>
             <button type="submit" class="btn btn-primary">
                 💾 পরিবর্তন সংরক্ষণ করুন (Save Changes)
             </button>
