@@ -58,8 +58,8 @@
     }
 
     .card-header h2 {
-      font-size: 17px;
-      font-weight: 700;
+      font-size: 21px;
+      font-weight: 800;
       margin-bottom: 2px;
       letter-spacing: 0.5px;
     }
@@ -254,7 +254,7 @@
     <!-- CARD FRONT -->
     <div class="id-card">
       <div class="card-header">
-        <h2>চন্দ্রিমা ফিটনেস ক্লাব</h2>
+        <h2>{{ setting('site_name_bn', 'চন্দ্রিমা ফিটনেস ক্লাব') }}</h2>
         <span>CF CLUB (COMMUNITY FITNESS CLUB)</span>
       </div>
 
@@ -300,7 +300,8 @@
     <!-- CARD BACK -->
     <div class="id-card">
       <div class="card-header" style="padding: 10px;">
-        <h2 style="font-size: 14px;">জরুরী নির্দেশনা ও শর্তাবলী</h2>
+        <h2 style="font-size: 17px; margin-bottom: 1px;">{{ setting('site_name_bn', 'চন্দ্রিমা ফিটনেস ক্লাব') }}</h2>
+        <span>জরুরী নির্দেশনা ও শর্তাবলী</span>
       </div>
 
       <div class="back-body">
@@ -322,7 +323,7 @@
             {{ $member->member_id ?? $member->form_id }}
           </div>
           <div style="font-size: 9px; color: #64748b; text-align: center; margin-top: 2px;">
-            অনুমোদনকারী: সিএফ ক্লাব কার্যনির্বাহী পরিষদ<br>
+            অনুমোদনকারী: {{ setting('site_name_bn', 'চন্দ্রিমা ফিটনেস ক্লাব') }} কার্যনির্বাহী পরিষদ<br>
             গ্রীন সিটি, মোহাম্মদপুর, ঢাকা-১২০৭
           </div>
         </div>
