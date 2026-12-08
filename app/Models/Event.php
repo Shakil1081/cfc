@@ -33,6 +33,7 @@ class Event extends Model
         'description',
         'venue',
         'event_date',
+        'end_date',
         'event_time',
         'target_fund',
         'min_donation',
@@ -48,6 +49,7 @@ class Event extends Model
 
     protected $casts = [
         'event_date' => 'date',
+        'end_date' => 'date',
         'target_fund' => 'decimal:2',
         'min_donation' => 'decimal:2',
         'is_published' => 'boolean',
@@ -138,6 +140,18 @@ class Event extends Model
     /**
      * Progress percentage (0 - 100)
      */
+    /** Events still on: no end date (continues), or end date is today or later. */
+    public function scopeNotEnded($query)
+    {
+        return $query->where(fn ($q) => $q->whereNull('end_date')->orWhereDate('end_date', '>=', now()->toDateString()));
+    }
+
+    /** True once the end date has passed. Events without an end date keep going. */
+    public function getHasEndedAttribute(): bool
+    {
+        return $this->end_date ? $this->end_date->copy()->endOfDay()->isPast() : false;
+    }
+
     /** Paid event announced before its fee/payment details are set: show "details coming soon". */
     public function getDetailsPendingAttribute(): bool
     {

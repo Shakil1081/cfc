@@ -22,6 +22,7 @@
         </div>
         <div class="hero-badge">{{ $event->status_badge['label_bn'] }}</div>
         @if($event->type_label)<div class="hero-badge">{{ $event->type_label }}</div>@endif
+        @if($event->has_ended)<div class="hero-badge" style="background: rgba(0,0,0,.35);">⏹ এই ইভেন্টটি শেষ হয়েছে</div>@endif
         <h1 class="hero-title" style="font-size: 30px;">{{ $event->title_bn }}</h1>
         <p class="hero-subtitle">তারিখ: {{ $event->event_date->format('d F, Y') }} • স্থান: {{ $event->venue }}</p>
     </div>

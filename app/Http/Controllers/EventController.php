@@ -20,6 +20,7 @@ class EventController extends Controller
         $upcomingEvents = Event::where('is_published', true)
             ->when($type, fn ($q) => $q->where('event_type', $type))
             ->whereIn('status', ['upcoming', 'active'])
+            ->notEnded() // hidden after its end date
             ->orderBy('event_date', 'asc')
             ->get();
 
@@ -69,7 +70,7 @@ class EventController extends Controller
             ->firstOrFail();
 
         // Free events take no donations
-        abort_if($event->is_free || $event->details_pending, 404);
+        abort_if($event->is_free || $event->details_pending || $event->has_ended, 404);
 
         $validated = $request->validate([
             'member_id' => 'nullable|string|max:50',

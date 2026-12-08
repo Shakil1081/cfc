@@ -194,6 +194,7 @@ class DatabaseSeeder extends Seeder
 ক্লাবের সকল সদস্যদের জন্য সম্পূর্ণ ফ্রি।",
                     'venue' => 'চন্দ্রিমা উদ্যান, ঢাকা',
                     'event_date' => now()->toDateString(),
+                    'end_date' => now()->month >= 10 ? now()->addYear()->startOfYear()->addMonths(1)->endOfMonth()->toDateString() : now()->startOfYear()->addMonths(1)->endOfMonth()->toDateString(),
                     'event_time' => 'সন্ধ্যা ৭:০০ - রাত ১০:০০',
                     'target_fund' => 0,
                     'min_donation' => 0,
@@ -227,6 +228,12 @@ class DatabaseSeeder extends Seeder
                     'show_accounts' => false,
                 ]
             );
+
+            // Winter badminton from an earlier seed run: add its end date (end of February) if missing. Morning exercise has none: it continues.
+            if (\Illuminate\Support\Facades\Schema::hasColumn('events', 'end_date')) {
+                \App\Models\Event::where('slug', 'winter-badminton')->whereNull('end_date')
+                    ->update(['end_date' => (now()->month >= 10 ? now()->addYear()->startOfYear() : now()->startOfYear())->addMonths(1)->endOfMonth()->toDateString()]);
+            }
 
             // Events created by an earlier seed run get their banner too (only if they have none)
             foreach (['free-morning-exercise' => 'morning-exercise', 'winter-badminton' => 'winter-badminton', 'winter-picnic' => 'winter-picnic'] as $slug => $img) {

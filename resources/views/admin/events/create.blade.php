@@ -73,6 +73,14 @@
 
             <div class="col-6">
                 <div class="input-group">
+                    <label class="input-label">শেষের তারিখ (End Date)</label>
+                    <input type="date" name="end_date" class="input-control" value="{{ old('end_date') }}">
+                    <span class="input-help">এই তারিখের পর ইভেন্টটি ওয়েবসাইটে আর দেখাবে না। খালি রাখলে ইভেন্ট চলতে থাকবে (যেমন: প্রতিদিনের সকালের ব্যায়াম)।</span>
+                </div>
+            </div>
+
+            <div class="col-6">
+                <div class="input-group">
                     <label class="input-label">ইভেন্টের সময়সূচী</label>
                     <input type="text" name="event_time" class="input-control" value="{{ old('event_time') }}" placeholder="যেমন: সকাল ০৬:৩০ - দুপুর ১২:০০">
                 </div>
