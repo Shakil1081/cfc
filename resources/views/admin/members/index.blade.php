@@ -230,6 +230,14 @@ function downloadBdCard(id, name) {
                                     কার্ড
                                 </a>
                             @endif
+                            @if(auth()->user()->isSuperAdmin())
+                                <form action="{{ route('admin.members.destroy', $m->admin_key) }}" method="POST" style="display: inline;"
+                                      onsubmit="return confirm(@js(($m->name_bn ?: $m->name_en) . ' (' . $m->form_id . ') — এই সদস্যকে স্থায়ীভাবে মুছে ফেলবেন? এটি আর ফেরত আনা যাবে না।'));">
+                                    @csrf
+                                    @method('DELETE')
+                                    <button type="submit" class="btn btn-sm" style="background: #dc2626; color: #fff; border-color: #dc2626;" title="মুছে ফেলুন">মুছুন</button>
+                                </form>
+                            @endif
                         </td>
                     </tr>
                 @empty
