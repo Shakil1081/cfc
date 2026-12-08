@@ -48,7 +48,7 @@ class AuthController extends Controller
         $loginInput = trim($request->input('login'));
         $password = $request->input('password');
 
-        $user = $this->findLoginUser($loginInput);
+        $user = $this->findLoginUser($loginInput, $password);
 
         if ($user && $this->attemptLogin($user, $password, $request->filled('remember'))) {
             if ($user->role === 'member' && !$user->is_active) {
@@ -86,7 +86,7 @@ class AuthController extends Controller
             return back()->withErrors(['login' => 'ইমেইল, মোবাইল নম্বর বা মেম্বার আইডি লিখুন।'])->onlyInput('login');
         }
 
-        $user = $this->findLoginUser($loginInput);
+        $user = $this->findLoginUser($loginInput, $password, true);
 
         if ($user && $this->attemptLogin($user, $password, $request->filled('remember'))) {
             if (!$user->isAdmin() && !$user->isSuperAdmin() && !$user->hasRole('verifier')) {
@@ -147,32 +147,53 @@ class AuthController extends Controller
      * Find the account for a login: email, mobile number (any format: spaces, dashes, +88),
      * member ID or form ID. The number can be on the user or on the linked member record.
      */
-    protected function findLoginUser(string $input): ?User
+    protected function findLoginUser(string $input, ?string $password = null, bool $preferAdmin = false): ?User
+    {
+        $candidates = $this->loginCandidates($input);
+        if ($candidates->isEmpty()) {
+            return null;
+        }
+        // Same number can belong to more than one account (e.g. an admin who is also a member):
+        // use the account whose password matches; on the admin portal try admin accounts first.
+        if ($preferAdmin) {
+            $candidates = $candidates->sortByDesc(fn (User $u) => $u->isAdmin() || $u->isSuperAdmin() || $u->role === 'verifier')->values();
+        }
+        if ($password !== null) {
+            foreach ($candidates as $u) {
+                if (\Illuminate\Support\Facades\Hash::check($password, (string) $u->password)) {
+                    return $u;
+                }
+            }
+        }
+        return $candidates->first();
+    }
+
+    /** All accounts a login text could mean: email, mobile number (any format), member ID or form ID. */
+    protected function loginCandidates(string $input): \Illuminate\Support\Collection
     {
         $input = trim($input);
         if ($input === '') {
-            return null;
+            return collect();
         }
-
         if (str_contains($input, '@')) {
-            return User::where('email', $input)->first();
+            return User::where('email', $input)->get();
         }
 
-        $phone = \App\Services\SmsService::localNumber($input);
+        $users = collect();
+        $phone = Member::cleanPhone($input);
         if ($phone && preg_match('/^01[3-9]\d{8}$/', $phone)) {
             $variants = [$phone, '88' . $phone, '+88' . $phone];
-            $user = User::whereIn('phone', $variants)->first();
-            if ($user) {
-                return $user;
-            }
-            $member = Member::whereIn('phone', $variants)->whereNotNull('user_id')->latest('id')->first();
-            if ($member && $member->user) {
-                return $member->user;
+            $users = $users->merge(User::whereIn('phone', $variants)->get());
+            $memberUserIds = Member::whereIn('phone', $variants)->whereNotNull('user_id')->pluck('user_id');
+            if ($memberUserIds->isNotEmpty()) {
+                $users = $users->merge(User::whereIn('id', $memberUserIds)->get());
             }
         }
-
-        $member = Member::where('form_id', $input)->orWhere('member_id', $input)->first();
-        return $member?->user;
+        $memberUserIds = Member::where(fn ($q) => $q->where('form_id', $input)->orWhere('member_id', $input))->whereNotNull('user_id')->pluck('user_id');
+        if ($memberUserIds->isNotEmpty()) {
+            $users = $users->merge(User::whereIn('id', $memberUserIds)->get());
+        }
+        return $users->unique('id')->values();
     }
 
     /** Check the password against this exact account (works even if the account has no email). */
