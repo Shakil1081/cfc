@@ -9,6 +9,8 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Outfit:wght@400;600;700;800&display=swap" rel="stylesheet">
   <style>
+    /* Print the card exactly as on screen: keep header colours, gradients and the photo border */
+    *, *::before, *::after { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; color-adjust: exact !important; }
     * {
       box-sizing: border-box;
       margin: 0;
@@ -243,8 +245,10 @@
         box-shadow: none;
         border: 1px solid #ccc;
         page-break-inside: avoid;
+        break-inside: avoid;
       }
     }
+    @page { margin: 10mm; }
   </style>
   @include('partials.favicon')
 </head>
