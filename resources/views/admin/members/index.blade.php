@@ -14,13 +14,11 @@
                 🎂 আজকের জন্মদিন ({{ $birthdaysToday->count() }})
             </a>
             @php
-                $bdText = "আসসালামু আলাইকুম 🤲
-
-" . $birthdaysToday->map(fn ($b) => '*' . ($b->name_bn ?: $b->name_en) . '*')->implode("
+                $bdText = "আসসালামু আলাইকুম,
+" . $birthdaysToday->map(fn ($b) => ($b->name_bn ?: $b->name_en))->implode("
 ")
                     . "
-
-আল্লাহ তাআলা আপনাকে সুস্থতা, নেক হায়াত ও বরকতময় জীবন দান করুন।
+আল্লাহ তাআলা আপনাকে সুস্থতা, নেক হায়াত ও বরকতময় জীবন দান করুন। 🤲
 — " . setting('site_name_bn', 'চন্দ্রিমা ফিটনেস ক্লাব') . " পরিবার 💚";
             @endphp
             @if(auth()->user()->isSuperAdmin())
