@@ -29,6 +29,11 @@ if (!function_exists('storage_asset')) {
             return null;
         }
 
+        // Built-in images shipped with the site (e.g. images/events/winter-picnic.png)
+        if (str_starts_with(ltrim($path, '/'), 'images/')) {
+            return asset(ltrim($path, '/'));
+        }
+
         return url('media/' . ltrim($path, '/'));
     }
 }

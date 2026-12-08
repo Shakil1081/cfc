@@ -157,6 +157,7 @@ class DatabaseSeeder extends Seeder
             \App\Models\Event::firstOrCreate(
                 ['slug' => 'free-morning-exercise'],
                 [
+                    'banner_path' => 'images/events/morning-exercise.png',
                     'title_bn' => 'ফ্রি সকালের ব্যায়াম',
                     'title_en' => 'Free Morning Exercise',
                     'event_type' => 'morning_exercise',
@@ -181,6 +182,7 @@ class DatabaseSeeder extends Seeder
             \App\Models\Event::firstOrCreate(
                 ['slug' => 'winter-badminton'],
                 [
+                    'banner_path' => 'images/events/winter-badminton.png',
                     'title_bn' => 'শীতকালীন ব্যাডমিন্টন',
                     'title_en' => 'Winter Badminton',
                     'event_type' => 'badminton',
@@ -205,6 +207,7 @@ class DatabaseSeeder extends Seeder
             \App\Models\Event::firstOrCreate(
                 ['slug' => 'winter-picnic'],
                 [
+                    'banner_path' => 'images/events/winter-picnic.png',
                     'title_bn' => 'শীতকালীন পিকনিক',
                     'title_en' => 'Winter Picnic',
                     'event_type' => 'entertainment',
@@ -224,6 +227,11 @@ class DatabaseSeeder extends Seeder
                     'show_accounts' => false,
                 ]
             );
+
+            // Events created by an earlier seed run get their banner too (only if they have none)
+            foreach (['free-morning-exercise' => 'morning-exercise', 'winter-badminton' => 'winter-badminton', 'winter-picnic' => 'winter-picnic'] as $slug => $img) {
+                \App\Models\Event::where('slug', $slug)->whereNull('banner_path')->update(['banner_path' => 'images/events/' . $img . '.png']);
+            }
         }
     }
 }
