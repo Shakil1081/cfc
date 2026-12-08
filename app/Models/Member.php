@@ -8,6 +8,10 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class Member extends Model
 {
+    use \App\Models\Concerns\CleansPhoneNumbers;
+
+    protected array $phoneFields = ['phone', 'emergency_contact_phone'];
+
     /** Random UUID for admin URLs, so links don't reveal or allow guessing 1, 2, 3... */
     protected static function booted(): void
     {

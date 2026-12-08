@@ -7,6 +7,10 @@ use Illuminate\Database\Eloquent\Model;
 
 class Complaint extends Model
 {
+    use \App\Models\Concerns\CleansPhoneNumbers;
+
+    protected array $phoneFields = ['phone'];
+
     use HasFactory;
 
     protected $fillable = [

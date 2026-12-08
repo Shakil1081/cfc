@@ -23,7 +23,10 @@ class AdminSettingController extends Controller
     {
         // Accept numbers typed with spaces or dashes ("01892 604444")
         $request->merge([
-            'whatsapp_number' => \App\Services\SmsService::localNumber($request->input('whatsapp_number')),
+            'whatsapp_number' => \App\Models\Member::cleanPhone($request->input('whatsapp_number')),
+            // Several numbers allowed ("01703 305309, 01892-604444"): digits only, comma separated
+            'contact_phone' => collect(preg_split('/[,\/;]+/', (string) $request->input('contact_phone')))
+                ->map(fn ($n) => \App\Models\Member::cleanPhone($n))->filter()->implode(', ') ?: null,
         ]);
 
         $validated = $request->validate([

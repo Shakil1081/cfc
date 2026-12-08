@@ -8,6 +8,10 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class CommitteeApplication extends Model
 {
+    use \App\Models\Concerns\CleansPhoneNumbers;
+
+    protected array $phoneFields = ['phone'];
+
     use HasFactory;
 
     protected $fillable = [

@@ -11,6 +11,10 @@ use Spatie\Permission\Traits\HasRoles;
 
 class User extends Authenticatable
 {
+    use \App\Models\Concerns\CleansPhoneNumbers;
+
+    protected array $phoneFields = ['phone'];
+
     use HasApiTokens, HasFactory, Notifiable, HasRoles;
 
     /**

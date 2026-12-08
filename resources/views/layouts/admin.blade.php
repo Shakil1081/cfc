@@ -201,5 +201,6 @@
     }
     </script>
     @yield('scripts')
+@include('partials.phone-input')
 </body>
 </html>

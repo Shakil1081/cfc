@@ -8,6 +8,10 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class EventDonation extends Model
 {
+    use \App\Models\Concerns\CleansPhoneNumbers;
+
+    protected array $phoneFields = ['donor_phone', 'sender_number'];
+
     use HasFactory;
 
     protected $fillable = [

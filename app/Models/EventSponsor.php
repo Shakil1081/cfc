@@ -7,6 +7,10 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class EventSponsor extends Model
 {
+    use \App\Models\Concerns\CleansPhoneNumbers;
+
+    protected array $phoneFields = ['contact_phone'];
+
     /** Tier key => [Bangla label, colour]. Order here is the display order. */
     public const TIERS = [
         'title' => ['টাইটেল স্পন্সর (Title)', '#7c3aed'],

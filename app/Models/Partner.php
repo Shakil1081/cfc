@@ -8,6 +8,10 @@ use Illuminate\Database\Eloquent\Model;
 /** A business that gives club members a discount (hospital, diagnostic centre, pharmacy...). */
 class Partner extends Model
 {
+    use \App\Models\Concerns\CleansPhoneNumbers;
+
+    protected array $phoneFields = ['phone'];
+
     public const CATEGORIES = [
         'hospital' => ['🏥', 'হাসপাতাল'],
         'diagnostic' => ['🔬', 'ডায়াগনস্টিক সেন্টার'],

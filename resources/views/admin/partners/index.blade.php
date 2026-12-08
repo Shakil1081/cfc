@@ -49,7 +49,7 @@
             </div>
             <div>
                 <label class="input-label">ফোন</label>
-                <input type="text" name="phone" class="input-control" value="{{ old('phone', $f->phone ?? '') }}" placeholder="01XXXXXXXXX">
+                <input type="text" name="phone" data-plain-phone class="input-control" value="{{ old('phone', $f->phone ?? '') }}" placeholder="01XXXXXXXXX">
             </div>
             <div>
                 <label class="input-label">ওয়েবসাইট / ফেসবুক</label>

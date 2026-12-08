@@ -295,5 +295,6 @@
             @media print{.wa-float{display:none;}}
         </style>
     @endif
+@include('partials.phone-input')
 </body>
 </html>
