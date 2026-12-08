@@ -229,6 +229,10 @@ class DatabaseSeeder extends Seeder
                 ]
             );
 
+            // Winter badminton was first seeded as "upcoming"; it is running now (only fixes that untouched state)
+            \App\Models\Event::where('slug', 'winter-badminton')->where('status', 'upcoming')
+                ->update(['status' => 'active', 'event_date' => now()->toDateString()]);
+
             // Winter badminton from an earlier seed run: add its end date (end of February) if missing. Morning exercise has none: it continues.
             if (\Illuminate\Support\Facades\Schema::hasColumn('events', 'end_date')) {
                 \App\Models\Event::where('slug', 'winter-badminton')->whereNull('end_date')
