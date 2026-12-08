@@ -88,6 +88,7 @@
                     <th>আইডি নম্বর</th>
                     <th>নাম (বাংলা ও English)</th>
                     <th>মোবাইল</th>
+                    <th>জন্ম তারিখ</th>
                     <th>শিফট</th>
                     <th>রক্ত</th>
                     <th>ফি / অর্থ</th>
@@ -118,6 +119,14 @@
                             <div style="font-size: 12px; color: var(--text-muted);">{{ $m->name_en }}</div>
                         </td>
                         <td>{{ $m->phone }}</td>
+                        <td style="white-space: nowrap;">
+                            @if($m->dob)
+                                {{ $m->dob->format('d/m/Y') }}
+                                <div style="font-size: 11.5px; color: var(--text-muted);">{{ $m->dob->age }} বছর</div>
+                            @else
+                                -
+                            @endif
+                        </td>
                         <td><span class="badge badge-secondary">{{ $m->shift_label }}</span></td>
                         <td><strong style="color: #b91c1c;">{{ $m->blood_group ?? '-' }}</strong></td>
                         <td style="font-weight: 600;">৳ {{ number_format($m->paid_amount, 0) }}</td>
@@ -146,7 +155,7 @@
                     </tr>
                 @empty
                     <tr>
-                        <td colspan="9" style="text-align: center; padding: 30px; color: var(--text-muted);">
+                        <td colspan="10" style="text-align: center; padding: 30px; color: var(--text-muted);">
                             কোনো সদস্য পাওয়া যায়নি।
                         </td>
                     </tr>
