@@ -298,7 +298,7 @@
         width: 100%;
       }
       /* keep blocks from being cut across two pages */
-      .section-title, .form-group, .grid-2, .grid-3, table, tr, img { break-inside: avoid; page-break-inside: avoid; }
+      .section-title, .form-group, .grid-2, .grid-3, table, tr, img, li, p { break-inside: avoid; page-break-inside: avoid; }
       .section-title { break-after: avoid; page-break-after: avoid; }
       .no-print {
         display: none !important;
@@ -579,7 +579,7 @@
       image: { type: 'jpeg', quality: 0.95 },
       html2canvas: { scale: 2, useCORS: true, backgroundColor: '#ffffff' },
       jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' },
-      pagebreak: { mode: ['css', 'legacy'], avoid: ['.section-title', '.form-group', '.grid-2', '.grid-3', 'tr', 'img'] }
+      pagebreak: { mode: ['css', 'legacy'], avoid: ['.section-title', '.form-group', '.grid-2', '.grid-3', 'tr', 'img', 'li', 'p', 'h3', 'h4'] }  // never cut a line of text across pages
     }).from(area).save().then(function () {
       area.classList.remove('pdf-mode');
       btn.disabled = false; btn.textContent = original;
