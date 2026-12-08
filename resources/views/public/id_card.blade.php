@@ -343,10 +343,65 @@
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
       প্রিন্ট করুন (Print ID Card)
     </button>
+    <button type="button" class="btn" id="cardShareBtn" onclick="shareCard()" style="background: #25D366; color: #fff; display: inline-flex; align-items: center; gap: 6px;">
+      📲 ছবি হিসেবে WhatsApp এ পাঠান
+    </button>
     <a href="{{ route('home') }}" class="btn btn-secondary">
       মূল পাতায় ফিরে যান
     </a>
   </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+  <script>
+  // Card → PNG image. Phones: opens the share sheet (pick WhatsApp, then the member).
+  // Computers (or if sharing is blocked): downloads the image and opens the member's WhatsApp chat to attach it.
+  var cardFileName = @js('CFC-ID-' . ($member->member_id ?? $member->form_id) . '.png');
+  var cardWaNum = @js(preg_match('/^01[3-9]\d{8}$/', (string) $member->phone) ? '88' . $member->phone : '');
+  var cardText = @js('আসসালামু আলাইকুম ' . ($member->name_bn ?: $member->name_en) . ', আপনার চন্দ্রিমা ফিটনেস ক্লাব আইডি কার্ড।');
+  var cardBlobPromise = null;
+  function makeCardBlob() {
+    // made once, in advance, so the tap goes straight to sharing (phones only allow sharing right after a tap)
+    if (!cardBlobPromise) {
+      cardBlobPromise = (document.fonts ? document.fonts.ready : Promise.resolve())
+        .then(function () { return html2canvas(document.querySelector('.cards-wrap'), { scale: 3, useCORS: true, backgroundColor: '#ffffff' }); })
+        .then(function (c) { return new Promise(function (r) { c.toBlob(r, 'image/png'); }); });
+      cardBlobPromise.catch(function () { cardBlobPromise = null; });
+    }
+    return cardBlobPromise;
+  }
+  window.addEventListener('load', function () { setTimeout(makeCardBlob, 400); });
+
+  function downloadAndOpenChat(blob) {
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob); a.download = cardFileName; a.click();
+    setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000);
+    if (cardWaNum) window.open('https://wa.me/' + cardWaNum + '?text=' + encodeURIComponent(cardText), '_blank');
+    alert('কার্ডের ছবি ডাউনলোড হয়েছে। WhatsApp চ্যাটে 📎 চেপে ছবিটি যুক্ত করুন।');
+  }
+
+  async function shareCard() {
+    var btn = document.getElementById('cardShareBtn'), label = btn.innerHTML;
+    btn.disabled = true; btn.innerHTML = '⏳ ছবি তৈরি হচ্ছে...';
+    var blob;
+    try {
+      blob = await makeCardBlob();
+      var file = new File([blob], cardFileName, { type: 'image/png' });
+      if (navigator.canShare && navigator.canShare({ files: [file] })) {
+        try {
+          await navigator.share({ files: [file], text: cardText });
+        } catch (e) {
+          if (e && e.name === 'NotAllowedError') downloadAndOpenChat(blob); // sharing blocked: fall back
+          else if (!e || e.name !== 'AbortError') throw e;
+        }
+      } else {
+        downloadAndOpenChat(blob);
+      }
+    } catch (e) {
+      alert('ছবি তৈরি করা যায়নি। আবার চেষ্টা করুন।');
+    }
+    btn.disabled = false; btn.innerHTML = label;
+  }
+  </script>
 
 </body>
 </html>
