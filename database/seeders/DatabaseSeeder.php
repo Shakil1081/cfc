@@ -191,11 +191,11 @@ class DatabaseSeeder extends Seeder
 
 ক্লাবের সকল সদস্যদের জন্য সম্পূর্ণ ফ্রি।",
                     'venue' => 'চন্দ্রিমা উদ্যান, ঢাকা',
-                    'event_date' => now()->addDays(3)->toDateString(),
+                    'event_date' => now()->toDateString(),
                     'event_time' => 'সন্ধ্যা ৭:০০ - রাত ১০:০০',
                     'target_fund' => 0,
                     'min_donation' => 0,
-                    'status' => 'upcoming',
+                    'status' => 'active', // running now
                     'is_published' => true,
                     'show_accounts' => false,
                 ]

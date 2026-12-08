@@ -162,7 +162,7 @@ class Event extends Model
                 'bg' => '#dbeafe',
             ],
             'active' => [
-                'label_bn' => 'চলমান ও তহবিল সংগ্রহ চলছে',
+                'label_bn' => $this->is_free ? '🟢 চলমান' : 'চলমান ও তহবিল সংগ্রহ চলছে',
                 'label_en' => 'Active / Open',
                 'class' => 'badge-success',
                 'color' => '#065f46',
