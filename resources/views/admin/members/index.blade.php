@@ -9,6 +9,12 @@
         <p style="color: var(--text-muted); font-size: 14px;">সকল নিবন্ধিত স্থায়ী সদস্য ও আবেদনকারীর তালিকা</p>
     </div>
     <div style="display: flex; gap: 10px;">
+        @if($approvedToday->isNotEmpty())
+            <a href="https://wa.me/?text={{ rawurlencode(\App\Models\Member::whatsappDailyText($approvedToday)) }}" target="_blank" rel="noopener"
+               class="btn btn-sm" style="background: #25D366; color: #fff; font-weight: 700;" title="আজ অনুমোদিত সদস্যদের তালিকা WhatsApp গ্রুপে পাঠান">
+                📢 আজকের নতুন সদস্য ({{ $approvedToday->count() }}) — WhatsApp
+            </a>
+        @endif
         <a href="{{ route('admin.export.csv') }}" class="btn btn-outline btn-sm">📥 এক্সপোর্ট (CSV)</a>
         <a href="{{ route('register') }}" target="_blank" class="btn btn-primary btn-sm">+ নতুন সদস্য ফরম</a>
     </div>

@@ -137,6 +137,38 @@ class Member extends Model
         return self::GENDERS[$this->gender] ?? '-';
     }
 
+    /** Ready-to-send WhatsApp welcome text for one approved member. */
+    public function whatsappWelcomeText(): string
+    {
+        $club = setting('site_name_bn', 'চন্দ্রিমা ফিটনেস ক্লাব');
+        $lines = [
+            '🎉 নতুন সদস্যকে স্বাগতম!',
+            '',
+            '*' . ($this->name_bn ?: $this->name_en) . '*' . ($this->name_bn && $this->name_en ? ' (' . $this->name_en . ')' : ''),
+            'মেম্বার আইডি: ' . ($this->member_id ?: $this->form_id) . ' • ' . $this->shift_label,
+            '',
+            $club . ' পরিবারে আপনাকে আন্তরিক স্বাগতম 💚',
+            '👉 সদস্য তালিকা: ' . route('members.directory'),
+        ];
+        return implode("
+", $lines);
+    }
+
+    /** Ready-to-send WhatsApp text listing several newly approved members. */
+    public static function whatsappDailyText($members): string
+    {
+        $club = setting('site_name_bn', 'চন্দ্রিমা ফিটনেস ক্লাব');
+        $lines = ['🎉 আজকের নতুন সদস্যবৃন্দ — স্বাগতম!', ''];
+        foreach (array_values(collect($members)->all()) as $i => $m) {
+            $lines[] = ($i + 1) . '. *' . ($m->name_bn ?: $m->name_en) . '* — ' . ($m->member_id ?: $m->form_id) . ' • ' . $m->shift_label;
+        }
+        $lines[] = '';
+        $lines[] = $club . ' পরিবারে সবাইকে আন্তরিক স্বাগতম 💚';
+        $lines[] = '👉 সদস্য তালিকা: ' . route('members.directory');
+        return implode("
+", $lines);
+    }
+
     public function getShiftLabelAttribute(): string
     {
         return match ($this->shift) {

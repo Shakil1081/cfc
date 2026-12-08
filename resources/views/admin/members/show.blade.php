@@ -131,6 +131,18 @@
             </form>
         </div>
 
+        @if(in_array($member->status, ['verified', 'id_card_issued']))
+        <!-- Share welcome on WhatsApp group (one tap: opens WhatsApp with the message ready) -->
+        <div style="background: #f0fdf4; border: 1px solid #86efac; border-radius: var(--radius-lg); padding: 18px; margin-bottom: 16px;">
+            <h4 style="font-size: 14px; color: #166534; margin-bottom: 8px;">📢 WhatsApp গ্রুপে স্বাগতম জানান</h4>
+            <p style="font-size: 12px; color: var(--text-muted); margin-bottom: 12px;">চাপ দিলে WhatsApp খুলবে — ক্লাবের গ্রুপ বেছে নিয়ে Send চাপুন।</p>
+            <a href="https://wa.me/?text={{ rawurlencode($member->whatsappWelcomeText()) }}" target="_blank" rel="noopener"
+               class="btn btn-sm" style="background: #25D366; color: #fff; width: 100%; justify-content: center; font-weight: 700;">
+                📢 WhatsApp গ্রুপে শেয়ার করুন
+            </a>
+        </div>
+        @endif
+
         <!-- Danger Zone: Delete (super admin only) -->
         @if(auth()->user()->isSuperAdmin())
         <div style="background: #fff; border: 1px solid #fecaca; border-radius: var(--radius-lg); padding: 18px;">

@@ -73,7 +73,11 @@ class AdminController extends Controller
 
         $members = $query->latest()->paginate(15)->withQueryString();
 
-        return view('admin.members.index', compact('members'));
+        // Members approved today, for the one-tap WhatsApp group post
+        $approvedToday = Member::whereIn('status', ['verified', 'id_card_issued'])
+            ->whereDate('approved_at', today())->orderBy('approved_at')->get();
+
+        return view('admin.members.index', compact('members', 'approvedToday'));
     }
 
     /**
