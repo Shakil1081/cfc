@@ -21,7 +21,8 @@ class SendBirthdaySms extends Command
 
     public function handle(SmsService $sms): int
     {
-        $today = now()->toDateString();
+        $bd = now('Asia/Dhaka'); // Bangladesh date, whatever the server clock is
+        $today = $bd->toDateString();
 
         if (!$this->option('force')) {
             if (setting('sms_birthday_enabled', '0') !== '1') {
@@ -43,7 +44,7 @@ class SendBirthdaySms extends Command
 
         $text = (string) setting('sms_birthday_text', SmsService::DEFAULT_BIRTHDAY);
         $members = Member::whereNotNull('dob')
-            ->whereMonth('dob', now()->month)->whereDay('dob', now()->day)
+            ->whereMonth('dob', $bd->month)->whereDay('dob', $bd->day)
             ->whereIn('status', ['verified', 'id_card_issued'])
             ->orderBy('id')->get();
 
