@@ -89,7 +89,7 @@ class AdminController extends Controller
             ->whereDate('approved_at', today())->orderBy('approved_at')->get();
 
         $birthdaysToday = Member::whereNotNull('dob')->whereMonth('dob', now()->month)->whereDay('dob', now()->day)
-            ->orderBy('name_bn')->get(['id', 'name_bn', 'name_en', 'member_id', 'form_id', 'dob', 'status']);
+            ->orderBy('name_bn')->get(['id', 'name_bn', 'name_en', 'member_id', 'form_id', 'dob', 'status', 'photo_path']);
 
         return view('admin.members.index', compact('members', 'approvedToday', 'birthdaysToday'));
     }

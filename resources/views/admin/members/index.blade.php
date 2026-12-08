@@ -99,6 +99,61 @@
     </form>
 </div>
 
+@if(request('birthday') === 'today' && $birthdaysToday->isNotEmpty())
+<!-- Birthday dua cards: download as image or share -->
+<style>
+.bd-cards{display:flex;gap:22px;flex-wrap:wrap;margin-bottom:22px;}
+.bd-item{display:flex;flex-direction:column;gap:10px;align-items:center;}
+.bd-card{width:400px;height:400px;position:relative;overflow:hidden;border-radius:22px;color:#fff;text-align:center;
+  background:radial-gradient(circle at 50% 0%,#10b981 0%,#047857 45%,#064e3b 100%);font-family:'Hind Siliguri','Nirmala UI',sans-serif;
+  box-shadow:0 10px 30px rgba(0,0,0,.18);}
+.bd-card .frame{position:absolute;inset:12px;border:2px solid rgba(252,211,77,.85);border-radius:16px;pointer-events:none;}
+.bd-card .orn{position:absolute;font-size:30px;opacity:.9}
+.bd-card .salam{margin-top:30px;font-size:21px;font-weight:700;color:#fde68a;}
+.bd-card .ph{width:120px;height:120px;border-radius:50%;object-fit:cover;border:4px solid #fcd34d;margin:14px auto 10px;display:block;background:#d1fae5;}
+.bd-card .ini{width:120px;height:120px;border-radius:50%;border:4px solid #fcd34d;margin:14px auto 10px;display:flex;align-items:center;justify-content:center;font-size:54px;font-weight:800;background:#065f46;}
+.bd-card .nm{font-size:23px;font-weight:800;line-height:1.3;padding:0 26px;}
+.bd-card .du{font-size:15.5px;line-height:1.6;margin:10px 30px 0;opacity:.95;}
+.bd-card .ft{position:absolute;left:0;right:0;bottom:22px;font-size:14px;font-weight:700;color:#fde68a;}
+</style>
+<div style="background: #fff; border: 1px solid #fbcfe8; border-radius: var(--radius-lg); padding: 18px; margin-bottom: 20px; box-shadow: var(--shadow-sm);">
+    <h3 style="font-size: 16px; color: #be185d; margin-bottom: 14px;">🤲 আজকের দোয়া কার্ড — ছবি ডাউনলোড করে WhatsApp / ফেসবুকে পাঠান</h3>
+    <div class="bd-cards">
+        @foreach($birthdaysToday as $b)
+            <div class="bd-item">
+                <div class="bd-card" id="bdCard{{ $b->id }}">
+                    <div class="frame"></div>
+                    <span class="orn" style="left:24px;top:22px;">🌸</span><span class="orn" style="right:24px;top:22px;">🌸</span>
+                    <div class="salam">আসসালামু আলাইকুম</div>
+                    @if($b->photo_path)
+                        <img class="ph" src="{{ storage_asset($b->photo_path) }}" alt="" crossorigin="anonymous">
+                    @else
+                        <div class="ini">{{ mb_substr($b->name_bn ?: $b->name_en, 0, 1) }}</div>
+                    @endif
+                    <div class="nm">{{ $b->name_bn ?: $b->name_en }}</div>
+                    <div class="du">আল্লাহ তাআলা আপনাকে সুস্থতা, নেক হায়াত ও বরকতময় জীবন দান করুন। 🤲</div>
+                    <div class="ft">— {{ setting('site_name_bn', 'চন্দ্রিমা ফিটনেস ক্লাব') }} পরিবার 💚</div>
+                </div>
+                <button type="button" class="btn btn-sm btn-primary" onclick="downloadBdCard({{ $b->id }}, @js('Dua-' . ($b->member_id ?: $b->form_id)))">⬇️ ছবি ডাউনলোড</button>
+            </div>
+        @endforeach
+    </div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+<script>
+function downloadBdCard(id, name) {
+    var el = document.getElementById('bdCard' + id);
+    if (typeof html2canvas === 'undefined') { alert('ছবি তৈরির টুল লোড হয়নি। কার্ডের স্ক্রিনশট নিন।'); return; }
+    html2canvas(el, { scale: 2.7, useCORS: true, backgroundColor: null }).then(function (canvas) {
+        var a = document.createElement('a');
+        a.download = name + '.png';
+        a.href = canvas.toDataURL('image/png');
+        a.click();
+    });
+}
+</script>
+@endif
+
 <!-- Table Card -->
 <div style="background: #fff; border: 1px solid var(--border-color); border-radius: var(--radius-lg); padding: 18px; box-shadow: var(--shadow-sm);">
     <div class="table-responsive">
