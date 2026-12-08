@@ -164,8 +164,8 @@
             @if($event->is_free)
             <div class="form-card" style="padding: 26px; text-align: center; background: linear-gradient(135deg, #ecfdf5, #f0fdf4); border: 1.5px solid #6ee7b7;">
                 <div style="font-size: 46px;">🆓</div>
-                <h3 style="font-size: 20px; color: #065f46; margin: 8px 0 6px;">সম্পূর্ণ ফ্রি ইভেন্ট</h3>
-                <p style="font-size: 14px; color: var(--text-body); line-height: 1.6; margin-bottom: 16px;">কোনো ফি বা চাঁদা লাগবে না — নির্ধারিত সময়ে চলে আসুন।<br>সদস্য ও অতিথি সবাই আমন্ত্রিত 💚</p>
+                <h3 style="font-size: 20px; color: #065f46; margin: 8px 0 6px;">সদস্যদের জন্য সম্পূর্ণ ফ্রি</h3>
+                <p style="font-size: 14px; color: var(--text-body); line-height: 1.6; margin-bottom: 16px;">ক্লাবের সদস্যদের জন্য কোনো ফি বা চাঁদা লাগবে না — নির্ধারিত সময়ে চলে আসুন।<br>চন্দ্রিমা ফিটনেস ক্লাবের সকল সদস্য আমন্ত্রিত 💚</p>
                 <div style="background: #fff; border-radius: 12px; padding: 14px; font-size: 14px; text-align: left; line-height: 1.9; margin-bottom: 16px;">
                     <div>📅 <strong>{{ $event->event_date->format('d M Y') }}</strong>{{ $event->event_time ? ' • ' . $event->event_time : '' }}</div>
                     <div>📍 <strong>{{ $event->venue }}</strong></div>

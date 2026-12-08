@@ -53,7 +53,7 @@
             <div class="col-12">
                 <label style="display: inline-flex; align-items: center; gap: 10px; cursor: pointer; background: #ecfdf5; border: 1.5px solid #6ee7b7; padding: 12px 16px; border-radius: 10px; font-weight: 700; color: #065f46;">
                     <input type="checkbox" name="is_free" value="1" id="isFreeEvent" {{ old('is_free') ? 'checked' : '' }} style="width: 20px; height: 20px; accent-color: var(--primary);">
-                    🆓 ফ্রি ইভেন্ট — কোনো চাঁদা / তহবিল সংগ্রহ নেই (যেমন: সকালের ব্যায়াম)
+                    🆓 সদস্যদের জন্য ফ্রি ইভেন্ট — কোনো চাঁদা / তহবিল সংগ্রহ নেই (যেমন: সকালের ব্যায়াম)
                 </label>
             </div>
 
