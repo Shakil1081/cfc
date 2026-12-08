@@ -42,6 +42,7 @@ class DatabaseSeeder extends Seeder
         $adminRole = Role::firstOrCreate(['name' => 'admin', 'guard_name' => 'web']);
         $verifierRole = Role::firstOrCreate(['name' => 'verifier', 'guard_name' => 'web']);
         $memberRole = Role::firstOrCreate(['name' => 'member', 'guard_name' => 'web']);
+        Role::firstOrCreate(['name' => 'event_manager', 'guard_name' => 'web']);
 
         // Assign Permissions to Roles
         $superAdminRole->syncPermissions(Permission::all());
