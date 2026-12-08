@@ -87,6 +87,11 @@
                                 🆓 সদস্যদের জন্য সম্পূর্ণ ফ্রি
                             </div>
                             <a href="{{ route('events.show', $event->slug) }}" class="btn btn-primary" style="width: 100%; justify-content: center;">বিস্তারিত দেখুন →</a>
+                            @elseif($event->details_pending)
+                            <div style="background: #fffbeb; border: 1px solid #fcd34d; border-radius: var(--radius-md); padding: 12px 14px; margin-bottom: 18px; font-weight: 700; color: #92400e; text-align: center;">
+                                📢 বিস্তারিত আসছে খুব শিগগিরই!
+                            </div>
+                            <a href="{{ route('events.show', $event->slug) }}" class="btn btn-primary" style="width: 100%; justify-content: center;">বিস্তারিত দেখুন →</a>
                             @else
                             <!-- Financial Progress Bar -->
                             <div style="background: #f8fafc; border: 1px solid var(--border-color); border-radius: var(--radius-md); padding: 14px; margin-bottom: 18px;">

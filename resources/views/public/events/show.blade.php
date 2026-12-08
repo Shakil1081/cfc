@@ -64,7 +64,7 @@
             </div>
 
             <!-- Financial Progress Card -->
-            @unless($event->is_free)
+            @unless($event->is_free || $event->details_pending)
             <div class="form-card" style="padding: 24px; margin-bottom: 24px;">
                 <h3 style="font-size: 17px; color: var(--text-dark); margin-bottom: 12px;">ইভেন্ট তহবিল সংগ্রহ অগ্রগতি</h3>
                 
@@ -171,6 +171,15 @@
                     <div>📍 <strong>{{ $event->venue }}</strong></div>
                 </div>
                 <a href="{{ route('register') }}" class="btn btn-primary" style="width: 100%; justify-content: center;">এখনও সদস্য নন? ফ্রি নিবন্ধন করুন →</a>
+            </div>
+            @elseif($event->details_pending)
+            <div class="form-card" style="padding: 26px; text-align: center; background: linear-gradient(135deg, #fffbeb, #fef3c7); border: 1.5px solid #fcd34d;">
+                <div style="font-size: 46px;">📢</div>
+                <h3 style="font-size: 20px; color: #92400e; margin: 8px 0 6px;">বিস্তারিত আসছে খুব শিগগিরই!</h3>
+                <p style="font-size: 14px; color: var(--text-body); line-height: 1.6; margin-bottom: 16px;">তারিখ, স্থান, ফি ও নিবন্ধনের তথ্য শীঘ্রই এখানে জানানো হবে। চোখ রাখুন 👀</p>
+                @if(setting('facebook_url', 'https://www.facebook.com/ChandrimaFitnessClub'))
+                    <a href="{{ setting('facebook_url', 'https://www.facebook.com/ChandrimaFitnessClub') }}" target="_blank" rel="noopener" class="btn btn-primary" style="width: 100%; justify-content: center;">ফেসবুক পেজে আপডেট পান →</a>
+                @endif
             </div>
             @else
             

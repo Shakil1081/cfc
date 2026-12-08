@@ -69,7 +69,7 @@ class EventController extends Controller
             ->firstOrFail();
 
         // Free events take no donations
-        abort_if($event->is_free, 404);
+        abort_if($event->is_free || $event->details_pending, 404);
 
         $validated = $request->validate([
             'member_id' => 'nullable|string|max:50',

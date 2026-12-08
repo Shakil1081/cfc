@@ -138,6 +138,13 @@ class Event extends Model
     /**
      * Progress percentage (0 - 100)
      */
+    /** Paid event announced before its fee/payment details are set: show "details coming soon". */
+    public function getDetailsPendingAttribute(): bool
+    {
+        return !$this->is_free && (float) $this->target_fund <= 0
+            && !$this->bkash_number && !$this->nagad_number && !$this->rocket_number && !$this->bank_details;
+    }
+
     public function getProgressPercentageAttribute(): int
     {
         if ($this->target_fund <= 0) {

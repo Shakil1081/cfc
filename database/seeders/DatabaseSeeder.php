@@ -200,6 +200,30 @@ class DatabaseSeeder extends Seeder
                     'show_accounts' => false,
                 ]
             );
+
+            // Winter picnic: announced, details (date, place, fee) to be added later from Admin → ইভেন্ট
+            \App\Models\Event::firstOrCreate(
+                ['slug' => 'winter-picnic'],
+                [
+                    'title_bn' => 'শীতকালীন পিকনিক',
+                    'title_en' => 'Winter Picnic',
+                    'event_type' => 'entertainment',
+                    'is_free' => false,
+                    'description' => "চন্দ্রিমা ফিটনেস ক্লাবের উদ্যোগে আসছে আনন্দঘন শীতকালীন পিকনিক!
+
+আনন্দ, আড্ডা, খেলাধুলা আর সুন্দর কিছু মুহূর্তের অপেক্ষায় থাকুন।
+
+📢 বিস্তারিত আসছে খুব শিগগিরই!",
+                    'venue' => 'শীঘ্রই জানানো হবে',
+                    'event_date' => now()->addMonth()->toDateString(),
+                    'event_time' => null,
+                    'target_fund' => 0,
+                    'min_donation' => 0,
+                    'status' => 'upcoming',
+                    'is_published' => true,
+                    'show_accounts' => false,
+                ]
+            );
         }
     }
 }
