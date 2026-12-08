@@ -176,6 +176,28 @@ class DatabaseSeeder extends Seeder
                     'show_accounts' => false,
                 ]
             );
+
+            // Winter badminton (created once; edit date/time/place from Admin → ইভেন্ট)
+            \App\Models\Event::firstOrCreate(
+                ['slug' => 'winter-badminton'],
+                [
+                    'title_bn' => 'শীতকালীন ব্যাডমিন্টন',
+                    'title_en' => 'Winter Badminton',
+                    'event_type' => 'badminton',
+                    'is_free' => true,
+                    'description' => "❄️ শীতকালীন খেলাধুলার দারুণ সুযোগ!
+
+শীতের আনন্দ উপভোগ করুন ব্যাডমিন্টনের সঙ্গে। খেলাধুলায় অংশ নিন, সুস্থ থাকুন এবং গড়ে তুলুন নতুন বন্ধুত্ব।",
+                    'venue' => 'চন্দ্রিমা উদ্যান, ঢাকা',
+                    'event_date' => now()->addDays(3)->toDateString(),
+                    'event_time' => 'সন্ধ্যা ৭:০০ - রাত ১০:০০',
+                    'target_fund' => 0,
+                    'min_donation' => 0,
+                    'status' => 'upcoming',
+                    'is_published' => true,
+                    'show_accounts' => false,
+                ]
+            );
         }
     }
 }
