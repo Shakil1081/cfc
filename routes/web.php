@@ -85,7 +85,7 @@ Route::middleware(['auth', 'role:super_admin|admin|verifier'])->prefix('admin')-
     Route::put('/members/{id}', [AdminController::class, 'update'])->name('members.update');
     Route::post('/members/{id}/verify', [AdminController::class, 'verifyMember'])->name('members.verify');
     Route::post('/members/{id}/status', [AdminController::class, 'updateStatus'])->name('members.status');
-    Route::delete('/members/{id}', [AdminController::class, 'destroy'])->middleware('role:super_admin|admin')->name('members.destroy');
+    Route::delete('/members/{id}', [AdminController::class, 'destroy'])->middleware('role:super_admin')->name('members.destroy');
     
     // Committee Management System
     Route::get('/committees', [AdminCommitteeController::class, 'index'])->name('committees.index');

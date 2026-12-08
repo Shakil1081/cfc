@@ -57,7 +57,7 @@
                                         ✏️ সম্পাদনা
                                     </button>
                                     
-                                    @if($u->id !== auth()->id() && $u->role !== 'super_admin')
+                                    @if(auth()->user()->isSuperAdmin() && $u->id !== auth()->id() && $u->role !== 'super_admin')
                                         <form action="{{ route('admin.users.destroy', $u->id) }}" method="POST" style="display: inline;" onsubmit="return confirm('আপনি কি নিশ্চিত যে এই অ্যাকাউন্টটি মুছে ফেলতে চান?')">
                                             @csrf
                                             @method('DELETE')

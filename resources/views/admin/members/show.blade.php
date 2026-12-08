@@ -131,8 +131,8 @@
             </form>
         </div>
 
-        <!-- Danger Zone: Delete -->
-        @if(auth()->user()->isAdmin())
+        <!-- Danger Zone: Delete (super admin only) -->
+        @if(auth()->user()->isSuperAdmin())
         <div style="background: #fff; border: 1px solid #fecaca; border-radius: var(--radius-lg); padding: 18px;">
             <h4 style="font-size: 14px; color: #dc2626; margin-bottom: 8px;">সদস্য মুছে ফেলুন</h4>
             <p style="font-size: 12px; color: var(--text-muted); margin-bottom: 12px;">এই সদস্যের সকল তথ্য ও ছবি স্থায়ীভাবে মুছে যাবে।</p>

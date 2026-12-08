@@ -291,6 +291,7 @@ class AdminController extends Controller
      */
     public function destroy($id)
     {
+        abort_unless(auth()->user()->isSuperAdmin(), 403, 'শুধুমাত্র সুপার অ্যাডমিন সদস্য মুছতে পারেন।');
         $member = Member::findByAdminKey($id);
         if ($member->photo_path) {
             Storage::disk('public')->delete($member->photo_path);
