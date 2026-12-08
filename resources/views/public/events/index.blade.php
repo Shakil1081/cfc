@@ -82,6 +82,12 @@
                                 </p>
                             </div>
 
+                            @if($event->is_free)
+                            <div style="background: #ecfdf5; border: 1px solid #6ee7b7; border-radius: var(--radius-md); padding: 12px 14px; margin-bottom: 18px; font-weight: 700; color: #065f46; text-align: center;">
+                                🆓 সম্পূর্ণ ফ্রি — সবাই আমন্ত্রিত
+                            </div>
+                            <a href="{{ route('events.show', $event->slug) }}" class="btn btn-primary" style="width: 100%; justify-content: center;">বিস্তারিত দেখুন →</a>
+                            @else
                             <!-- Financial Progress Bar -->
                             <div style="background: #f8fafc; border: 1px solid var(--border-color); border-radius: var(--radius-md); padding: 14px; margin-bottom: 18px;">
                                 <div style="display: flex; justify-content: space-between; font-size: 12.5px; margin-bottom: 6px;">
@@ -103,6 +109,7 @@
                             <a href="{{ route('events.show', $event->slug) }}" class="btn btn-primary" style="width: 100%; justify-content: center;">
                                 বিস্তারিত ও তহবিল অনুদান দিন →
                             </a>
+                            @endif
 
                         </div>
 

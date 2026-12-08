@@ -144,10 +144,37 @@ class DatabaseSeeder extends Seeder
             'guidelines_id_policy' => ["শুধুমাত্র যাচাইকৃত সদস্য আইডি কার্ড পাবেন।\nআইডি কার্ড অন্য কাউকে ব্যবহার করতে দেওয়া যাবে না।\nহারিয়ে গেলে দ্রুত ক্লাব কর্তৃপক্ষকে জানাতে হবে।\nনিয়ম ভঙ্গ করলে সদস্যপদ স্থগিত বা বাতিল হতে পারে।", 'guidelines'],
         ];
 
+        // Only add settings that don't exist yet: never overwrite what the admin has changed
         foreach ($defaultSettings as $key => $data) {
-            \App\Models\Setting::updateOrCreate(
+            \App\Models\Setting::firstOrCreate(
                 ['key' => $key],
                 ['value' => $data[0], 'group' => $data[1]]
+            );
+        }
+
+        // Free morning exercise event (created once; edit it later from Admin → ইভেন্ট)
+        if (\Illuminate\Support\Facades\Schema::hasColumn('events', 'is_free')) {
+            \App\Models\Event::firstOrCreate(
+                ['slug' => 'free-morning-exercise'],
+                [
+                    'title_bn' => 'ফ্রি সকালের ব্যায়াম',
+                    'title_en' => 'Free Morning Exercise',
+                    'event_type' => 'morning_exercise',
+                    'is_free' => true,
+                    'description' => "প্রতিদিন সকালে একসাথে ব্যায়াম — সম্পূর্ণ ফ্রি!
+
+ওয়ার্ম-আপ, হালকা দৌড়, স্ট্রেচিং ও ফ্রি-হ্যান্ড এক্সারসাইজ। ক্লাবের সদস্য ও অতিথি সবাই আমন্ত্রিত। আরামদায়ক পোশাক ও জুতা পরে আসুন, সাথে পানি রাখুন।
+
+সুস্থ দেহ প্রশান্ত মন, কর্মব্যস্ত সুখী জীবন 💚",
+                    'venue' => 'চন্দ্রিমা উদ্যান, ঢাকা',
+                    'event_date' => now()->addDay()->toDateString(),
+                    'event_time' => 'সকাল ৬:০০ - ৭:০০',
+                    'target_fund' => 0,
+                    'min_donation' => 0,
+                    'status' => 'active',
+                    'is_published' => true,
+                    'show_accounts' => false,
+                ]
             );
         }
     }

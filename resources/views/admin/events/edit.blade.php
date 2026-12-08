@@ -51,6 +51,13 @@
                 </div>
             </div>
 
+            <div class="col-12">
+                <label style="display: inline-flex; align-items: center; gap: 10px; cursor: pointer; background: #ecfdf5; border: 1.5px solid #6ee7b7; padding: 12px 16px; border-radius: 10px; font-weight: 700; color: #065f46;">
+                    <input type="checkbox" name="is_free" value="1" id="isFreeEvent" {{ old('is_free', $event->is_free) ? 'checked' : '' }} style="width: 20px; height: 20px; accent-color: var(--primary);">
+                    🆓 ফ্রি ইভেন্ট — কোনো চাঁদা / তহবিল সংগ্রহ নেই (যেমন: সকালের ব্যায়াম)
+                </label>
+            </div>
+
             <div class="col-6">
                 <div class="input-group">
                     <label class="input-label">ইভেন্টের স্থান (Venue) <span class="required">*</span></label>
@@ -152,4 +159,21 @@
         </button>
     </form>
 </div>
+<script>
+(function () {
+    var cb = document.getElementById('isFreeEvent');
+    if (!cb) return;
+    var names = ['target_fund', 'min_donation', 'bkash_number', 'nagad_number', 'rocket_number', 'bank_details'];
+    function sync() {
+        names.forEach(function (n) {
+            var el = document.querySelector('[name="' + n + '"]');
+            if (!el) return;
+            var box = el.closest('.col-6, .col-4, .col-12, .col-3') || el.parentNode;
+            box.style.display = cb.checked ? 'none' : '';
+            if (n === 'target_fund') el.required = !cb.checked;
+        });
+    }
+    cb.addEventListener('change', sync); sync();
+})();
+</script>
 @endsection

@@ -28,6 +28,7 @@ class Event extends Model
         'title_bn',
         'title_en',
         'event_type',
+        'is_free',
         'slug',
         'description',
         'venue',
@@ -50,6 +51,7 @@ class Event extends Model
         'target_fund' => 'decimal:2',
         'min_donation' => 'decimal:2',
         'is_published' => 'boolean',
+        'is_free' => 'boolean',
         'show_accounts' => 'boolean',
     ];
 

@@ -68,6 +68,9 @@ class EventController extends Controller
             ->where('is_published', true)
             ->firstOrFail();
 
+        // Free events take no donations
+        abort_if($event->is_free, 404);
+
         $validated = $request->validate([
             'member_id' => 'nullable|string|max:50',
             'donor_name' => 'required|string|max:191',
