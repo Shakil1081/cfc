@@ -756,4 +756,5 @@ function previewMobilePhoto(input) {
     img.src = URL.createObjectURL(file);
 }
 </script>
+@include('partials.register-live-validation')
 @endsection
