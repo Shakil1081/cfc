@@ -9,6 +9,23 @@
         <p style="color: var(--text-muted); font-size: 14px;">সকল নিবন্ধিত স্থায়ী সদস্য ও আবেদনকারীর তালিকা</p>
     </div>
     <div style="display: flex; gap: 10px;">
+        @if($birthdaysToday->isNotEmpty())
+            <a href="{{ route('admin.members.index', ['birthday' => 'today']) }}" class="btn btn-sm" style="background: #db2777; color: #fff; font-weight: 700;" title="আজ যাদের জন্মদিন">
+                🎂 আজকের জন্মদিন ({{ $birthdaysToday->count() }})
+            </a>
+            @php
+                $bdText = "🎂 শুভ জন্মদিন! 🎉
+
+" . $birthdaysToday->map(fn ($b) => '*' . ($b->name_bn ?: $b->name_en) . '*')->implode("
+")
+                    . "
+
+" . setting('site_name_bn', 'চন্দ্রিমা ফিটনেস ক্লাব') . " পরিবারের পক্ষ থেকে জন্মদিনের আন্তরিক শুভেচ্ছা। সুস্থ থাকুন, আনন্দে থাকুন 💚";
+            @endphp
+            <a href="https://wa.me/?text={{ rawurlencode($bdText) }}" target="_blank" rel="noopener" class="btn btn-sm" style="background: #25D366; color: #fff; font-weight: 700;" title="জন্মদিনের শুভেচ্ছা WhatsApp গ্রুপে পাঠান">
+                🎉 শুভেচ্ছা — WhatsApp
+            </a>
+        @endif
         @if($approvedToday->isNotEmpty())
             <a href="https://wa.me/?text={{ rawurlencode(\App\Models\Member::whatsappDailyText($approvedToday)) }}" target="_blank" rel="noopener"
                class="btn btn-sm" style="background: #25D366; color: #fff; font-weight: 700;" title="আজ অনুমোদিত সদস্যদের তালিকা WhatsApp গ্রুপে পাঠান">
@@ -121,6 +138,9 @@
                         <td>{{ $m->phone }}</td>
                         <td style="white-space: nowrap;">
                             @if($m->dob)
+                                @if($m->dob->isBirthday())
+                                    <span class="badge" style="background: #fce7f3; color: #be185d; font-size: 11.5px; margin-bottom: 3px;">🎂 আজ জন্মদিন!</span><br>
+                                @endif
                                 {{ $m->dob->format('d/m/Y') }}
                                 <div style="font-size: 11.5px; color: var(--text-muted);">{{ $m->dob->age }} বছর</div>
                             @else

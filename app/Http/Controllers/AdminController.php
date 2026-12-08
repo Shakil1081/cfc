@@ -62,6 +62,11 @@ class AdminController extends Controller
             $query->where('shift', $request->input('shift'));
         }
 
+        // Today's birthdays
+        if ($request->input('birthday') === 'today') {
+            $query->whereNotNull('dob')->whereMonth('dob', now()->month)->whereDay('dob', now()->day);
+        }
+
         // Filter by Activity (running, badminton, ...)
         if (array_key_exists((string) $request->input('activity'), Member::ACTIVITIES)) {
             $query->whereJsonContains('activities', $request->input('activity'));
@@ -83,7 +88,10 @@ class AdminController extends Controller
         $approvedToday = Member::whereIn('status', ['verified', 'id_card_issued'])
             ->whereDate('approved_at', today())->orderBy('approved_at')->get();
 
-        return view('admin.members.index', compact('members', 'approvedToday'));
+        $birthdaysToday = Member::whereNotNull('dob')->whereMonth('dob', now()->month)->whereDay('dob', now()->day)
+            ->orderBy('name_bn')->get(['id', 'name_bn', 'name_en', 'member_id', 'form_id', 'dob', 'status']);
+
+        return view('admin.members.index', compact('members', 'approvedToday', 'birthdaysToday'));
     }
 
     /**
