@@ -8,7 +8,12 @@
         <h1 style="font-size: 24px; color: var(--text-dark); margin-bottom: 4px;">সদস্য তালিকা ও আবেদনসমূহ</h1>
         <p style="color: var(--text-muted); font-size: 14px;">সকল নিবন্ধিত স্থায়ী সদস্য ও আবেদনকারীর তালিকা</p>
     </div>
-    <div style="display: flex; gap: 10px;">
+    <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+        @if($birthdaysTomorrow > 0)
+            <a href="{{ route('admin.members.index', ['birthday' => 'tomorrow']) }}" class="btn btn-sm" style="background: #fce7f3; color: #be185d; font-weight: 700; border: 1px solid #f9a8d4;" title="আগামীকাল যাদের জন্মদিন">
+                🎈 আগামীকাল জন্মদিন ({{ $birthdaysTomorrow }})
+            </a>
+        @endif
         @if($birthdaysToday->isNotEmpty())
             <a href="{{ route('admin.members.index', ['birthday' => 'today']) }}" class="btn btn-sm" style="background: #db2777; color: #fff; font-weight: 700;" title="আজ যাদের জন্মদিন">
                 🎂 আজকের জন্মদিন ({{ $birthdaysToday->count() }})
@@ -199,6 +204,8 @@ function downloadBdCard(id, name) {
                             @if($m->dob)
                                 @if($m->dob->isBirthday())
                                     <span class="badge" style="background: #fce7f3; color: #be185d; font-size: 11.5px; margin-bottom: 3px;">🎂 আজ জন্মদিন!</span><br>
+                                @elseif($m->dob->format('m-d') === now()->addDay()->format('m-d'))
+                                    <span class="badge" style="background: #fdf2f8; color: #db2777; font-size: 11.5px; margin-bottom: 3px; border: 1px dashed #f9a8d4;">🎈 আগামীকাল জন্মদিন</span><br>
                                 @endif
                                 {{ $m->dob->format('d/m/Y') }}
                                 <div style="font-size: 11.5px; color: var(--text-muted);">{{ $m->dob->age }} বছর</div>
