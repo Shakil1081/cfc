@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', "{$event->title_bn} - CF Club")
+@section('title', "{$event->title_bn} - চন্দ্রিমা ফিটনেস ক্লাব")
 @section('og_type', 'article')
 @section('meta_description')
 📅 {{ $event->event_date->format('d M Y') }}{{ $event->event_time ? ', ' . $event->event_time : '' }} • 📍 {{ $event->venue }}@if($event->target_fund > 0) • সংগৃহীত ৳{{ number_format($event->raised_fund, 0) }} / ৳{{ number_format($event->target_fund, 0) }}@endif — {{ \Illuminate\Support\Str::limit(strip_tags($event->description), 140) }}

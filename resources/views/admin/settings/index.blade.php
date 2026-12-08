@@ -1,6 +1,6 @@
 @extends('layouts.admin')
 
-@section('title', 'সাইট সেটিংস ও এসইও মেটা - CF Club Admin')
+@section('title', 'সাইট সেটিংস ও এসইও মেটা - চন্দ্রিমা ফিটনেস ক্লাব Admin')
 
 @section('content')
 <div style="margin-bottom: 24px;">

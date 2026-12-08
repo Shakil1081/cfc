@@ -1,6 +1,7 @@
 @extends('layouts.app')
 
-@section('title', 'সদস্যপদ যাচাই - CF Club')
+@section('title', 'সদস্যপদ যাচাই - চন্দ্রিমা ফিটনেস ক্লাব')
+@section('meta_description', 'ক্লাব সদস্যপদ ও আইডি কার্ড যাচাই।')
 @section('robots', 'noindex, nofollow')
 
 @section('content')

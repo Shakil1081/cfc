@@ -1,6 +1,7 @@
 @extends('layouts.app')
 
-@section('title', 'অভিযোগের স্ট্যাটাস ট্র্যাকিং - CF Club')
+@section('title', 'অভিযোগের স্ট্যাটাস ট্র্যাকিং - চন্দ্রিমা ফিটনেস ক্লাব')
+@section('meta_description', 'অভিযোগ বা পরামর্শের বর্তমান অবস্থা ট্র্যাকিং নম্বর দিয়ে দেখুন।')
 @section('robots', 'noindex, nofollow')
 
 @section('content')

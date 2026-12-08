@@ -1,6 +1,7 @@
 @extends('layouts.app')
 
-@section('title', 'লগইন - CF Club (সিএফ ক্লাব)')
+@section('title', 'লগইন - চন্দ্রিমা ফিটনেস ক্লাব')
+@section('meta_description', 'সদস্য লগইন — মোবাইল নম্বর বা মেম্বার আইডি দিয়ে প্রবেশ করে প্রোফাইল, আইডি কার্ড ও ইভেন্ট দেখুন।')
 
 @section('content')
 <div class="container" style="max-width: 460px; margin: 50px auto 90px auto;">

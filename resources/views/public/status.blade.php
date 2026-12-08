@@ -1,6 +1,7 @@
 @extends('layouts.app')
 
-@section('title', 'সদস্যপদ আবেদনের স্ট্যাটাস যাচাই - CF Club')
+@section('title', 'সদস্যপদ আবেদনের স্ট্যাটাস যাচাই - চন্দ্রিমা ফিটনেস ক্লাব')
+@section('meta_description', 'সদস্যপদ আবেদনের বর্তমান অবস্থা ফর্ম আইডি বা মোবাইল নম্বর দিয়ে যাচাই করুন।')
 @section('robots', 'noindex, nofollow')
 
 @section('content')

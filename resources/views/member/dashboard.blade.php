@@ -1,6 +1,8 @@
 @extends('layouts.app')
 
-@section('title', "সদস্য ড্যাশবোর্ড - {$member->name_bn} | CF Club")
+@section('title', "সদস্য ড্যাশবোর্ড - {$member->name_bn} | চন্দ্রিমা ফিটনেস ক্লাব")
+@section('meta_description', 'সদস্য ড্যাশবোর্ড')
+@section('robots', 'noindex, nofollow')
 
 @section('content')
 <!-- Member Hero Banner -->

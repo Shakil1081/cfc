@@ -3,14 +3,14 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>@yield('title', setting('meta_title', 'CF Club - Community Fitness Club (চন্দ্রিমা ফিটনেস ক্লাব)'))</title>
+    <title>@yield('title', setting('meta_title', 'চন্দ্রিমা ফিটনেস ক্লাব — সুস্থ দেহ প্রশান্ত মন, কর্মব্যস্ত সুখী জীবন'))</title>
     
     @php
         // Section values arrive HTML-escaped; decode so {{ }} below doesn't escape twice
         $yield = fn ($name) => html_entity_decode(trim($__env->yieldContent($name)), ENT_QUOTES | ENT_HTML5, 'UTF-8');
-        $siteName = setting('site_name_en', 'CF Club');
-        $metaTitle = $yield('title') ?: setting('meta_title', 'CF Club (সিএফ ক্লাব) - চন্দ্রিমা ফিটনেস ক্লাব');
-        $metaDesc = $yield('meta_description') ?: setting('meta_description', 'CF Club (Community Fitness Club) - সুস্থ দেহ প্রশান্ত মন, কর্মব্যস্ত সুখী জীবন। অনলাইন সদস্যপদ নিবন্ধন, কমিটি ও ইভেন্ট পোর্টাল।');
+        $siteName = setting('site_name_bn', 'চন্দ্রিমা ফিটনেস ক্লাব');
+        $metaTitle = $yield('title') ?: setting('meta_title', 'চন্দ্রিমা ফিটনেস ক্লাব — সুস্থ দেহ প্রশান্ত মন, কর্মব্যস্ত সুখী জীবন');
+        $metaDesc = $yield('meta_description') ?: setting('meta_description', 'চন্দ্রিমা ফিটনেস ক্লাব — সুস্থ দেহ প্রশান্ত মন, কর্মব্যস্ত সুখী জীবন। বিনামূল্যে অনলাইন সদস্যপদ নিবন্ধন, সদস্য তালিকা, কমিটি, ইভেন্ট ও সদস্য ছাড় সুবিধা।');
         $metaDesc = \Illuminate\Support\Str::limit(trim(preg_replace('/\s+/u', ' ', strip_tags($metaDesc))), 200);
         // Share image: page's own (e.g. event banner) → admin's share image → built-in 1200×630 card
         $usingDefaultImage = false;

@@ -1,6 +1,7 @@
 @extends('layouts.app')
 
-@section('title', 'কমিটি আবেদন সফল - CF Club')
+@section('title', 'কমিটি আবেদন সফল - চন্দ্রিমা ফিটনেস ক্লাব')
+@section('meta_description', 'কমিটি আবেদন সফলভাবে জমা হয়েছে।')
 @section('robots', 'noindex, nofollow')
 
 @section('content')

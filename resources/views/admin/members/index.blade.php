@@ -1,6 +1,6 @@
 @extends('layouts.admin')
 
-@section('title', 'সদস্য তালিকা - CF Club Admin')
+@section('title', 'সদস্য তালিকা - চন্দ্রিমা ফিটনেস ক্লাব Admin')
 
 @section('content')
 <div style="margin-bottom: 20px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;">

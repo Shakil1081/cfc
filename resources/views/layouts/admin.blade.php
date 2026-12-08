@@ -3,7 +3,16 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>@yield('title', 'অ্যাডমিন প্যানেল - CF Club')</title>
+    <title>@yield('title', 'অ্যাডমিন প্যানেল - চন্দ্রিমা ফিটনেস ক্লাব')</title>
+    <meta name="robots" content="noindex, nofollow">
+    <meta name="description" content="{{ setting('site_name_bn', 'চন্দ্রিমা ফিটনেস ক্লাব') }} — অ্যাডমিন প্যানেল">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="{{ setting('site_name_bn', 'চন্দ্রিমা ফিটনেস ক্লাব') }}">
+    <meta property="og:title" content="অ্যাডমিন প্যানেল — {{ setting('site_name_bn', 'চন্দ্রিমা ফিটনেস ক্লাব') }}">
+    <meta property="og:description" content="ক্লাবের অনুমোদিত কর্মকর্তাদের জন্য সদস্য, কমিটি ও ইভেন্ট ব্যবস্থাপনা।">
+    <meta property="og:image" content="{{ asset('images/og-default.png') }}">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
     <link rel="stylesheet" href="{{ asset('css/cfclub.css') }}?v={{ time() }}">
     @yield('styles')
     @include('partials.favicon')

@@ -1,6 +1,8 @@
 @extends('layouts.app')
 
-@section('title', 'অ্যাডমিন লগইন - CF Club')
+@section('title', 'অ্যাডমিন লগইন - চন্দ্রিমা ফিটনেস ক্লাব')
+@section('meta_description', 'অ্যাডমিন প্যানেলে প্রবেশ — শুধুমাত্র ক্লাবের অনুমোদিত কর্মকর্তাদের জন্য।')
+@section('robots', 'noindex, nofollow')
 
 @section('content')
 <div class="container" style="max-width: 460px; margin: 60px auto 100px auto;">

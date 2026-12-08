@@ -1,6 +1,8 @@
 @extends('layouts.app')
 
-@section('title', 'প্রোফাইল সেটিংস - CF Club')
+@section('title', 'প্রোফাইল সেটিংস - চন্দ্রিমা ফিটনেস ক্লাব')
+@section('meta_description', 'প্রোফাইল সেটিংস')
+@section('robots', 'noindex, nofollow')
 
 @section('content')
 <div class="container" style="max-width: 900px; margin: 40px auto 60px auto;">
