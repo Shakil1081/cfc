@@ -22,6 +22,11 @@
 
 " . setting('site_name_bn', 'চন্দ্রিমা ফিটনেস ক্লাব') . " পরিবারের পক্ষ থেকে জন্মদিনের আন্তরিক শুভেচ্ছা। সুস্থ থাকুন, আনন্দে থাকুন 💚";
             @endphp
+            @if(auth()->user()->isSuperAdmin())
+                <a href="{{ route('admin.sms.index', ['target' => 'birthday_today']) }}" class="btn btn-sm" style="background: #7c3aed; color: #fff; font-weight: 700;" title="আজ যাদের জন্মদিন তাদের এসএমএস পাঠান (নিজে দেখে পাঠাবেন)">
+                    📱 জন্মদিনের এসএমএস
+                </a>
+            @endif
             <a href="https://wa.me/?text={{ rawurlencode($bdText) }}" target="_blank" rel="noopener" class="btn btn-sm" style="background: #25D366; color: #fff; font-weight: 700;" title="জন্মদিনের শুভেচ্ছা WhatsApp গ্রুপে পাঠান">
                 🎉 শুভেচ্ছা — WhatsApp
             </a>

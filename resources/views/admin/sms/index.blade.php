@@ -49,6 +49,7 @@
                 'all' => "সকল সদস্য ({$counts['all']})",
                 'verified' => "অনুমোদিত সদস্য ({$counts['verified']})",
                 'pending' => "অপেক্ষমাণ আবেদন ({$counts['pending']})",
+                'birthday_today' => "🎂 আজ যাদের জন্মদিন ({$counts['birthday']})",
                 'shift' => 'শিফট অনুযায়ী',
                 'gender' => 'পুরুষ / মহিলা',
                 'blood_group' => 'রক্তের গ্রুপ অনুযায়ী',
@@ -57,7 +58,7 @@
                 'custom' => 'নিজে নম্বর লিখুন',
             ] as $val => $text)
                 <label>
-                    <input type="radio" name="target" value="{{ $val }}" {{ old('target', 'verified') == $val ? 'checked' : '' }}>
+                    <input type="radio" name="target" value="{{ $val }}" {{ old('target', request('target', 'verified')) == $val ? 'checked' : '' }}>
                     <span>{{ $text }}</span>
                 </label>
             @endforeach
@@ -106,7 +107,7 @@
         </div>
 
         <label class="sms-label">মেসেজ</label>
-        <textarea name="message" id="smsMessage" rows="4" class="input-control" maxlength="1000" placeholder="যেমন: প্রিয় সদস্য, আগামী শুক্রবার সকাল ৭টায় ক্লাবের বার্ষিক দৌড় প্রতিযোগিতা। - CF Club" required>{{ old('message') }}</textarea>
+        <textarea name="message" id="smsMessage" rows="4" class="input-control" maxlength="1000" placeholder="যেমন: প্রিয় সদস্য, আগামী শুক্রবার সকাল ৭টায় ক্লাবের বার্ষিক দৌড় প্রতিযোগিতা। - CF Club" required>{{ old('message', request('target') === 'birthday_today' ? 'প্রিয় {নাম}, আপনার জন্মদিনে চন্দ্রিমা ফিটনেস ক্লাবের পক্ষ থেকে আন্তরিক শুভকামনা। আল্লাহ আপনাকে সুস্থ ও ভালো রাখুন।' : '') }}</textarea>
         <div class="sms-hint" style="margin-top: 6px; display: flex; gap: 6px; flex-wrap: wrap; align-items: center;">
             প্রত্যেকের নিজের তথ্য বসাতে চাপ দিন:
             @foreach(['{নাম}', '{ফর্ম আইডি}', '{মেম্বার আইডি}'] as $ph)

@@ -34,6 +34,7 @@ class AdminSmsController extends Controller
                 'all' => Member::count(),
                 'verified' => Member::whereIn('status', ['verified', 'id_card_issued'])->count(),
                 'pending' => Member::where('status', 'pending')->count(),
+                'birthday' => Member::whereNotNull('dob')->whereMonth('dob', now()->month)->whereDay('dob', now()->day)->count(),
             ],
         ]);
     }
@@ -113,7 +114,7 @@ class AdminSmsController extends Controller
         $this->authorizeAdmin();
         abort_unless(auth()->user()->isSuperAdmin(), 403, 'শুধুমাত্র সুপার অ্যাডমিন এসএমএস পাঠাতে পারেন।');
         $request->validate([
-            'target' => 'required|in:all,verified,pending,shift,gender,blood_group,tshirt_size,event_donors,custom',
+            'target' => 'required|in:all,verified,pending,birthday_today,shift,gender,blood_group,tshirt_size,event_donors,custom',
             'message' => 'required|string|max:1000',
         ], ['message.required' => 'মেসেজ লিখুন।']);
 
@@ -178,6 +179,10 @@ class AdminSmsController extends Controller
             case 'pending':
                 $members->where('status', 'pending');
                 $label = 'Pending applicants';
+                break;
+            case 'birthday_today':
+                $members->whereNotNull('dob')->whereMonth('dob', now()->month)->whereDay('dob', now()->day);
+                $label = 'Birthday today';
                 break;
             case 'shift':
                 $members->where('shift', $value);
