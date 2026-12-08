@@ -164,7 +164,7 @@
             </label>
             <label style="display: inline-flex; align-items: center; gap: 8px;">
                 পাঠানোর সময়:
-                <input type="time" name="sms_birthday_time" class="input-control" style="width: auto; padding: 6px 10px;" value="{{ old('sms_birthday_time', setting('sms_birthday_time', '09:00')) }}" required>
+                <input type="time" name="sms_birthday_time" class="input-control" style="width: auto; padding: 6px 10px;" value="{{ old('sms_birthday_time', setting('sms_birthday_time', '00:00')) }}" required>
             </label>
             <button type="submit" class="btn btn-primary btn-sm">সংরক্ষণ করুন</button>
             @if(setting('sms_birthday_last_run'))

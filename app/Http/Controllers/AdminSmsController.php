@@ -34,7 +34,7 @@ class AdminSmsController extends Controller
                 'all' => Member::count(),
                 'verified' => Member::whereIn('status', ['verified', 'id_card_issued'])->count(),
                 'pending' => Member::where('status', 'pending')->count(),
-                'birthday' => Member::whereNotNull('dob')->whereMonth('dob', now()->month)->whereDay('dob', now()->day)->count(),
+                'birthday' => Member::whereNotNull('dob')->whereMonth('dob', now('Asia/Dhaka')->month)->whereDay('dob', now('Asia/Dhaka')->day)->count(),
             ],
         ]);
     }
@@ -181,7 +181,7 @@ class AdminSmsController extends Controller
                 $label = 'Pending applicants';
                 break;
             case 'birthday_today':
-                $members->whereNotNull('dob')->whereMonth('dob', now()->month)->whereDay('dob', now()->day);
+                $members->whereNotNull('dob')->whereMonth('dob', now('Asia/Dhaka')->month)->whereDay('dob', now('Asia/Dhaka')->day);
                 $label = 'Birthday today';
                 break;
             case 'shift':

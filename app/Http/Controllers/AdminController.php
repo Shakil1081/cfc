@@ -64,9 +64,9 @@ class AdminController extends Controller
 
         // Today's birthdays
         if ($request->input('birthday') === 'today') {
-            $query->whereNotNull('dob')->whereMonth('dob', now()->month)->whereDay('dob', now()->day);
+            $query->whereNotNull('dob')->whereMonth('dob', now('Asia/Dhaka')->month)->whereDay('dob', now('Asia/Dhaka')->day);
         } elseif ($request->input('birthday') === 'tomorrow') {
-            $t = now()->addDay();
+            $t = now('Asia/Dhaka')->addDay();
             $query->whereNotNull('dob')->whereMonth('dob', $t->month)->whereDay('dob', $t->day);
         }
 
@@ -91,10 +91,10 @@ class AdminController extends Controller
         $approvedToday = Member::whereIn('status', ['verified', 'id_card_issued'])
             ->whereDate('approved_at', today())->orderBy('approved_at')->get();
 
-        $birthdaysToday = Member::whereNotNull('dob')->whereMonth('dob', now()->month)->whereDay('dob', now()->day)
+        $birthdaysToday = Member::whereNotNull('dob')->whereMonth('dob', now('Asia/Dhaka')->month)->whereDay('dob', now('Asia/Dhaka')->day)
             ->orderBy('name_bn')->get(['id', 'name_bn', 'name_en', 'member_id', 'form_id', 'dob', 'status', 'photo_path']);
 
-        $tm = now()->addDay();
+        $tm = now('Asia/Dhaka')->addDay();
         $birthdaysTomorrow = Member::whereNotNull('dob')->whereMonth('dob', $tm->month)->whereDay('dob', $tm->day)->count();
 
         return view('admin.members.index', compact('members', 'approvedToday', 'birthdaysToday', 'birthdaysTomorrow'));

@@ -202,9 +202,9 @@ function downloadBdCard(id, name) {
                         <td>{{ $m->phone }}</td>
                         <td style="white-space: nowrap;">
                             @if($m->dob)
-                                @if($m->dob->isBirthday())
+                                @if($m->dob->format('m-d') === now('Asia/Dhaka')->format('m-d'))
                                     <span class="badge" style="background: #fce7f3; color: #be185d; font-size: 11.5px; margin-bottom: 3px;">🎂 আজ জন্মদিন!</span><br>
-                                @elseif($m->dob->format('m-d') === now()->addDay()->format('m-d'))
+                                @elseif($m->dob->format('m-d') === now('Asia/Dhaka')->addDay()->format('m-d'))
                                     <span class="badge" style="background: #fdf2f8; color: #db2777; font-size: 11.5px; margin-bottom: 3px; border: 1px dashed #f9a8d4;">🎈 আগামীকাল জন্মদিন</span><br>
                                 @endif
                                 {{ $m->dob->format('d/m/Y') }}
