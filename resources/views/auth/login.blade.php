@@ -29,7 +29,7 @@
 
             <div class="input-group" style="margin-bottom: 16px;">
                 <label class="input-label">ইমেইল / মোবাইল নম্বর / মেম্বার আইডি</label>
-                <input type="text" name="login" class="input-control" value="{{ old('login') }}" required autofocus placeholder="ইমেইল বা 01XXXXXXXXX">
+                <input type="text" name="login" class="input-control" value="{{ old('login') }}" required autofocus placeholder="মোবাইল নম্বর (01XXXXXXXXX), মেম্বার আইডি বা ইমেইল" autocomplete="username" inputmode="text">
                 <span class="input-help">সদস্যগণ তাদের নিবন্ধিত মোবাইল নম্বর দিয়েও লগইন করতে পারবেন</span>
             </div>
 

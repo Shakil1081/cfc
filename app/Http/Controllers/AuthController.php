@@ -48,23 +48,9 @@ class AuthController extends Controller
         $loginInput = trim($request->input('login'));
         $password = $request->input('password');
 
-        // Find user by Email, Phone, or linked Member Form ID / Member ID
-        $user = User::where('email', $loginInput)
-            ->orWhere('phone', $loginInput)
-            ->first();
+        $user = $this->findLoginUser($loginInput);
 
-        if (!$user) {
-            // Check if login is a Form ID or Member ID
-            $member = Member::where('form_id', $loginInput)
-                ->orWhere('member_id', $loginInput)
-                ->first();
-
-            if ($member && $member->user) {
-                $user = $member->user;
-            }
-        }
-
-        if ($user && Auth::attempt(['email' => $user->email, 'password' => $password], $request->filled('remember'))) {
+        if ($user && $this->attemptLogin($user, $password, $request->filled('remember'))) {
             if ($user->role === 'member' && !$user->is_active) {
                 Auth::logout();
                 return back()->withErrors([
@@ -100,23 +86,9 @@ class AuthController extends Controller
             return back()->withErrors(['login' => 'ইমেইল, মোবাইল নম্বর বা মেম্বার আইডি লিখুন।'])->onlyInput('login');
         }
 
-        // 1. Find user by Email or Phone
-        $user = User::where('email', $loginInput)
-            ->orWhere('phone', $loginInput)
-            ->first();
+        $user = $this->findLoginUser($loginInput);
 
-        // 2. Find user by Member ID or Form ID
-        if (!$user) {
-            $member = Member::where('form_id', $loginInput)
-                ->orWhere('member_id', $loginInput)
-                ->first();
-
-            if ($member && $member->user) {
-                $user = $member->user;
-            }
-        }
-
-        if ($user && Auth::attempt(['email' => $user->email, 'password' => $password], $request->filled('remember'))) {
+        if ($user && $this->attemptLogin($user, $password, $request->filled('remember'))) {
             if (!$user->isAdmin() && !$user->isSuperAdmin() && !$user->hasRole('verifier')) {
                 Auth::logout();
                 return back()->withErrors([
@@ -169,5 +141,47 @@ class AuthController extends Controller
 
         return redirect()->route('admin.login')
             ->with('success', 'অ্যাডমিন অ্যাকাউন্ট থেকে সফলভাবে লগআউট করা হয়েছে।');
+    }
+
+    /**
+     * Find the account for a login: email, mobile number (any format: spaces, dashes, +88),
+     * member ID or form ID. The number can be on the user or on the linked member record.
+     */
+    protected function findLoginUser(string $input): ?User
+    {
+        $input = trim($input);
+        if ($input === '') {
+            return null;
+        }
+
+        if (str_contains($input, '@')) {
+            return User::where('email', $input)->first();
+        }
+
+        $phone = \App\Services\SmsService::localNumber($input);
+        if ($phone && preg_match('/^01[3-9]\d{8}$/', $phone)) {
+            $variants = [$phone, '88' . $phone, '+88' . $phone];
+            $user = User::whereIn('phone', $variants)->first();
+            if ($user) {
+                return $user;
+            }
+            $member = Member::whereIn('phone', $variants)->whereNotNull('user_id')->latest('id')->first();
+            if ($member && $member->user) {
+                return $member->user;
+            }
+        }
+
+        $member = Member::where('form_id', $input)->orWhere('member_id', $input)->first();
+        return $member?->user;
+    }
+
+    /** Check the password against this exact account (works even if the account has no email). */
+    protected function attemptLogin(User $user, string $password, bool $remember): bool
+    {
+        if (!\Illuminate\Support\Facades\Hash::check($password, (string) $user->password)) {
+            return false;
+        }
+        Auth::login($user, $remember);
+        return true;
     }
 }
