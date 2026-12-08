@@ -35,7 +35,17 @@ class MemberDirectoryController extends Controller
 
         $perPage = in_array((int) $request->input('per_page'), [10, 20, 50, 100], true) ? (int) $request->input('per_page') : 12;
 
-        $members = $query->orderByRaw('approved_at IS NULL, approved_at ASC')->orderBy('id')
+        // Sort: newest approved first (default), oldest first, or by name
+        $sort = $request->input('sort');
+        if ($sort === 'old') {
+            $query->orderByRaw('approved_at IS NULL, approved_at ASC')->orderBy('id');
+        } elseif ($sort === 'name') {
+            $query->orderBy('name_bn')->orderBy('id');
+        } else {
+            $query->orderByRaw('approved_at IS NULL, approved_at DESC')->orderByDesc('id');
+        }
+
+        $members = $query
             ->paginate($perPage)->withQueryString();
 
         $totals = [

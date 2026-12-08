@@ -136,6 +136,11 @@
                     <option value="{{ $bg }}" {{ request('blood') == $bg ? 'selected' : '' }}>🩸 {{ $bg }}</option>
                 @endforeach
             </select>
+            <select name="sort" class="input-control" style="width: 150px;" onchange="this.form.submit()" title="সাজানোর ক্রম">
+                <option value="">🆕 নতুন আগে</option>
+                <option value="old" {{ request('sort') === 'old' ? 'selected' : '' }}>📜 পুরাতন আগে</option>
+                <option value="name" {{ request('sort') === 'name' ? 'selected' : '' }}>🔤 নাম অনুযায়ী</option>
+            </select>
             <select name="per_page" class="input-control" style="width: 130px;" onchange="this.form.submit()" title="প্রতি পৃষ্ঠায় কতজন">
                 @foreach([10, 20, 50, 100] as $pp)
                     <option value="{{ $pp }}" {{ (int) request('per_page') === $pp ? 'selected' : '' }}>{{ $pp }} জন</option>
@@ -145,7 +150,7 @@
                 @endunless
             </select>
             <button type="submit" class="btn btn-primary btn-sm">খুঁজুন</button>
-            @if(request()->hasAny(['q', 'shift', 'blood', 'per_page']))
+            @if(request()->hasAny(['q', 'shift', 'blood', 'per_page', 'sort']))
                 <a href="{{ route('members.directory') }}" class="btn btn-outline btn-sm">রিসেট</a>
             @endif
         </form>
