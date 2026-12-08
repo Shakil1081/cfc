@@ -104,9 +104,22 @@
     </form>
 </div>
 
+<style>
+.act-dd{display:inline-block;position:relative;text-align:left}
+.act-dd>summary{list-style:none;cursor:pointer;user-select:none}
+.act-dd>summary::-webkit-details-marker{display:none}
+.act-menu{position:fixed;z-index:1000;min-width:170px;background:#fff;border:1px solid #e5e7eb;border-radius:10px;box-shadow:0 10px 30px rgba(0,0,0,.14);padding:6px}
+.act-menu a,.act-menu button{display:block;width:100%;padding:9px 12px;border-radius:7px;font-size:14px;color:#1f2937;text-decoration:none;background:none;border:0;text-align:left;cursor:pointer;font-family:inherit}
+.act-menu a:hover,.act-menu button:hover{background:#f3f4f6}
+.act-menu form{margin:0;border-top:1px solid #f1f1f1;margin-top:4px;padding-top:4px}
+.act-menu .act-del{color:#dc2626;font-weight:600}
+.act-menu .act-del:hover{background:#fef2f2}
+</style>
+
 @if(request('birthday') === 'today' && $birthdaysToday->isNotEmpty())
 <!-- Birthday dua cards: download as image or share -->
 <style>
+
 .bd-cards{display:flex;gap:22px;flex-wrap:wrap;margin-bottom:22px;}
 .bd-item{display:flex;flex-direction:column;gap:10px;align-items:center;}
 .bd-card{width:400px;height:400px;position:relative;overflow:hidden;border-radius:22px;color:#fff;text-align:center;
@@ -228,23 +241,25 @@ function downloadBdCard(id, name) {
                             </form>
                         </td>
                         <td style="text-align: right; white-space: nowrap;">
-                            <a href="{{ route('admin.members.show', $m->admin_key) }}" class="btn btn-sm btn-outline" title="বিস্তারিত">বিস্তারিত</a>
-                            <a href="{{ route('admin.members.edit', $m->admin_key) }}" class="btn btn-sm btn-secondary" title="সম্পাদনা">সম্পাদনা</a>
-                            <a href="{{ route('print.form', $m->form_id) }}" target="_blank" class="btn btn-sm btn-secondary" title="প্রিন্ট ফরম">ফরম</a>
-                            @if($m->member_id)
-                                <a href="{{ route('id.card', $m->member_id) }}" target="_blank" class="btn btn-sm btn-primary" title="আইডি কার্ড" style="display: inline-flex; align-items: center; gap: 4px;">
-                                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="18" rx="2"/><circle cx="8" cy="10" r="2"/><line x1="15" y1="9" x2="19" y2="9"/><line x1="15" y1="13" x2="19" y2="13"/><line x1="6" y1="17" x2="18" y2="17"/></svg>
-                                    কার্ড
-                                </a>
-                            @endif
-                            @if(auth()->user()->isSuperAdmin())
-                                <form action="{{ route('admin.members.destroy', $m->admin_key) }}" method="POST" style="display: inline;"
-                                      onsubmit="return confirm(@js(($m->name_bn ?: $m->name_en) . ' (' . $m->form_id . ') — এই সদস্যকে স্থায়ীভাবে মুছে ফেলবেন? এটি আর ফেরত আনা যাবে না।'));">
-                                    @csrf
-                                    @method('DELETE')
-                                    <button type="submit" class="btn btn-sm" style="background: #dc2626; color: #fff; border-color: #dc2626;" title="মুছে ফেলুন">মুছুন</button>
-                                </form>
-                            @endif
+                            <details class="act-dd">
+                                <summary class="btn btn-sm btn-outline">অ্যাকশন ▾</summary>
+                                <div class="act-menu">
+                                    <a href="{{ route('admin.members.show', $m->admin_key) }}">👁️ বিস্তারিত</a>
+                                    <a href="{{ route('admin.members.edit', $m->admin_key) }}">✏️ সম্পাদনা</a>
+                                    <a href="{{ route('print.form', $m->form_id) }}" target="_blank">🖨️ ফরম প্রিন্ট</a>
+                                    @if($m->member_id)
+                                        <a href="{{ route('id.card', $m->member_id) }}" target="_blank">🪪 আইডি কার্ড</a>
+                                    @endif
+                                    @if(auth()->user()->isSuperAdmin())
+                                        <form action="{{ route('admin.members.destroy', $m->admin_key) }}" method="POST"
+                                              onsubmit="return confirm(@js(($m->name_bn ?: $m->name_en) . ' (' . $m->form_id . ') — এই সদস্যকে স্থায়ীভাবে মুছে ফেলবেন? এটি আর ফেরত আনা যাবে না।'));">
+                                            @csrf
+                                            @method('DELETE')
+                                            <button type="submit" class="act-del">🗑️ মুছে ফেলুন</button>
+                                        </form>
+                                    @endif
+                                </div>
+                            </details>
                         </td>
                     </tr>
                 @empty
@@ -263,4 +278,30 @@ function downloadBdCard(id, name) {
         {{ $members->links() }}
     </div>
 </div>
+<script>
+// Action dropdown: place the menu under its button (fixed, so the table never cuts it off), one open at a time
+(function () {
+    function place(d) {
+        var m = d.querySelector('.act-menu'), r = d.querySelector('summary').getBoundingClientRect();
+        m.style.visibility = 'hidden';
+        var h = m.offsetHeight, w = m.offsetWidth;
+        var top = (r.bottom + h + 8 > window.innerHeight) ? r.top - h - 4 : r.bottom + 4;
+        m.style.top = Math.max(8, top) + 'px';
+        m.style.left = Math.max(8, Math.min(r.right - w, window.innerWidth - w - 8)) + 'px';
+        m.style.visibility = '';
+    }
+    document.querySelectorAll('.act-dd').forEach(function (d) {
+        d.addEventListener('toggle', function () {
+            if (!d.open) return;
+            document.querySelectorAll('.act-dd[open]').forEach(function (o) { if (o !== d) o.open = false; });
+            place(d);
+        });
+    });
+    document.addEventListener('click', function (e) {
+        document.querySelectorAll('.act-dd[open]').forEach(function (o) { if (!o.contains(e.target)) o.open = false; });
+    });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') document.querySelectorAll('.act-dd[open]').forEach(function (o) { o.open = false; }); });
+    window.addEventListener('scroll', function () { document.querySelectorAll('.act-dd[open]').forEach(function (o) { o.open = false; }); }, true);
+})();
+</script>
 @endsection
