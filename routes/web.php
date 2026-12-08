@@ -150,7 +150,7 @@ Route::middleware(['auth', 'role:super_admin|admin|verifier|event_manager', 'eve
     Route::delete('/users/{id}', [AdminController::class, 'destroyUser'])->middleware('role:super_admin')->name('users.destroy');
 
     // Export
-    Route::get('/export/csv', [AdminController::class, 'exportCsv'])->middleware('role:super_admin|admin')->name('export.csv');
+    Route::get('/export/csv', [AdminController::class, 'exportCsv'])->middleware('role:super_admin')->name('export.csv');
 });
 
 // cPanel Deployment & Maintenance Routes (Protected by Secret Key or Super Admin)

@@ -345,6 +345,7 @@ class AdminController extends Controller
      */
     public function exportCsv()
     {
+        abort_unless(auth()->user()->isSuperAdmin(), 403, 'শুধুমাত্র সুপার অ্যাডমিন ডাটা এক্সপোর্ট করতে পারেন।');
         $members = Member::all();
         $fileName = 'cf_club_members_' . date('Y_m_d_His') . '.csv';
 

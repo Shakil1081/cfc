@@ -44,7 +44,9 @@
                 📢 আজকের নতুন সদস্য ({{ $approvedToday->count() }}) — WhatsApp
             </a>
         @endif
-        <a href="{{ route('admin.export.csv') }}" class="btn btn-outline btn-sm">📥 এক্সপোর্ট (CSV)</a>
+        @if(auth()->user()->isSuperAdmin())
+            <a href="{{ route('admin.export.csv') }}" class="btn btn-outline btn-sm">📥 এক্সপোর্ট (CSV)</a>
+        @endif
         <a href="{{ route('register') }}" target="_blank" class="btn btn-primary btn-sm">+ নতুন সদস্য ফরম</a>
     </div>
 </div>

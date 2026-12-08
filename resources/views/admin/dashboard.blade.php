@@ -9,7 +9,9 @@
         <p style="color: var(--text-muted); font-size: 14px;">চন্দ্রিমা ফিটনেস ক্লাব (CF Club) সদস্য ও রেজিস্ট্রেশন সারসংক্ষেপ</p>
     </div>
     <div style="display: flex; gap: 10px;">
-        <a href="{{ route('admin.export.csv') }}" class="btn btn-outline btn-sm">📥 CSV ডাউনলোড</a>
+        @if(auth()->user()->isSuperAdmin())
+            <a href="{{ route('admin.export.csv') }}" class="btn btn-outline btn-sm">📥 CSV ডাউনলোড</a>
+        @endif
         <a href="{{ route('admin.members.index') }}" class="btn btn-primary btn-sm">👥 সকল সদস্য তালিকা</a>
     </div>
 </div>

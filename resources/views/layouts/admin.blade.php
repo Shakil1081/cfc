@@ -97,11 +97,13 @@
                         </li>
                     @endif
 
+                    @if(auth()->user()->isSuperAdmin())
                     <li>
                         <a href="{{ route('admin.export.csv') }}" class="admin-nav-link">
                             ডাটা এক্সপোর্ট (CSV)
                         </a>
                     </li>
+                    @endif
                     <li>
                         <a href="{{ route('home') }}" target="_blank" class="admin-nav-link">
                             মূল ওয়েবসাইট
