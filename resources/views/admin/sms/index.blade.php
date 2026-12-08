@@ -321,6 +321,19 @@
     wt.addEventListener('input', welcomeParts); welcomeParts();
 
     form.querySelectorAll('input[name="target"]').forEach(function (r) { r.addEventListener('change', syncTarget); });
+
+    // Ready-made birthday dua: filled in when "আজ যাদের জন্মদিন" is chosen (only if the box is empty or still holds it)
+    const BIRTHDAY_TEXT = 'আসসালামু আলাইকুম {নাম}, আল্লাহ তাআলা আপনাকে সুস্থতা, নেক হায়াত ও বরকতময় জীবন দান করুন। - চন্দ্রিমা ফিটনেস ক্লাব পরিবার';
+    form.querySelectorAll('input[name="target"]').forEach(function (r) {
+        r.addEventListener('change', function () {
+            if (r.value === 'birthday_today' && r.checked && msg.value.trim() === '') {
+                msg.value = BIRTHDAY_TEXT;
+            } else if (r.value !== 'birthday_today' && r.checked && msg.value === BIRTHDAY_TEXT) {
+                msg.value = '';
+            }
+            msg.dispatchEvent(new Event('input'));
+        });
+    });
     form.querySelectorAll('.sub-choice select, .sub-choice textarea').forEach(function (el) { el.addEventListener('input', updateCount); });
     msg.addEventListener('input', updateParts);
 
