@@ -261,4 +261,34 @@ class Member extends Model
 
         return "https://ui-avatars.com/api/?name=" . urlencode($this->name_en ?? 'Member') . "&background=059669&color=fff&size=200";
     }
+
+    /** Members whose birthday falls in the next $days days (Bangladesh date), starting $from days ahead. */
+    public function scopeBirthdayWithin($query, int $days, int $from = 0)
+    {
+        $start = now('Asia/Dhaka')->startOfDay()->addDays($from);
+
+        return $query->whereNotNull('dob')->where(function ($q) use ($start, $days) {
+            for ($i = 0; $i < $days; $i++) {
+                $d = $start->copy()->addDays($i);
+                $q->orWhere(fn ($w) => $w->whereMonth('dob', $d->month)->whereDay('dob', $d->day));
+            }
+        });
+    }
+
+    /** Days until the next birthday (0 = today), on the Bangladesh date. Null without a date of birth. */
+    public function getDaysToBirthdayAttribute(): ?int
+    {
+        if (!$this->dob) {
+            return null;
+        }
+        $today = now('Asia/Dhaka')->startOfDay();
+        $day = min($this->dob->day, \Carbon\Carbon::create($today->year, $this->dob->month, 1)->daysInMonth); // 29 Feb → 28 Feb
+        $next = \Carbon\Carbon::create($today->year, $this->dob->month, $day, 0, 0, 0, 'Asia/Dhaka');
+        if ($next->lt($today)) {
+            $day = min($this->dob->day, \Carbon\Carbon::create($today->year + 1, $this->dob->month, 1)->daysInMonth);
+            $next = \Carbon\Carbon::create($today->year + 1, $this->dob->month, $day, 0, 0, 0, 'Asia/Dhaka');
+        }
+
+        return (int) $today->diffInDays($next);
+    }
 }

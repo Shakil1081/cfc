@@ -9,6 +9,9 @@
         <p style="color: var(--text-muted); font-size: 14px;">সকল নিবন্ধিত স্থায়ী সদস্য ও আবেদনকারীর তালিকা</p>
     </div>
     <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+        <a href="{{ route('admin.members.index', ['birthday' => 'upcoming']) }}" class="btn btn-sm" style="background: {{ request('birthday') === 'upcoming' ? '#be185d' : '#fff' }}; color: {{ request('birthday') === 'upcoming' ? '#fff' : '#be185d' }}; font-weight: 700; border: 1px solid #f9a8d4;" title="আগামী ৭ দিনে যাদের জন্মদিন">
+            📅 আসন্ন জন্মদিন — ৭ দিন ({{ $birthdaysUpcoming }})
+        </a>
         @if($birthdaysTomorrow > 0)
             <a href="{{ route('admin.members.index', ['birthday' => 'tomorrow']) }}" class="btn btn-sm" style="background: #fce7f3; color: #be185d; font-weight: 700; border: 1px solid #f9a8d4;" title="আগামীকাল যাদের জন্মদিন">
                 🎈 আগামীকাল জন্মদিন ({{ $birthdaysTomorrow }})
@@ -219,6 +222,8 @@ function downloadBdCard(id, name) {
                                     <span class="badge" style="background: #fce7f3; color: #be185d; font-size: 11.5px; margin-bottom: 3px;">🎂 আজ জন্মদিন!</span><br>
                                 @elseif($m->dob->format('m-d') === now('Asia/Dhaka')->addDay()->format('m-d'))
                                     <span class="badge" style="background: #fdf2f8; color: #db2777; font-size: 11.5px; margin-bottom: 3px; border: 1px dashed #f9a8d4;">🎈 আগামীকাল জন্মদিন</span><br>
+                                @elseif(($dtb = $m->days_to_birthday) !== null && $dtb <= 7)
+                                    <span class="badge" style="background: #fdf2f8; color: #9d174d; font-size: 11.5px; margin-bottom: 3px;">📅 {{ strtr((string) $dtb, ['০','১','২','৩','৪','৫','৬','৭','৮','৯']) }} দিন পর জন্মদিন</span><br>
                                 @endif
                                 {{ $m->dob->format('d/m/Y') }}
                                 <div style="font-size: 11.5px; color: var(--text-muted);">{{ $m->dob->age }} বছর</div>

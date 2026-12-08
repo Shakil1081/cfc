@@ -68,6 +68,8 @@ class AdminController extends Controller
         } elseif ($request->input('birthday') === 'tomorrow') {
             $t = now('Asia/Dhaka')->addDay();
             $query->whereNotNull('dob')->whereMonth('dob', $t->month)->whereDay('dob', $t->day);
+        } elseif ($request->input('birthday') === 'upcoming') {
+            $query->birthdayWithin(7, 1); // next 7 days, from tomorrow
         }
 
         // Filter by Activity (running, badminton, ...)
@@ -85,7 +87,15 @@ class AdminController extends Controller
             $query->where('blood_group', $request->input('blood_group'));
         }
 
-        $members = $query->latest()->paginate(15)->withQueryString();
+        if ($request->input('birthday') === 'upcoming') {
+            // nearest birthday first (a short list, so it is sorted here)
+            $all = $query->get()->sortBy(fn ($m) => [$m->days_to_birthday, $m->name_bn])->values();
+            $page = \Illuminate\Pagination\Paginator::resolveCurrentPage();
+            $members = new \Illuminate\Pagination\LengthAwarePaginator($all->forPage($page, 15)->values(), $all->count(), 15, $page,
+                ['path' => $request->url(), 'query' => $request->query()]);
+        } else {
+            $members = $query->latest()->paginate(15)->withQueryString();
+        }
 
         // Members approved today, for the one-tap WhatsApp group post
         $approvedToday = Member::whereIn('status', ['verified', 'id_card_issued'])
@@ -96,8 +106,9 @@ class AdminController extends Controller
 
         $tm = now('Asia/Dhaka')->addDay();
         $birthdaysTomorrow = Member::whereNotNull('dob')->whereMonth('dob', $tm->month)->whereDay('dob', $tm->day)->count();
+        $birthdaysUpcoming = Member::birthdayWithin(7, 1)->count();
 
-        return view('admin.members.index', compact('members', 'approvedToday', 'birthdaysToday', 'birthdaysTomorrow'));
+        return view('admin.members.index', compact('members', 'approvedToday', 'birthdaysToday', 'birthdaysTomorrow', 'birthdaysUpcoming'));
     }
 
     /**
