@@ -215,10 +215,24 @@
                 <div class="input-group">
                     <label class="input-label">শিফট (Shift) <span class="required">*</span></label>
                     <select name="shift" class="input-control" required>
-                        <option value="morning" {{ old('shift', $member->shift) == 'morning' ? 'selected' : '' }}>সকাল (৬:০০ - ১০:০০)</option>
-                        <option value="ladies" {{ old('shift', $member->shift) == 'ladies' ? 'selected' : '' }}>দুপুর - লেডিস (১২:০০ - ৪:০০)</option>
-                        <option value="evening" {{ old('shift', $member->shift) == 'evening' ? 'selected' : '' }}>বিকাল/সন্ধ্যা (৫:০০ - ১০:০০)</option>
+                        @foreach(\App\Models\Member::SHIFTS as $sk => $sl)
+                            <option value="{{ $sk }}" {{ old('shift', $member->shift) == $sk ? 'selected' : '' }}>{{ $sl }}</option>
+                        @endforeach
                     </select>
+                </div>
+            </div>
+
+            <div class="col-12">
+                <div class="input-group">
+                    <label class="input-label">কার্যক্রম (Activities)</label>
+                    <div style="display: flex; gap: 14px; flex-wrap: wrap;">
+                        @foreach(\App\Models\Member::ACTIVITIES as $ak => $al)
+                            <label style="display: inline-flex; align-items: center; gap: 6px; font-size: 14px; cursor: pointer;">
+                                <input type="checkbox" name="activities[]" value="{{ $ak }}" {{ in_array($ak, old('activities', $member->activities ?? [])) ? 'checked' : '' }} style="width: 17px; height: 17px; accent-color: var(--primary);">
+                                {{ $al }}
+                            </label>
+                        @endforeach
+                    </div>
                 </div>
             </div>
 

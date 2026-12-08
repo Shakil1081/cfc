@@ -46,6 +46,7 @@ class AdminEventController extends Controller
         $validated = $request->validate([
             'title_bn' => 'required|string|max:255',
             'title_en' => 'nullable|string|max:255',
+            'event_type' => 'nullable|in:running,morning_exercise,badminton,entertainment,other',
             'description' => 'required|string',
             'venue' => 'required|string|max:255',
             'event_date' => 'required|date',
@@ -81,6 +82,7 @@ class AdminEventController extends Controller
         $event = Event::create([
             'title_bn' => $validated['title_bn'],
             'title_en' => $validated['title_en'] ?? null,
+            'event_type' => $validated['event_type'] ?? null,
             'slug' => $slug,
             'description' => $validated['description'],
             'venue' => $validated['venue'],
@@ -121,6 +123,7 @@ class AdminEventController extends Controller
         $validated = $request->validate([
             'title_bn' => 'required|string|max:255',
             'title_en' => 'nullable|string|max:255',
+            'event_type' => 'nullable|in:running,morning_exercise,badminton,entertainment,other',
             'description' => 'required|string',
             'venue' => 'required|string|max:255',
             'event_date' => 'required|date',
@@ -146,6 +149,7 @@ class AdminEventController extends Controller
         $event->update([
             'title_bn' => $validated['title_bn'],
             'title_en' => $validated['title_en'] ?? null,
+            'event_type' => $validated['event_type'] ?? null,
             'description' => $validated['description'],
             'venue' => $validated['venue'],
             'event_date' => $validated['event_date'],

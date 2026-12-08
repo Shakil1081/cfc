@@ -133,7 +133,9 @@ class MemberRegistrationController extends Controller
             'medical_issue_details' => 'nullable|string|max:1000',
 
             // 4. Membership
-            'shift' => 'nullable|in:morning,ladies,evening',
+            'shift' => 'nullable|in:morning,ladies,evening,night',
+            'activities' => 'nullable|array',
+            'activities.*' => 'in:running,morning_exercise,badminton,entertainment',
 
             // Photo & Consent
             'photo' => 'required|image|mimes:jpeg,png,jpg,webp|max:10240',
@@ -255,6 +257,7 @@ class MemberRegistrationController extends Controller
             'medical_issue_details' => $hasMedical ? ($validated['medical_issue_details'] ?? null) : null,
             'membership_type' => 'Permanent Membership',
             'shift' => $validated['shift'] ?? 'morning',
+            'activities' => array_values($validated['activities'] ?? []) ?: null,
             'membership_fee' => (float) setting('membership_fee', 0), // 0 = free registration
             'paid_amount' => 0.00, // Admin will verify and approve
             'paid_amount_words' => null,

@@ -15,12 +15,16 @@ class EventController extends Controller
      */
     public function index()
     {
+        $type = array_key_exists((string) request('type'), Event::TYPES) ? request('type') : null;
+
         $upcomingEvents = Event::where('is_published', true)
+            ->when($type, fn ($q) => $q->where('event_type', $type))
             ->whereIn('status', ['upcoming', 'active'])
             ->orderBy('event_date', 'asc')
             ->get();
 
         $completedEvents = Event::where('is_published', true)
+            ->when($type, fn ($q) => $q->where('event_type', $type))
             ->where('status', 'completed')
             ->orderBy('event_date', 'desc')
             ->take(6)

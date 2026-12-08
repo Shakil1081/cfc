@@ -44,6 +44,7 @@ class Member extends Model
     use HasFactory;
 
     protected $fillable = [
+        'activities',
         'user_id',
         'form_id',
         'member_id',
@@ -87,6 +88,7 @@ class Member extends Model
     ];
 
     protected $casts = [
+        'activities' => 'array',
         'dob' => 'date',
         'has_medical_issue' => 'boolean',
         'terms_accepted' => 'boolean',
@@ -169,14 +171,39 @@ class Member extends Model
 ", $lines);
     }
 
+    /** Club shifts: key => label. */
+    public const SHIFTS = [
+        'morning' => 'সকাল (৬:০০ - ১০:০০)',
+        'ladies' => 'দুপুর - লেডিস (১২:০০ - ৪:০০)',
+        'evening' => 'বিকেল/সন্ধ্যা (৫:০০ - ১০:০০)',
+        'night' => 'রাত্রি (১০:০০ - ১২:০০)',
+    ];
+
+    /** Short shift names for cards and filters. */
+    public const SHIFTS_SHORT = [
+        'morning' => 'সকাল',
+        'ladies' => 'মহিলা',
+        'evening' => 'বিকাল',
+        'night' => 'রাত্রি',
+    ];
+
+    /** Activities a member can join (also used as event types). */
+    public const ACTIVITIES = [
+        'running' => '🏃 দৌড় (Running)',
+        'morning_exercise' => '🧘 সকালের ব্যায়াম (Morning Exercise)',
+        'badminton' => '🏸 ব্যাডমিন্টন (Badminton)',
+        'entertainment' => '🎉 বিনোদন (Entertainment)',
+    ];
+
     public function getShiftLabelAttribute(): string
     {
-        return match ($this->shift) {
-            'morning' => 'সকাল (৬:০০ - ১০:০০)',
-            'ladies' => 'দুপুর - লেডিস (১২:০০ - ৪:০০)',
-            'evening' => 'বিকেল/সন্ধ্যা (৫:০০ - ১০:০০)',
-            default => $this->shift ?? 'সকাল',
-        };
+        return self::SHIFTS[$this->shift] ?? ($this->shift ?? 'সকাল');
+    }
+
+    /** Activity labels for this member, e.g. ["🏃 দৌড় (Running)", ...]. */
+    public function getActivityLabelsAttribute(): array
+    {
+        return collect($this->activities ?? [])->map(fn ($a) => self::ACTIVITIES[$a] ?? $a)->values()->all();
     }
 
     /**

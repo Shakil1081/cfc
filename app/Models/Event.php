@@ -10,9 +10,24 @@ class Event extends Model
 {
     use HasFactory;
 
+    /** Event types: key => label (icon + name). */
+    public const TYPES = [
+        'running' => '🏃 দৌড় (Running)',
+        'morning_exercise' => '🧘 সকালের ব্যায়াম (Morning Exercise)',
+        'badminton' => '🏸 ব্যাডমিন্টন (Badminton)',
+        'entertainment' => '🎉 বিনোদন (Entertainment)',
+        'other' => '📌 অন্যান্য (Other)',
+    ];
+
+    public function getTypeLabelAttribute(): ?string
+    {
+        return $this->event_type ? (self::TYPES[$this->event_type] ?? $this->event_type) : null;
+    }
+
     protected $fillable = [
         'title_bn',
         'title_en',
+        'event_type',
         'slug',
         'description',
         'venue',

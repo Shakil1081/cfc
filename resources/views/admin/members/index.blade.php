@@ -33,9 +33,19 @@
             <label class="input-label" style="font-size: 12.5px;">শিফট (Shift)</label>
             <select name="shift" class="input-control">
                 <option value="">সকল শিফট</option>
-                <option value="morning" {{ request('shift') == 'morning' ? 'selected' : '' }}>সকাল (৬:০০-১০:০০)</option>
-                <option value="ladies" {{ request('shift') == 'ladies' ? 'selected' : '' }}>দুপুর - লেডিস (১২:০০-৪:০০)</option>
-                <option value="evening" {{ request('shift') == 'evening' ? 'selected' : '' }}>বিকাল (৫:০০-১০:০০)</option>
+                @foreach(\App\Models\Member::SHIFTS as $sk => $sl)
+                    <option value="{{ $sk }}" {{ request('shift') == $sk ? 'selected' : '' }}>{{ $sl }}</option>
+                @endforeach
+            </select>
+        </div>
+
+        <div class="input-group">
+            <label class="input-label" style="font-size: 12.5px;">কার্যক্রম (Activity)</label>
+            <select name="activity" class="input-control">
+                <option value="">সকল কার্যক্রম</option>
+                @foreach(\App\Models\Member::ACTIVITIES as $ak => $al)
+                    <option value="{{ $ak }}" {{ request('activity') == $ak ? 'selected' : '' }}>{{ $al }}</option>
+                @endforeach
             </select>
         </div>
 

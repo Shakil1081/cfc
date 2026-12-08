@@ -41,6 +41,18 @@
 
             <div class="col-6">
                 <div class="input-group">
+                    <label class="input-label">ইভেন্টের ধরন (Event Type)</label>
+                    <select name="event_type" class="input-control">
+                        <option value="">— ধরন বাছাই করুন —</option>
+                        @foreach(\App\Models\Event::TYPES as $tk => $tl)
+                            <option value="{{ $tk }}" {{ old('event_type', $event->event_type) == $tk ? 'selected' : '' }}>{{ $tl }}</option>
+                        @endforeach
+                    </select>
+                </div>
+            </div>
+
+            <div class="col-6">
+                <div class="input-group">
                     <label class="input-label">ইভেন্টের স্থান (Venue) <span class="required">*</span></label>
                     <input type="text" name="venue" class="input-control" value="{{ old('venue', $event->venue) }}" required>
                 </div>

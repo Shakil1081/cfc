@@ -57,7 +57,7 @@
     <!-- Shift Distribution -->
     <div style="background: #fff; border: 1px solid var(--border-color); border-radius: var(--radius-lg); padding: 22px; box-shadow: var(--shadow-sm);">
         <h3 style="font-size: 16px; margin-bottom: 16px; color: var(--text-dark);">🕒 শিফট অনুযায়ী সদস্য বণ্টন</h3>
-        <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 14px; text-align: center;">
+        <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; text-align: center;">
             <div style="background: #f8fafc; padding: 16px; border-radius: var(--radius-md); border-top: 3px solid #059669;">
                 <div style="font-size: 13px; color: var(--text-muted); margin-bottom: 4px;">🌅 সকালের শিফট</div>
                 <div style="font-size: 22px; font-weight: 800; color: #059669;">{{ $stats['morning_count'] }} জন</div>
@@ -74,6 +74,12 @@
                 <div style="font-size: 13px; color: var(--text-muted); margin-bottom: 4px;">🌆 বিকাল/সন্ধ্যা</div>
                 <div style="font-size: 22px; font-weight: 800; color: #7c3aed;">{{ $stats['evening_count'] }} জন</div>
                 <span style="font-size: 11px; color: #64748b;">০৫:০০ - ১০:০০</span>
+            </div>
+
+            <div style="background: #f8fafc; padding: 16px; border-radius: var(--radius-md); border-top: 3px solid #1e3a8a;">
+                <div style="font-size: 13px; color: var(--text-muted); margin-bottom: 4px;">🌙 রাত্রি</div>
+                <div style="font-size: 22px; font-weight: 800; color: #1e3a8a;">{{ $stats['night_count'] ?? 0 }} জন</div>
+                <span style="font-size: 11px; color: #64748b;">{{ setting('shift_night', '১০:০০ - ১২:০০') }}</span>
             </div>
         </div>
     </div>

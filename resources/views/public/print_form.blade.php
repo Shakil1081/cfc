@@ -477,6 +477,15 @@
         <span class="checkbox-item"><span class="checkbox-box {{ $member->shift == 'morning' ? 'checked' : '' }}">{{ $member->shift == 'morning' ? '✓' : '' }}</span> সকাল (৬:০০ - ১০:০০)</span>
         <span class="checkbox-item"><span class="checkbox-box {{ $member->shift == 'ladies' ? 'checked' : '' }}">{{ $member->shift == 'ladies' ? '✓' : '' }}</span> দুপুর (লেডিস) (১২:০০ - ৪:০০)</span>
         <span class="checkbox-item"><span class="checkbox-box {{ $member->shift == 'evening' ? 'checked' : '' }}">{{ $member->shift == 'evening' ? '✓' : '' }}</span> বিকেল/সন্ধ্যা (৫:০০ - ১০:০০)</span>
+        <span class="checkbox-item"><span class="checkbox-box {{ $member->shift == 'night' ? 'checked' : '' }}">{{ $member->shift == 'night' ? '✓' : '' }}</span> রাত্রি (১০:০০ - ১২:০০)</span>
+      </span>
+    </div>
+    <div style="font-size: 13px; margin-bottom: 8px;">
+      <strong>কার্যক্রম:</strong>
+      <span class="checkbox-group" style="display: inline-flex; margin-left: 8px; flex-wrap: wrap;">
+        @foreach(\App\Models\Member::ACTIVITIES as $ak => $al)
+          <span class="checkbox-item"><span class="checkbox-box {{ in_array($ak, $member->activities ?? []) ? 'checked' : '' }}">{{ in_array($ak, $member->activities ?? []) ? '✓' : '' }}</span> {{ trim(preg_replace('/^\S+\s/u', '', $al)) }}</span>
+        @endforeach
       </span>
     </div>
     <div class="grid-2">

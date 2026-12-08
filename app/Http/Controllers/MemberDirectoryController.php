@@ -26,7 +26,7 @@ class MemberDirectoryController extends Controller
                   ->orWhere('member_id', 'like', "%{$q}%");
             });
         }
-        if (in_array($request->input('shift'), ['morning', 'ladies', 'evening'], true)) {
+        if (array_key_exists((string) $request->input('shift'), Member::SHIFTS)) {
             $query->where('shift', $request->input('shift'));
         }
         if (in_array($request->input('blood'), ['A+', 'A-', 'B+', 'B-', 'O+', 'O-', 'AB+', 'AB-'], true)) {
@@ -53,6 +53,7 @@ class MemberDirectoryController extends Controller
             'morning' => (clone $base)->where('shift', 'morning')->count(),
             'ladies' => (clone $base)->where('shift', 'ladies')->count(),
             'evening' => (clone $base)->where('shift', 'evening')->count(),
+            'night' => (clone $base)->where('shift', 'night')->count(),
         ];
 
         // Newest approved members for the welcome strip (only on the unfiltered first page)

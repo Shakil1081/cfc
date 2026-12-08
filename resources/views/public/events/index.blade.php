@@ -26,6 +26,12 @@
 
     <!-- Section 1: Upcoming & Active Events -->
     <div style="margin-bottom: 30px;">
+        <div style="display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 18px;">
+            <a href="{{ route('events.index') }}" class="btn btn-sm {{ request('type') ? 'btn-outline' : 'btn-primary' }}">সব ইভেন্ট</a>
+            @foreach(\App\Models\Event::TYPES as $tk => $tl)
+                <a href="{{ route('events.index', ['type' => $tk]) }}" class="btn btn-sm {{ request('type') === $tk ? 'btn-primary' : 'btn-outline' }}">{{ $tl }}</a>
+            @endforeach
+        </div>
         <h2 style="font-size: 22px; color: var(--text-dark); margin-bottom: 8px;">আসন্ন ও চলমান ইভেন্টসমূহ</h2>
         <p style="font-size: 14px; color: var(--text-muted); margin-bottom: 20px;">অনলাইনে তহবিল প্রদান করুন এবং অফিসিয়াল মানি রিসিট সংগ্রহ করুন</p>
 
@@ -57,6 +63,9 @@
                                     {{ $event->event_date->format('d F, Y') }} {{ $event->event_time ? "• {$event->event_time}" : '' }}
                                 </div>
 
+                                @if($event->type_label)
+                                    <span class="badge badge-info" style="font-size: 12px; margin-bottom: 6px;">{{ $event->type_label }}</span>
+                                @endif
                                 <h3 style="font-size: 18px; color: var(--text-dark); margin-bottom: 8px; line-height: 1.4;">
                                     <a href="{{ route('events.show', $event->slug) }}" style="color: inherit; text-decoration: none;">
                                         {{ $event->title_bn }}
@@ -117,6 +126,7 @@
                 @foreach($completedEvents as $event)
                     <div class="form-card" style="padding: 18px; background: #f8fafc;">
                         <span class="badge badge-secondary" style="font-size: 11px; margin-bottom: 6px;">সম্পন্ন</span>
+                        @if($event->type_label)<span class="badge badge-info" style="font-size: 11px; margin-bottom: 6px;">{{ $event->type_label }}</span>@endif
                         <h4 style="font-size: 16px; margin: 4px 0 8px 0; color: var(--text-dark);">
                             <a href="{{ route('events.show', $event->slug) }}" style="color: inherit; text-decoration: none;">
                                 {{ $event->title_bn }}

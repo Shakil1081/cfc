@@ -69,6 +69,7 @@
                 <option value="morning">সকাল (Morning)</option>
                 <option value="ladies">মহিলা (Ladies)</option>
                 <option value="evening">বিকাল (Evening)</option>
+                <option value="night">রাত্রি (Night)</option>
             </select>
         </div>
         <div class="sub-choice" data-for="gender" style="display:none; margin-bottom:12px;">

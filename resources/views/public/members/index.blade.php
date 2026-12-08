@@ -80,6 +80,9 @@
             <div class="st"><b class="cnt" data-n="{{ $totals['morning'] }}">{{ $totals['morning'] }}</b><small>🌅 সকাল শিফট</small></div>
             <div class="st"><b class="cnt" data-n="{{ $totals['ladies'] }}">{{ $totals['ladies'] }}</b><small>👩 মহিলা শিফট</small></div>
             <div class="st"><b class="cnt" data-n="{{ $totals['evening'] }}">{{ $totals['evening'] }}</b><small>🌇 বিকাল শিফট</small></div>
+            @if(($totals['night'] ?? 0) > 0)
+                <div class="st"><b class="cnt" data-n="{{ $totals['night'] }}">{{ $totals['night'] }}</b><small>🌙 রাত্রি শিফট</small></div>
+            @endif
             @if($totals['partners'] > 0)
                 <div class="st"><b class="cnt" data-n="{{ $totals['partners'] }}">{{ $totals['partners'] }}</b><small>🎁 ছাড় সুবিধা</small></div>
             @endif
@@ -126,9 +129,9 @@
             <input type="text" name="q" class="input-control" value="{{ request('q') }}" placeholder="নাম বা মেম্বার আইডি দিয়ে খুঁজুন..." style="flex: 1; min-width: 200px;">
             <select name="shift" class="input-control" style="width: 150px;" onchange="this.form.submit()">
                 <option value="">সব শিফট</option>
-                <option value="morning" {{ request('shift') == 'morning' ? 'selected' : '' }}>সকাল</option>
-                <option value="ladies" {{ request('shift') == 'ladies' ? 'selected' : '' }}>মহিলা</option>
-                <option value="evening" {{ request('shift') == 'evening' ? 'selected' : '' }}>বিকাল</option>
+                @foreach(\App\Models\Member::SHIFTS_SHORT as $sk => $sl)
+                    <option value="{{ $sk }}" {{ request('shift') == $sk ? 'selected' : '' }}>{{ $sl }}</option>
+                @endforeach
             </select>
             <select name="blood" class="input-control" style="width: 150px;" onchange="this.form.submit()">
                 <option value="">সব রক্তের গ্রুপ</option>
@@ -184,7 +187,7 @@
                         <div class="dir-id">{{ $m->member_id }}</div>
                     @endif
                     <div class="dir-tags">
-                        <span>{{ ['morning' => 'সকাল', 'ladies' => 'মহিলা', 'evening' => 'বিকাল'][$m->shift] ?? $m->shift }}</span>
+                        <span>{{ \App\Models\Member::SHIFTS_SHORT[$m->shift] ?? $m->shift }}</span>
                         @if($m->blood_group)<span class="blood">🩸 {{ $m->blood_group }}</span>@endif
                     </div>
                 </div>

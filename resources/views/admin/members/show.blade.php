@@ -178,6 +178,7 @@
                 <div><span style="color: var(--text-muted);">লিঙ্গ:</span> <strong>{{ $member->gender_label }}</strong></div>
                 <div><span style="color: var(--text-muted);">ধর্ম:</span> <strong>{{ $member->religion_label }}</strong></div>
                 <div><span style="color: var(--text-muted);">টি-শার্ট সাইজ:</span> <strong>{{ $member->tshirt_size ?? '-' }}</strong></div>
+                <div><span style="color: var(--text-muted);">কার্যক্রম:</span> <strong>{{ implode(', ', $member->activity_labels) ?: '-' }}</strong></div>
                 <div><span style="color: var(--text-muted);">পেশা:</span> <strong>{{ $member->occupation ?? '-' }}</strong></div>
                 <div><span style="color: var(--text-muted);">NID / পাসপোর্ট:</span> <strong>{{ $member->nid_passport ?? '-' }}</strong></div>
                 <div><span style="color: var(--text-muted);">মোবাইল নম্বর:</span> <strong>{{ $member->phone }}</strong></div>

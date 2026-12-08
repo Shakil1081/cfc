@@ -222,6 +222,7 @@
                         <div><strong>সকাল:</strong> {{ setting('shift_morning', '৬:০০ - ১০:০০') }}</div>
                         <div><strong>দুপুর (লেডিস):</strong> {{ setting('shift_ladies', '১২:০০ - ৪:০০') }}</div>
                         <div><strong>বিকাল/সন্ধ্যা:</strong> {{ setting('shift_evening', '৫:০০ - ১০:০০') }}</div>
+                        <div><strong>রাত্রি:</strong> {{ setting('shift_night', '১০:০০ - ১২:০০') }}</div>
                     </div>
                 </div>
             </div>

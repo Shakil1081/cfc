@@ -26,6 +26,7 @@ class AdminController extends Controller
             
             // Shift Breakdown
             'morning_count' => Member::where('shift', 'morning')->count(),
+            'night_count' => Member::where('shift', 'night')->count(),
             'ladies_count' => Member::where('shift', 'ladies')->count(),
             'evening_count' => Member::where('shift', 'evening')->count(),
         ];
@@ -59,6 +60,11 @@ class AdminController extends Controller
         // Filter by Shift
         if ($request->filled('shift')) {
             $query->where('shift', $request->input('shift'));
+        }
+
+        // Filter by Activity (running, badminton, ...)
+        if (array_key_exists((string) $request->input('activity'), Member::ACTIVITIES)) {
+            $query->whereJsonContains('activities', $request->input('activity'));
         }
 
         // Filter by Status
@@ -139,7 +145,9 @@ class AdminController extends Controller
             'fitness_experience' => 'nullable|string|max:255',
             'has_medical_issue' => 'nullable|boolean',
             'medical_issue_details' => 'nullable|string',
-            'shift' => 'required|in:morning,ladies,evening',
+            'shift' => 'required|in:morning,ladies,evening,night',
+            'activities' => 'nullable|array',
+            'activities.*' => 'in:running,morning_exercise,badminton,entertainment',
             'membership_fee' => 'nullable|numeric|min:0',
             'paid_amount' => 'nullable|numeric|min:0',
             'paid_amount_words' => 'nullable|string|max:255',
@@ -171,6 +179,7 @@ class AdminController extends Controller
             $validated['approved_by'] = $validated['approved_by'] ?? auth()->user()->name;
         }
 
+        $validated['activities'] = array_values($request->input('activities', []));
         $member->update($validated);
 
         // Sync linked User account status and optional password

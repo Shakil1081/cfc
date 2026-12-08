@@ -47,6 +47,7 @@ class AdminSettingController extends Controller
 
             // Shifts
             'shift_morning' => 'nullable|string|max:100',
+            'shift_night' => 'nullable|string|max:100',
             'shift_ladies' => 'nullable|string|max:100',
             'shift_evening' => 'nullable|string|max:100',
 
@@ -95,6 +96,7 @@ class AdminSettingController extends Controller
             'facebook_url' => 'contact',
             'whatsapp_number' => 'contact',
             'shift_morning' => 'shifts',
+            'shift_night' => 'shifts',
             'shift_ladies' => 'shifts',
             'shift_evening' => 'shifts',
             'meta_title' => 'seo',

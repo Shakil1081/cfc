@@ -206,6 +206,13 @@
                     <input type="text" name="shift_evening" class="input-control" value="{{ old('shift_evening', setting('shift_evening', 'বিকাল ৫:০০ - ১০:০০')) }}">
                 </div>
             </div>
+
+            <div class="col-6">
+                <div class="input-group">
+                    <label class="input-label">রাত্রি শিফট সময়সূচী</label>
+                    <input type="text" name="shift_night" class="input-control" value="{{ old('shift_night', setting('shift_night', 'রাত ১০:০০ - ১২:০০')) }}">
+                </div>
+            </div>
         </div>
 
         <!-- SECTION 4: Registration & Participation Guidelines (/guidelines page) -->

@@ -252,6 +252,36 @@
                     </div>
                 </div>
 
+                <!-- Shift (tap to choose) -->
+                <div class="col-12">
+                    <div class="input-group">
+                        <label class="input-label">কোন শিফটে আসবেন? (Shift)</label>
+                        <div class="chip-group">
+                            @foreach(\App\Models\Member::SHIFTS as $sk => $sl)
+                                <label class="chip">
+                                    <input type="radio" name="shift" value="{{ $sk }}" {{ old('shift', 'morning') == $sk ? 'checked' : '' }}>
+                                    <span>{{ $sl }}</span>
+                                </label>
+                            @endforeach
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Activities (tick any) -->
+                <div class="col-12">
+                    <div class="input-group">
+                        <label class="input-label">কোন কার্যক্রমে অংশ নেবেন? (একাধিক বাছাই করা যাবে)</label>
+                        <div class="chip-group">
+                            @foreach(\App\Models\Member::ACTIVITIES as $ak => $al)
+                                <label class="chip">
+                                    <input type="checkbox" name="activities[]" value="{{ $ak }}" {{ in_array($ak, old('activities', [])) ? 'checked' : '' }}>
+                                    <span>{{ $al }}</span>
+                                </label>
+                            @endforeach
+                        </div>
+                    </div>
+                </div>
+
                 <!-- Blood group (tap to choose) -->
                 <div class="col-12">
                     <div class="input-group">
