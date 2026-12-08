@@ -41,6 +41,7 @@ class AdminSmsController extends Controller
     public function saveSettings(Request $request)
     {
         $this->authorizeAdmin();
+        abort_unless(auth()->user()->isSuperAdmin(), 403, 'শুধুমাত্র সুপার অ্যাডমিন এসএমএস পাঠাতে পারেন।');
 
         $validated = $request->validate([
             'sms_provider' => 'nullable|string|max:50',
@@ -76,6 +77,7 @@ class AdminSmsController extends Controller
     public function test(Request $request, SmsService $sms)
     {
         $this->authorizeAdmin();
+        abort_unless(auth()->user()->isSuperAdmin(), 403, 'শুধুমাত্র সুপার অ্যাডমিন এসএমএস পাঠাতে পারেন।');
         $request->merge(['test_number' => SmsService::localNumber($request->input('test_number'))]);
         $request->validate(['test_number' => ['required', 'regex:/^01[3-9]\d{8}$/']], [
             'test_number.regex' => 'সঠিক মোবাইল নম্বর দিন।',
@@ -100,6 +102,7 @@ class AdminSmsController extends Controller
     public function count(Request $request)
     {
         $this->authorizeAdmin();
+        abort_unless(auth()->user()->isSuperAdmin(), 403, 'শুধুমাত্র সুপার অ্যাডমিন এসএমএস পাঠাতে পারেন।');
         [$numbers] = $this->recipients($request);
 
         return response()->json(['count' => count($numbers)]);
@@ -108,6 +111,7 @@ class AdminSmsController extends Controller
     public function send(Request $request, SmsService $sms)
     {
         $this->authorizeAdmin();
+        abort_unless(auth()->user()->isSuperAdmin(), 403, 'শুধুমাত্র সুপার অ্যাডমিন এসএমএস পাঠাতে পারেন।');
         $request->validate([
             'target' => 'required|in:all,verified,pending,shift,gender,blood_group,tshirt_size,event_donors,custom',
             'message' => 'required|string|max:1000',
@@ -223,6 +227,7 @@ class AdminSmsController extends Controller
     public function saveWelcome(Request $request)
     {
         $this->authorizeAdmin();
+        abort_unless(auth()->user()->isSuperAdmin(), 403, 'শুধুমাত্র সুপার অ্যাডমিন এসএমএস পাঠাতে পারেন।');
         $v = $request->validate([
             'sms_welcome_text' => 'required|string|max:300',
         ], ['sms_welcome_text.required' => 'মেসেজ লিখুন।']);

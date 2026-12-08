@@ -32,6 +32,11 @@
     </div>
 @endif
 
+@if(!auth()->user()->isSuperAdmin())
+    <div class="alert" style="background: #fff7ed; border: 1px solid #fdba74; color: #9a3412; margin-bottom: 20px;">
+        🔒 এসএমএস পাঠানো ও গেটওয়ে সেটিংস শুধুমাত্র সুপার অ্যাডমিন করতে পারেন। আপনি নিচে পাঠানো এসএমএসের ইতিহাস দেখতে পারবেন।
+    </div>
+@else
 <!-- ========== 1. SEND GROUP SMS ========== -->
 <div class="form-card" style="margin-top: 0; margin-bottom: 24px;">
     <h3 style="margin-bottom: 14px; color: var(--primary-dark);">১. গ্রুপ এসএমএস পাঠান</h3>
@@ -217,6 +222,7 @@
         <span class="sms-hint">সেটিংস সংরক্ষণের পর নিজের নম্বরে টেস্ট করুন।</span>
     </form>
 </details>
+@endif
 
 <!-- ========== 3. HISTORY ========== -->
 <div class="form-card" style="margin-top: 0; padding: 0; overflow: hidden;">
@@ -257,6 +263,7 @@
 <script>
 (function () {
     const form = document.getElementById('smsSendForm');
+    if (!form) return; // not a super admin: no send form on the page
     const countEl = document.getElementById('recipientCount');
     const msg = document.getElementById('smsMessage');
 
