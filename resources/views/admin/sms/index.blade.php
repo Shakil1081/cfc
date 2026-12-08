@@ -107,7 +107,7 @@
         </div>
 
         <label class="sms-label">মেসেজ</label>
-        <textarea name="message" id="smsMessage" rows="4" class="input-control" maxlength="1000" placeholder="যেমন: প্রিয় সদস্য, আগামী শুক্রবার সকাল ৭টায় ক্লাবের বার্ষিক দৌড় প্রতিযোগিতা। - CF Club" required>{{ old('message', request('target') === 'birthday_today' ? 'প্রিয় {নাম}, আপনার জন্মদিনে চন্দ্রিমা ফিটনেস ক্লাবের পক্ষ থেকে আন্তরিক শুভকামনা। আল্লাহ আপনাকে সুস্থ ও ভালো রাখুন।' : '') }}</textarea>
+        <textarea name="message" id="smsMessage" rows="4" class="input-control" maxlength="1000" placeholder="যেমন: প্রিয় সদস্য, আগামী শুক্রবার সকাল ৭টায় ক্লাবের বার্ষিক দৌড় প্রতিযোগিতা। - CF Club" required>{{ old('message', request('target') === 'birthday_today' ? 'আসসালামু আলাইকুম {নাম}, আল্লাহ তাআলা আপনাকে সুস্থতা, নেক হায়াত ও বরকতময় জীবন দান করুন। - চন্দ্রিমা ফিটনেস ক্লাব পরিবার' : '') }}</textarea>
         <div class="sms-hint" style="margin-top: 6px; display: flex; gap: 6px; flex-wrap: wrap; align-items: center;">
             প্রত্যেকের নিজের তথ্য বসাতে চাপ দিন:
             @foreach(['{নাম}', '{ফর্ম আইডি}', '{মেম্বার আইডি}'] as $ph)

@@ -14,21 +14,22 @@
                 🎂 আজকের জন্মদিন ({{ $birthdaysToday->count() }})
             </a>
             @php
-                $bdText = "🎂 শুভ জন্মদিন! 🎉
+                $bdText = "আসসালামু আলাইকুম 🤲
 
 " . $birthdaysToday->map(fn ($b) => '*' . ($b->name_bn ?: $b->name_en) . '*')->implode("
 ")
                     . "
 
-" . setting('site_name_bn', 'চন্দ্রিমা ফিটনেস ক্লাব') . " পরিবারের পক্ষ থেকে জন্মদিনের আন্তরিক শুভেচ্ছা। সুস্থ থাকুন, আনন্দে থাকুন 💚";
+আল্লাহ তাআলা আপনাকে সুস্থতা, নেক হায়াত ও বরকতময় জীবন দান করুন।
+— " . setting('site_name_bn', 'চন্দ্রিমা ফিটনেস ক্লাব') . " পরিবার 💚";
             @endphp
             @if(auth()->user()->isSuperAdmin())
                 <a href="{{ route('admin.sms.index', ['target' => 'birthday_today']) }}" class="btn btn-sm" style="background: #7c3aed; color: #fff; font-weight: 700;" title="আজ যাদের জন্মদিন তাদের এসএমএস পাঠান (নিজে দেখে পাঠাবেন)">
                     📱 জন্মদিনের এসএমএস
                 </a>
             @endif
-            <a href="https://wa.me/?text={{ rawurlencode($bdText) }}" target="_blank" rel="noopener" class="btn btn-sm" style="background: #25D366; color: #fff; font-weight: 700;" title="জন্মদিনের শুভেচ্ছা WhatsApp গ্রুপে পাঠান">
-                🎉 শুভেচ্ছা — WhatsApp
+            <a href="https://wa.me/?text={{ rawurlencode($bdText) }}" target="_blank" rel="noopener" class="btn btn-sm" style="background: #25D366; color: #fff; font-weight: 700;" title="দোয়া WhatsApp গ্রুপে পাঠান">
+                🤲 দোয়া — WhatsApp
             </a>
         @endif
         @if($approvedToday->isNotEmpty())
