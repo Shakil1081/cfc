@@ -139,7 +139,7 @@
                     <h3>3. ডিফল্ট ডাটা ও অ্যাডমিন সিড</h3>
                     <p>সুপার অ্যাডমিন অ্যাকাউন্ট ও প্রাথমিক কমিটি/নমুনা ডাটা লোড করুন।</p>
                 </div>
-                <form method="POST" action="{{ route('cpanel.seed', ['key' => $key]) }}" onsubmit="return confirm('ডিফল্ট অ্যাডমিন ও ডাটাবেজ সিডার চালাতে চান?')">
+                <form method="POST" action="{{ route('cpanel.seed', ['key' => $key]) }}" onsubmit="return confirm('রোল ও প্রাথমিক তথ্য সেট করতে চান? (বিদ্যমান অ্যাকাউন্ট ও পাসওয়ার্ড পরিবর্তন হবে না)')">
                     @csrf
                     <button type="submit" class="btn btn-warning">🌱 ডাটাবেজ সিড চালান</button>
                 </form>

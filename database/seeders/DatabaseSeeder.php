@@ -64,36 +64,29 @@ class DatabaseSeeder extends Seeder
             'issue-id-cards',
         ]);
 
-        // 4. Create Super Admin User (Shakil Hossain)
-        $superAdmin = User::updateOrCreate(
-            ['email' => 'shakilaust1@gmail.com'],
-            [
+        // 4. Super admin: created only if missing, never overwritten (safe to re-run on the live site).
+        //    Password comes from SEED_SUPERADMIN_PASSWORD in .env, otherwise a random one is printed once.
+        $superAdmin = User::where('email', 'shakilaust1@gmail.com')->first();
+        if (!$superAdmin) {
+            $password = env('SEED_SUPERADMIN_PASSWORD') ?: \Illuminate\Support\Str::password(14, symbols: false);
+            $superAdmin = User::create([
                 'name' => 'Shakil Hossain (Super Admin)',
+                'email' => 'shakilaust1@gmail.com',
                 'role' => 'super_admin',
-                'phone' => '01711002233',
                 'is_active' => true,
-                'password' => Hash::make('12121990'),
+                'password' => Hash::make($password),
                 'email_verified_at' => now(),
-            ]
-        );
+            ]);
+            if (!env('SEED_SUPERADMIN_PASSWORD') && $this->command) {
+                $this->command->warn('Super admin created. Temporary password: ' . $password . '  (change it after first login)');
+            }
+        }
         $superAdmin->syncRoles(['super_admin']);
 
-        // 5. Create General Admin User (CF Club Admin)
-        $adminUser = User::updateOrCreate(
-            ['email' => 'admin@cfclub.org'],
-            [
-                'name' => 'CF Club Admin',
-                'role' => 'admin',
-                'phone' => '01800000000',
-                'is_active' => true,
-                'password' => Hash::make('password123'),
-                'email_verified_at' => now(),
-            ]
-        );
-        $adminUser->syncRoles(['admin']);
+        // (No default "admin@cfclub.org / password123" account any more: create admins from Admin → Users.)
 
         // 6. Create Base Official Committee Structure (Empty, ready for real members)
-        Committee::updateOrCreate(
+        Committee::firstOrCreate(
             ['name_en' => 'Executive Committee 2026-2027'],
             [
                 'name_bn' => 'ক্লাব কার্যনির্বাহী পরিষদ ২০২৬-২০২৭',
@@ -106,7 +99,7 @@ class DatabaseSeeder extends Seeder
             ]
         );
 
-        Committee::updateOrCreate(
+        Committee::firstOrCreate(
             ['name_en' => 'Fitness & Ground Management Sub-Committee 2026'],
             [
                 'name_bn' => 'ফিটনেস ও মাঠ পরিচালনা উপ-কমিটি ২০২৬',
