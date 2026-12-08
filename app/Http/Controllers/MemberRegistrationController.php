@@ -56,6 +56,25 @@ class MemberRegistrationController extends Controller
             return back()->withInput()->withErrors(['captcha' => 'আবেদন জমা দেওয়া যায়নি। অনুগ্রহ করে আবার চেষ্টা করুন।']);
         }
 
+        // Keep the photo across errors: browsers can't refill a file box, so a valid upload is saved
+        // to a temporary folder and its path sent back with the form (photo_temp).
+        $keptPhoto = null;
+        $tmpPattern = '#^members/tmp/[A-Za-z0-9]{20,60}\.(jpe?g|png|webp)$#';
+        if ($request->hasFile('photo') && $request->file('photo')->isValid()
+            && str_starts_with((string) $request->file('photo')->getMimeType(), 'image/')
+            && $request->file('photo')->getSize() <= 10 * 1024 * 1024) {
+            try {
+                $keptPhoto = \App\Services\ImageCompressor::store($request->file('photo'), 'members/tmp');
+            } catch (\Throwable $e) {
+                $keptPhoto = null;
+            }
+        } elseif (preg_match($tmpPattern, (string) $request->input('photo_temp'))
+            && Storage::disk('public')->exists($request->input('photo_temp'))) {
+            $keptPhoto = $request->input('photo_temp');
+        }
+        $request->merge(['photo_temp' => $keptPhoto]);
+        $this->cleanOldTempPhotos();
+
         // Normalise phone: digits only, drop +88 / 88 country code
         $phoneDigits = preg_replace('/\D+/', '', (string) $request->input('phone'));
         if (str_starts_with($phoneDigits, '880')) {
@@ -140,7 +159,7 @@ class MemberRegistrationController extends Controller
             'activities.*' => 'in:running,morning_exercise,badminton,entertainment',
 
             // Photo & Consent
-            'photo' => 'required|image|mimes:jpeg,png,jpg,webp|max:10240',
+            'photo' => 'required_without:photo_temp|nullable|image|mimes:jpeg,png,jpg,webp|max:10240',
             'terms_accepted' => 'required|accepted', // one checkbox covers guidelines + club rules
         ], [
             'phone.regex' => 'সঠিক ১১ ডিজিটের মোবাইল নম্বর দিন (যেমন: 01712345678)।',
@@ -194,7 +213,11 @@ class MemberRegistrationController extends Controller
 
         // Process Photo Upload
         $photoPath = null;
-        if ($request->hasFile('photo')) {
+        if ($keptPhoto && Storage::disk('public')->exists($keptPhoto)) {
+            // Move the kept (already compressed) photo from the temporary folder
+            $photoPath = 'members/photos/' . basename($keptPhoto);
+            Storage::disk('public')->move($keptPhoto, $photoPath);
+        } elseif ($request->hasFile('photo')) {
             $photoPath = \App\Services\ImageCompressor::store($request->file('photo'), 'members/photos');
             @chmod(storage_path('app/public/' . $photoPath), 0644);
             @chmod(storage_path('app/public/members/photos'), 0755);
@@ -394,5 +417,20 @@ class MemberRegistrationController extends Controller
         }
 
         return view('public.id_card', compact('member'));
+    }
+
+    /** Delete temporary registration photos older than a day (forms that were never completed). */
+    protected function cleanOldTempPhotos(): void
+    {
+        try {
+            $disk = Storage::disk('public');
+            foreach ($disk->files('members/tmp') as $f) {
+                if ($disk->lastModified($f) < now()->subDay()->getTimestamp()) {
+                    $disk->delete($f);
+                }
+            }
+        } catch (\Throwable $e) {
+            // never block a registration because of cleanup
+        }
     }
 }

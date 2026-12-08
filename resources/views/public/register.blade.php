@@ -108,10 +108,10 @@
                         <label class="input-label">পাসপোর্ট সাইজের ছবি (Photo) <span class="required">*</span></label>
                         <div class="photo-uploader-wrap">
                             <div class="photo-preview-box" id="previewContainer" role="button" tabindex="0" title="সেলফি তুলুন" onclick="openSelfie()" style="cursor: pointer;">
-                                <span id="previewPlaceholder">
+                                <span id="previewPlaceholder" @if(old('photo_temp')) style="display: none;" @endif>
                                     <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#64748b" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
                                 </span>
-                                <img id="imagePreview" style="display: none;" alt="Preview">
+                                <img id="imagePreview" alt="Preview" @if(old('photo_temp')) src="{{ storage_asset(old('photo_temp')) }}" @else style="display: none;" @endif>
                             </div>
                             <div style="flex: 1;">
                                 <div style="display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 6px;">
@@ -119,6 +119,8 @@
                                     <button type="button" class="btn btn-outline btn-sm" onclick="document.getElementById('photoInput').click()">🖼 গ্যালারি থেকে</button>
                                 </div>
                                 <!-- Real upload field (hidden; filled by the buttons above) -->
+                                <!-- Photo kept by the server after a form error (so it isn't lost) -->
+                                <input type="hidden" name="photo_temp" id="photoTemp" value="{{ old('photo_temp') }}">
                                 <input type="file" name="photo" id="photoInput" accept="image/*" onchange="previewMobilePhoto(this)" style="display: none;">
                                 <!-- Fallback for phones without live camera access: opens the front camera app -->
                                 <input type="file" id="selfieFallback" accept="image/*" capture="user" style="display: none;" onchange="useFileForPhoto(this.files[0])">
@@ -677,6 +679,7 @@ document.querySelectorAll('input[type="tel"]').forEach(function (el) {
     if (!input || !input.form) return;
     input.form.addEventListener('submit', function (e) {
         if (input.files && input.files.length) return;
+        if (document.getElementById('photoTemp').value) return; // photo kept from the previous attempt
         e.preventDefault(); e.stopImmediatePropagation();
         const msg = document.getElementById('photoRequiredMsg');
         msg.style.display = 'block';
