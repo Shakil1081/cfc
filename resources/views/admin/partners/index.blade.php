@@ -104,10 +104,12 @@
                         <td style="text-align: right; white-space: nowrap;">
                             <a href="{{ route('admin.partners.index', ['edit' => $p->id]) }}#partnerForm" class="btn btn-sm btn-outline" style="font-size: 12px;">সম্পাদনা</a>
                             @if($canDelete)
+                                @if(auth()->user()->isSuperAdmin())
                                 <form action="{{ route('admin.partners.destroy', $p->id) }}" method="POST" style="display: inline;" onsubmit="return confirm('মুছে ফেলতে চান?')">
                                     @csrf @method('DELETE')
                                     <button type="submit" class="btn btn-sm btn-outline" style="color: #b91c1c; font-size: 12px;">মুছুন</button>
                                 </form>
+                                @endif
                             @endif
                         </td>
                     </tr>

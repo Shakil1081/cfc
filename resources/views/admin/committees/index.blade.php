@@ -64,11 +64,13 @@
                                 </a>
                                 @php($editData = ['url' => route('admin.committees.update', $c->id), 'name_bn' => $c->name_bn, 'name_en' => $c->name_en, 'committee_type' => $c->committee_type, 'session_year' => $c->session_year, 'term_start' => optional($c->term_start)->format('Y-m-d'), 'term_end' => optional($c->term_end)->format('Y-m-d'), 'description' => $c->description, 'is_active' => (bool) $c->is_active])
                                 <button type="button" class="btn btn-sm btn-secondary" title="সম্পাদনা" data-committee="{{ json_encode($editData) }}" onclick="editCommittee(JSON.parse(this.dataset.committee))">✏️ এডিট</button>
+                                @if(auth()->user()->isSuperAdmin())
                                 <form action="{{ route('admin.committees.destroy', $c->id) }}" method="POST" style="display: inline;" onsubmit="return confirm('আপনি কি নিশ্চিত যে এই কমিটিটি মুছে ফেলতে চান?')">
                                     @csrf
                                     @method('DELETE')
                                     <button type="submit" class="btn btn-sm btn-secondary" style="color: #dc2626; border-color: #fca5a5;">🗑️</button>
                                 </form>
+                                @endif
                             </td>
                         </tr>
                     @empty

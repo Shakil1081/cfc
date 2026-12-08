@@ -58,11 +58,13 @@
                                     </button>
                                     
                                     @if(auth()->user()->isSuperAdmin() && $u->id !== auth()->id() && $u->role !== 'super_admin')
+                                        @if(auth()->user()->isSuperAdmin())
                                         <form action="{{ route('admin.users.destroy', $u->id) }}" method="POST" style="display: inline;" onsubmit="return confirm('আপনি কি নিশ্চিত যে এই অ্যাকাউন্টটি মুছে ফেলতে চান?')">
                                             @csrf
                                             @method('DELETE')
                                             <button type="submit" class="btn btn-sm btn-secondary" style="color: #dc2626; border-color: #fca5a5;" title="মুছুন">🗑️</button>
                                         </form>
+                                        @endif
                                     @endif
                                 @endif
                             </td>

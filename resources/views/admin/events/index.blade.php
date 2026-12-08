@@ -107,11 +107,13 @@
                             <a href="{{ route('admin.events.edit', $ev->id) }}" class="btn btn-sm btn-secondary" title="সম্পাদনা">
                                 এডিট
                             </a>
+                            @if(auth()->user()->isSuperAdmin())
                             <form action="{{ route('admin.events.destroy', $ev->id) }}" method="POST" style="display: inline;" onsubmit="return confirm('আপনি কি নিশ্চিত যে এই ইভেন্টটি মুছে ফেলতে চান?')">
                                 @csrf
                                 @method('DELETE')
                                 <button type="submit" class="btn btn-sm btn-outline" style="border-color: #f87171; color: #dc2626;">মুছুন</button>
                             </form>
+                            @endif
                         </td>
                     </tr>
                 @empty

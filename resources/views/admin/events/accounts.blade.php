@@ -151,10 +151,12 @@
                         <td style="font-size: 12px;">{{ $e->added_by }}</td>
                         <td style="text-align: right;">
                             @if($canDelete)
+                                @if(auth()->user()->isSuperAdmin())
                                 <form action="{{ route('admin.events.expenses.destroy', $e->id) }}" method="POST" onsubmit="return confirm('এই খরচটি মুছে ফেলতে চান?')">
                                     @csrf @method('DELETE')
                                     <button type="submit" class="btn btn-sm btn-outline" style="color: #b91c1c; font-size: 12px;">মুছুন</button>
                                 </form>
+                                @endif
                             @endif
                         </td>
                     </tr>

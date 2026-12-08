@@ -92,9 +92,9 @@ Route::middleware(['auth', 'role:super_admin|admin|verifier'])->prefix('admin')-
     Route::post('/committees', [AdminCommitteeController::class, 'store'])->middleware('role:super_admin|admin')->name('committees.store');
     Route::get('/committees/{id}', [AdminCommitteeController::class, 'show'])->name('committees.show');
     Route::put('/committees/{id}', [AdminCommitteeController::class, 'update'])->middleware('role:super_admin|admin')->name('committees.update');
-    Route::delete('/committees/{id}', [AdminCommitteeController::class, 'destroy'])->middleware('role:super_admin|admin')->name('committees.destroy');
+    Route::delete('/committees/{id}', [AdminCommitteeController::class, 'destroy'])->middleware('role:super_admin')->name('committees.destroy');
     Route::post('/committees/{id}/members', [AdminCommitteeController::class, 'addMember'])->middleware('role:super_admin|admin')->name('committees.members.add');
-    Route::delete('/committees/{id}/members/{member_id}', [AdminCommitteeController::class, 'removeMember'])->middleware('role:super_admin|admin')->name('committees.members.remove');
+    Route::delete('/committees/{id}/members/{member_id}', [AdminCommitteeController::class, 'removeMember'])->middleware('role:super_admin')->name('committees.members.remove');
     Route::get('/committee-applications', [AdminCommitteeController::class, 'applications'])->name('committee.applications');
     Route::post('/committee-applications/{id}/approve', [AdminCommitteeController::class, 'approveApplication'])->middleware('role:super_admin|admin')->name('committee.applications.approve');
 
@@ -104,32 +104,32 @@ Route::middleware(['auth', 'role:super_admin|admin|verifier'])->prefix('admin')-
     Route::post('/events', [AdminEventController::class, 'store'])->middleware('role:super_admin|admin')->name('events.store');
     Route::get('/events/{id}/edit', [AdminEventController::class, 'edit'])->middleware('role:super_admin|admin')->name('events.edit');
     Route::put('/events/{id}', [AdminEventController::class, 'update'])->middleware('role:super_admin|admin')->name('events.update');
-    Route::delete('/events/{id}', [AdminEventController::class, 'destroy'])->middleware('role:super_admin|admin')->name('events.destroy');
+    Route::delete('/events/{id}', [AdminEventController::class, 'destroy'])->middleware('role:super_admin')->name('events.destroy');
     Route::get('/events/{id}/donations', [AdminEventController::class, 'donations'])->middleware('role:super_admin|admin')->name('events.donations');
     Route::get('/events/{id}/donations/export', [AdminEventController::class, 'exportDonations'])->middleware('role:super_admin|admin')->name('events.donations.export');
     Route::post('/events/{id}/donations/cash', [AdminEventController::class, 'storeCashDonation'])->middleware('role:super_admin|admin')->name('events.donations.cash');
     Route::get('/events/{id}/accounts', [AdminEventController::class, 'accounts'])->middleware('role:super_admin|admin')->name('events.accounts');
     Route::get('/events/{id}/accounts/export', [AdminEventController::class, 'exportAccounts'])->middleware('role:super_admin|admin')->name('events.accounts.export');
     Route::post('/events/{id}/expenses', [AdminEventController::class, 'storeExpense'])->middleware('role:super_admin|admin')->name('events.expenses.store');
-    Route::delete('/expenses/{expenseId}', [AdminEventController::class, 'destroyExpense'])->middleware('role:super_admin|admin')->name('events.expenses.destroy');
+    Route::delete('/expenses/{expenseId}', [AdminEventController::class, 'destroyExpense'])->middleware('role:super_admin')->name('events.expenses.destroy');
     Route::get('/events/{id}/sponsors', [AdminEventController::class, 'sponsors'])->middleware('role:super_admin|admin')->name('events.sponsors');
     Route::post('/events/{id}/sponsors', [AdminEventController::class, 'storeSponsor'])->middleware('role:super_admin|admin')->name('events.sponsors.store');
     Route::put('/sponsors/{sponsorId}', [AdminEventController::class, 'updateSponsor'])->middleware('role:super_admin|admin')->name('events.sponsors.update');
-    Route::delete('/sponsors/{sponsorId}', [AdminEventController::class, 'destroySponsor'])->middleware('role:super_admin|admin')->name('events.sponsors.destroy');
+    Route::delete('/sponsors/{sponsorId}', [AdminEventController::class, 'destroySponsor'])->middleware('role:super_admin')->name('events.sponsors.destroy');
     Route::post('/donations/{id}/status', [AdminEventController::class, 'updateDonationStatus'])->middleware('role:super_admin|admin')->name('donations.status');
 
     // Complaint & Feedback Management
     Route::get('/complaints', [AdminComplaintController::class, 'index'])->name('complaints.index');
     Route::get('/complaints/{id}', [AdminComplaintController::class, 'show'])->name('complaints.show');
     Route::post('/complaints/{id}/status', [AdminComplaintController::class, 'updateStatus'])->name('complaints.status');
-    Route::delete('/complaints/{id}', [AdminComplaintController::class, 'destroy'])->middleware('role:super_admin|admin')->name('complaints.destroy');
+    Route::delete('/complaints/{id}', [AdminComplaintController::class, 'destroy'])->middleware('role:super_admin')->name('complaints.destroy');
 
     // Site Settings & SEO Configuration
     // Member discounts / partner businesses
     Route::get('/partners', [\App\Http\Controllers\PartnerController::class, 'adminIndex'])->middleware('role:super_admin|admin')->name('partners.index');
     Route::post('/partners', [\App\Http\Controllers\PartnerController::class, 'store'])->middleware('role:super_admin|admin')->name('partners.store');
     Route::put('/partners/{id}', [\App\Http\Controllers\PartnerController::class, 'update'])->middleware('role:super_admin|admin')->name('partners.update');
-    Route::delete('/partners/{id}', [\App\Http\Controllers\PartnerController::class, 'destroy'])->middleware('role:super_admin|admin')->name('partners.destroy');
+    Route::delete('/partners/{id}', [\App\Http\Controllers\PartnerController::class, 'destroy'])->middleware('role:super_admin')->name('partners.destroy');
 
     // SMS Gateway & Group SMS
     Route::get('/sms', [\App\Http\Controllers\AdminSmsController::class, 'index'])->name('sms.index');
@@ -146,7 +146,7 @@ Route::middleware(['auth', 'role:super_admin|admin|verifier'])->prefix('admin')-
     Route::get('/users', [AdminController::class, 'users'])->name('users.index');
     Route::post('/users', [AdminController::class, 'storeUser'])->name('users.store');
     Route::put('/users/{id}', [AdminController::class, 'updateUser'])->name('users.update');
-    Route::delete('/users/{id}', [AdminController::class, 'destroyUser'])->name('users.destroy');
+    Route::delete('/users/{id}', [AdminController::class, 'destroyUser'])->middleware('role:super_admin')->name('users.destroy');
 
     // Export
     Route::get('/export/csv', [AdminController::class, 'exportCsv'])->middleware('role:super_admin|admin')->name('export.csv');

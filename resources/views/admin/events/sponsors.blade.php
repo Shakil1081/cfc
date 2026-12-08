@@ -165,10 +165,12 @@
                         <td style="text-align: right; white-space: nowrap;">
                             <a href="{{ route('admin.events.sponsors', [$event->id, 'edit' => $sp->id]) }}#sponsorForm" class="btn btn-sm btn-outline" style="font-size: 12px;">সম্পাদনা</a>
                             @if($canDelete)
+                                @if(auth()->user()->isSuperAdmin())
                                 <form action="{{ route('admin.events.sponsors.destroy', $sp->id) }}" method="POST" style="display: inline;" onsubmit="return confirm('এই স্পন্সর মুছে ফেলতে চান?')">
                                     @csrf @method('DELETE')
                                     <button type="submit" class="btn btn-sm btn-outline" style="color: #b91c1c; font-size: 12px;">মুছুন</button>
                                 </form>
+                                @endif
                             @endif
                         </td>
                     </tr>

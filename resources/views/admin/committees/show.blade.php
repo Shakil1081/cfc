@@ -70,11 +70,13 @@
                             </td>
                             <td style="font-size: 13px;">{{ $cm->member ? $cm->member->phone : '-' }}</td>
                             <td style="text-align: right; white-space: nowrap;">
+                                @if(auth()->user()->isSuperAdmin())
                                 <form action="{{ route('admin.committees.members.remove', [$committee->id, $cm->member_id]) }}" method="POST" style="display: inline;" onsubmit="return confirm('আপনি কি এই সদস্যকে কমিটি থেকে বাদ দিতে চান?')">
                                     @csrf
                                     @method('DELETE')
                                     <button type="submit" class="btn btn-sm btn-secondary" style="color: #dc2626; border-color: #fca5a5;" title="কমিটি থেকে অপসারণ">🗑️ বাদ দিন</button>
                                 </form>
+                                @endif
                             </td>
                         </tr>
                     @empty

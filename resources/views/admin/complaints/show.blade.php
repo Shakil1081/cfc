@@ -9,6 +9,7 @@
         <h1 style="font-size: 24px; color: var(--text-dark); margin-top: 4px;">অভিযোগ ও পরামর্শ পর্যালোচনা</h1>
     </div>
 
+    @if(auth()->user()->isSuperAdmin())
     <form action="{{ route('admin.complaints.destroy', $complaint->id) }}" method="POST" onsubmit="return confirm('আপনি কি নিশ্চিত যে এই অভিযোগ রেকর্ডটি মুছে ফেলতে চান?')">
         @csrf
         @method('DELETE')
@@ -16,6 +17,7 @@
             রেকর্ড মুছুন
         </button>
     </form>
+    @endif
 </div>
 
 <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 24px;">
