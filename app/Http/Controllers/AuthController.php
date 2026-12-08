@@ -27,8 +27,8 @@ class AuthController extends Controller
     {
         if (Auth::check()) {
             $user = Auth::user();
-            if ($user->isAdmin() || $user->isSuperAdmin() || $user->hasRole('verifier')) {
-                return redirect()->route('admin.dashboard');
+            if ($user->isStaff()) {
+                return redirect()->route($user->isOnlyEventManager() ? 'admin.events.index' : 'admin.dashboard');
             }
             return redirect()->route('member.dashboard');
         }
@@ -89,7 +89,7 @@ class AuthController extends Controller
         $user = $this->findLoginUser($loginInput, $password, true);
 
         if ($user && $this->attemptLogin($user, $password, $request->filled('remember'))) {
-            if (!$user->isAdmin() && !$user->isSuperAdmin() && !$user->hasRole('verifier')) {
+            if (!$user->isStaff()) {
                 Auth::logout();
                 return back()->withErrors([
                     'login' => 'এই পোর্টালে প্রবেশের জন্য আপনার প্রশাসনিক পারমিশন নেই। সাধারণ সদস্যদের জন্য মূল লগইন পেজ ব্যবহার করুন।',
@@ -97,7 +97,7 @@ class AuthController extends Controller
             }
 
             $request->session()->regenerate();
-            return redirect()->route('admin.dashboard')
+            return redirect()->route($user->isOnlyEventManager() ? 'admin.events.index' : 'admin.dashboard')
                 ->with('success', 'স্বাগতম, ' . $user->name . '! অ্যাডমিন প্যানেলে সফলভাবে প্রবেশ করেছেন।');
         }
 
@@ -111,8 +111,8 @@ class AuthController extends Controller
      */
     protected function redirectAuthenticatedUser($user)
     {
-        if ($user->isAdmin() || $user->isSuperAdmin() || $user->hasRole('verifier')) {
-            return redirect()->intended(route('admin.dashboard'));
+        if ($user->isStaff()) {
+            return redirect()->intended(route($user->isOnlyEventManager() ? 'admin.events.index' : 'admin.dashboard'));
         }
         return redirect()->intended(route('member.dashboard'));
     }

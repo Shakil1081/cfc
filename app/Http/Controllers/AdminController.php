@@ -391,7 +391,7 @@ class AdminController extends Controller
         $validated = $request->validate([
             'name' => 'required|string|max:255',
             'email' => 'required|email|unique:users,email',
-            'role' => 'required|in:super_admin,admin,verifier',
+            'role' => 'required|in:super_admin,admin,verifier,event_manager',
             'phone' => 'nullable|string|max:20',
             'password' => 'required|string|min:6',
         ]);
@@ -430,7 +430,7 @@ class AdminController extends Controller
         $validated = $request->validate([
             'name' => 'required|string|max:255',
             'email' => "required|email|unique:users,email,{$user->id}",
-            'role' => 'required|in:super_admin,admin,verifier,member',
+            'role' => 'required|in:super_admin,admin,verifier,event_manager,member',
             'phone' => 'nullable|string|max:20',
             'is_active' => 'nullable|boolean',
             'password' => 'nullable|string|min:6',

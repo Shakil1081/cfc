@@ -74,7 +74,7 @@ Route::prefix('admin')->name('admin.')->group(function () {
 });
 
 // Admin Panel Routes (Protected by auth and role)
-Route::middleware(['auth', 'role:super_admin|admin|verifier'])->prefix('admin')->name('admin.')->group(function () {
+Route::middleware(['auth', 'role:super_admin|admin|verifier|event_manager', 'event.scope'])->prefix('admin')->name('admin.')->group(function () {
     Route::get('/dashboard', [AdminController::class, 'dashboard'])->name('dashboard');
     Route::get('/', [AdminController::class, 'dashboard'])->name('index');
 
@@ -99,24 +99,24 @@ Route::middleware(['auth', 'role:super_admin|admin|verifier'])->prefix('admin')-
     Route::post('/committee-applications/{id}/approve', [AdminCommitteeController::class, 'approveApplication'])->middleware('role:super_admin|admin')->name('committee.applications.approve');
 
     // Event & Fund Collection Management
-    Route::get('/events', [AdminEventController::class, 'index'])->middleware('role:super_admin|admin')->name('events.index');
-    Route::get('/events/create', [AdminEventController::class, 'create'])->middleware('role:super_admin|admin')->name('events.create');
-    Route::post('/events', [AdminEventController::class, 'store'])->middleware('role:super_admin|admin')->name('events.store');
-    Route::get('/events/{id}/edit', [AdminEventController::class, 'edit'])->middleware('role:super_admin|admin')->name('events.edit');
-    Route::put('/events/{id}', [AdminEventController::class, 'update'])->middleware('role:super_admin|admin')->name('events.update');
+    Route::get('/events', [AdminEventController::class, 'index'])->middleware('role:super_admin|admin|event_manager')->name('events.index');
+    Route::get('/events/create', [AdminEventController::class, 'create'])->middleware('role:super_admin|admin|event_manager')->name('events.create');
+    Route::post('/events', [AdminEventController::class, 'store'])->middleware('role:super_admin|admin|event_manager')->name('events.store');
+    Route::get('/events/{id}/edit', [AdminEventController::class, 'edit'])->middleware('role:super_admin|admin|event_manager')->name('events.edit');
+    Route::put('/events/{id}', [AdminEventController::class, 'update'])->middleware('role:super_admin|admin|event_manager')->name('events.update');
     Route::delete('/events/{id}', [AdminEventController::class, 'destroy'])->middleware('role:super_admin')->name('events.destroy');
-    Route::get('/events/{id}/donations', [AdminEventController::class, 'donations'])->middleware('role:super_admin|admin')->name('events.donations');
-    Route::get('/events/{id}/donations/export', [AdminEventController::class, 'exportDonations'])->middleware('role:super_admin|admin')->name('events.donations.export');
-    Route::post('/events/{id}/donations/cash', [AdminEventController::class, 'storeCashDonation'])->middleware('role:super_admin|admin')->name('events.donations.cash');
-    Route::get('/events/{id}/accounts', [AdminEventController::class, 'accounts'])->middleware('role:super_admin|admin')->name('events.accounts');
-    Route::get('/events/{id}/accounts/export', [AdminEventController::class, 'exportAccounts'])->middleware('role:super_admin|admin')->name('events.accounts.export');
-    Route::post('/events/{id}/expenses', [AdminEventController::class, 'storeExpense'])->middleware('role:super_admin|admin')->name('events.expenses.store');
+    Route::get('/events/{id}/donations', [AdminEventController::class, 'donations'])->middleware('role:super_admin|admin|event_manager')->name('events.donations');
+    Route::get('/events/{id}/donations/export', [AdminEventController::class, 'exportDonations'])->middleware('role:super_admin|admin|event_manager')->name('events.donations.export');
+    Route::post('/events/{id}/donations/cash', [AdminEventController::class, 'storeCashDonation'])->middleware('role:super_admin|admin|event_manager')->name('events.donations.cash');
+    Route::get('/events/{id}/accounts', [AdminEventController::class, 'accounts'])->middleware('role:super_admin|admin|event_manager')->name('events.accounts');
+    Route::get('/events/{id}/accounts/export', [AdminEventController::class, 'exportAccounts'])->middleware('role:super_admin|admin|event_manager')->name('events.accounts.export');
+    Route::post('/events/{id}/expenses', [AdminEventController::class, 'storeExpense'])->middleware('role:super_admin|admin|event_manager')->name('events.expenses.store');
     Route::delete('/expenses/{expenseId}', [AdminEventController::class, 'destroyExpense'])->middleware('role:super_admin')->name('events.expenses.destroy');
-    Route::get('/events/{id}/sponsors', [AdminEventController::class, 'sponsors'])->middleware('role:super_admin|admin')->name('events.sponsors');
-    Route::post('/events/{id}/sponsors', [AdminEventController::class, 'storeSponsor'])->middleware('role:super_admin|admin')->name('events.sponsors.store');
-    Route::put('/sponsors/{sponsorId}', [AdminEventController::class, 'updateSponsor'])->middleware('role:super_admin|admin')->name('events.sponsors.update');
+    Route::get('/events/{id}/sponsors', [AdminEventController::class, 'sponsors'])->middleware('role:super_admin|admin|event_manager')->name('events.sponsors');
+    Route::post('/events/{id}/sponsors', [AdminEventController::class, 'storeSponsor'])->middleware('role:super_admin|admin|event_manager')->name('events.sponsors.store');
+    Route::put('/sponsors/{sponsorId}', [AdminEventController::class, 'updateSponsor'])->middleware('role:super_admin|admin|event_manager')->name('events.sponsors.update');
     Route::delete('/sponsors/{sponsorId}', [AdminEventController::class, 'destroySponsor'])->middleware('role:super_admin')->name('events.sponsors.destroy');
-    Route::post('/donations/{id}/status', [AdminEventController::class, 'updateDonationStatus'])->middleware('role:super_admin|admin')->name('donations.status');
+    Route::post('/donations/{id}/status', [AdminEventController::class, 'updateDonationStatus'])->middleware('role:super_admin|admin|event_manager')->name('donations.status');
 
     // Complaint & Feedback Management
     Route::get('/complaints', [AdminComplaintController::class, 'index'])->name('complaints.index');

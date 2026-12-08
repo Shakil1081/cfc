@@ -68,6 +68,25 @@ class User extends Authenticatable
         return $this->role === 'super_admin' || $this->hasRole('super_admin');
     }
 
+    /** Event Manager: may only manage events (and their donations, expenses, sponsors). */
+    public function isEventManager(): bool
+    {
+        return $this->role === 'event_manager' || $this->hasRole('event_manager');
+    }
+
+    /** Anyone allowed into the admin panel (admin, super admin, verifier, event manager). */
+    public function isStaff(): bool
+    {
+        return $this->isAdmin() || $this->isSuperAdmin() || $this->role === 'verifier'
+            || $this->hasRole('verifier') || $this->isEventManager();
+    }
+
+    /** True for an event manager who has no wider admin role. */
+    public function isOnlyEventManager(): bool
+    {
+        return $this->isEventManager() && !$this->isAdmin() && !$this->isSuperAdmin();
+    }
+
     /**
      * Check if user is Admin or Super Admin.
      */
@@ -99,6 +118,13 @@ class User extends Authenticatable
         $roleName = $roleName ?? $this->role ?? 'member';
 
         return match ($roleName) {
+            'event_manager' => [
+                'label_bn' => 'ইভেন্ট ম্যানেজার',
+                'label_en' => 'Event Manager',
+                'class' => 'badge-warning',
+                'color' => '#b45309',
+                'bg' => '#fef3c7',
+            ],
             'super_admin' => [
                 'label_bn' => 'সুপার অ্যাডমিন',
                 'label_en' => 'Super Admin',

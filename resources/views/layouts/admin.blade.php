@@ -35,6 +35,8 @@
                 </div>
 
                 <ul class="admin-nav">
+                    @php($onlyEvents = auth()->user()->isOnlyEventManager())
+                    @unless($onlyEvents)
                     <li>
                         <a href="{{ route('admin.dashboard') }}" class="admin-nav-link {{ request()->routeIs('admin.dashboard') || request()->routeIs('admin.index') ? 'active' : '' }}">
                             ড্যাশবোর্ড
@@ -55,11 +57,13 @@
                             কমিটি আবেদনসমূহ
                         </a>
                     </li>
+                    @endunless
                     <li>
                         <a href="{{ route('admin.events.index') }}" class="admin-nav-link {{ request()->routeIs('admin.events.*') ? 'active' : '' }}">
                             ইভেন্ট ও তহবিল
                         </a>
                     </li>
+                    @unless($onlyEvents)
                     <li>
                         <a href="{{ route('admin.partners.index') }}" class="admin-nav-link {{ request()->routeIs('admin.partners.*') ? 'active' : '' }}">
                             সদস্য ছাড় / পার্টনার
@@ -103,6 +107,7 @@
                             মূল ওয়েবসাইট
                         </a>
                     </li>
+                @endunless
                 </ul>
             </div>
 

@@ -108,6 +108,7 @@
                 <select name="role" class="input-control" required>
                     <option value="admin">অ্যাডমিন (Admin - সদস্য যাচাই, ফি ও কার্ড প্রদান)</option>
                     <option value="verifier">যাচাইকারী / স্টাফ (Verifier - তথ্য যাচাই ও প্রিন্ট)</option>
+                    <option value="event_manager">ইভেন্ট ম্যানেজার (Event Manager - শুধু ইভেন্ট, অনুদান, খরচ ও স্পন্সর)</option>
                     <option value="super_admin">সুপার অ্যাডমিন (Super Admin - সম্পূর্ণ নিয়ন্ত্রণ)</option>
                     <option value="member">সাধারণ সদস্য (General Member)</option>
                 </select>
@@ -159,6 +160,7 @@
                     <option value="super_admin">সুপার অ্যাডমিন (Super Admin - সম্পূর্ণ নিয়ন্ত্রণ)</option>
                     <option value="admin">অ্যাডমিন (Admin - সদস্য যাচাই, ফি ও কার্ড প্রদান)</option>
                     <option value="verifier">যাচাইকারী / স্টাফ (Verifier - তথ্য যাচাই ও প্রিন্ট)</option>
+                    <option value="event_manager">ইভেন্ট ম্যানেজার (Event Manager - শুধু ইভেন্ট, অনুদান, খরচ ও স্পন্সর)</option>
                     <option value="member">সাধারণ সদস্য (General Member)</option>
                 </select>
             </div>
