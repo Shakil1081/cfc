@@ -97,7 +97,7 @@
                         </li>
                         <li>
                             <a href="{{ route('admin.logs.index') }}" class="admin-nav-link {{ request()->routeIs('admin.logs.*') ? 'active' : '' }}">
-                                এরর ও সিকিউরিটি লগ
+                                📋 সিস্টেম লগ (রেজিস্ট্রেশন, এরর, সিকিউরিটি)
                             </a>
                         </li>
                     @endif
