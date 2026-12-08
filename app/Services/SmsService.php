@@ -145,6 +145,7 @@ class SmsService
         return ['sent' => $sent, 'failed' => $failed, 'response' => $last];
     }
 
+    public const DEFAULT_BIRTHDAY = 'আসসালামু আলাইকুম {নাম}, আল্লাহ তাআলা আপনাকে সুস্থতা, নেক হায়াত ও বরকতময় জীবন দান করুন। - চন্দ্রিমা ফিটনেস ক্লাব পরিবার';
     public const DEFAULT_WELCOME = 'ধন্যবাদ! চন্দ্রিমা ফিটনেস ক্লাবে আপনার নিবন্ধন সম্পন্ন হয়েছে।';
 
     /**

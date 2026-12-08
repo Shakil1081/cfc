@@ -242,4 +242,21 @@ class AdminSmsController extends Controller
 
         return back()->with('success', 'নিবন্ধনের স্বয়ংক্রিয় এসএমএস সংরক্ষিত হয়েছে।');
     }
+
+    /** Automatic birthday dua SMS (sent by the scheduler once a day). */
+    public function saveBirthday(Request $request)
+    {
+        $this->authorizeAdmin();
+        abort_unless(auth()->user()->isSuperAdmin(), 403, 'শুধুমাত্র সুপার অ্যাডমিন এসএমএস পাঠাতে পারেন।');
+        $v = $request->validate([
+            'sms_birthday_text' => 'required|string|max:300',
+            'sms_birthday_time' => ['required', 'regex:/^([01]\d|2[0-3]):[0-5]\d$/'],
+        ], ['sms_birthday_text.required' => 'মেসেজ লিখুন।', 'sms_birthday_time.regex' => 'সঠিক সময় দিন।']);
+
+        Setting::set('sms_birthday_text', trim($v['sms_birthday_text']), 'sms');
+        Setting::set('sms_birthday_time', $v['sms_birthday_time'], 'sms');
+        Setting::set('sms_birthday_enabled', $request->has('sms_birthday_enabled') ? '1' : '0', 'sms');
+
+        return back()->with('success', 'জন্মদিনের স্বয়ংক্রিয় এসএমএস সংরক্ষিত হয়েছে।');
+    }
 }

@@ -150,6 +150,30 @@
     </form>
 </div>
 
+<!-- ========== AUTO BIRTHDAY SMS ========== -->
+<div class="form-card" style="margin-top: 0; margin-bottom: 24px;">
+    <h3 style="margin-bottom: 6px; color: #be185d;">🎂 জন্মদিনের স্বয়ংক্রিয় দোয়া এসএমএস</h3>
+    <p class="sms-hint" style="margin-bottom: 12px;">চালু থাকলে প্রতিদিন নির্দিষ্ট সময়ে, আজ যাদের জন্মদিন (অনুমোদিত সদস্য) তাদের প্রত্যেকের মোবাইলে নিজের নামসহ এই মেসেজ চলে যাবে — দিনে একবারই। <code>{নাম}</code> = সদস্যের নাম।</p>
+    <form action="{{ route('admin.sms.birthday') }}" method="POST">
+        @csrf
+        <textarea name="sms_birthday_text" rows="3" class="input-control" maxlength="300" required>{{ old('sms_birthday_text', setting('sms_birthday_text', \App\Services\SmsService::DEFAULT_BIRTHDAY)) }}</textarea>
+        <div style="display: flex; gap: 16px; align-items: center; margin-top: 12px; flex-wrap: wrap;">
+            <label style="display: inline-flex; align-items: center; gap: 8px; cursor: pointer;">
+                <input type="checkbox" name="sms_birthday_enabled" value="1" {{ setting('sms_birthday_enabled', '0') === '1' ? 'checked' : '' }} style="width: 18px; height: 18px;">
+                <strong>চালু রাখুন</strong>
+            </label>
+            <label style="display: inline-flex; align-items: center; gap: 8px;">
+                পাঠানোর সময়:
+                <input type="time" name="sms_birthday_time" class="input-control" style="width: auto; padding: 6px 10px;" value="{{ old('sms_birthday_time', setting('sms_birthday_time', '09:00')) }}" required>
+            </label>
+            <button type="submit" class="btn btn-primary btn-sm">সংরক্ষণ করুন</button>
+            @if(setting('sms_birthday_last_run'))
+                <span class="sms-hint">শেষ পাঠানো: {{ setting('sms_birthday_last_run') }}</span>
+            @endif
+        </div>
+    </form>
+</div>
+
 <!-- ========== 2. GATEWAY SETTINGS ========== -->
 <details class="form-card" style="margin-top: 0; margin-bottom: 24px;" {{ $configured ? '' : 'open' }}>
     <summary style="cursor: pointer; font-weight: 700; font-size: 17px; color: var(--primary-dark);">২. এসএমএস গেটওয়ে সেটআপ (Gateway Configuration)</summary>

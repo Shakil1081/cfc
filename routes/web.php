@@ -134,6 +134,7 @@ Route::middleware(['auth', 'role:super_admin|admin|verifier|event_manager', 'eve
     // SMS Gateway & Group SMS
     Route::get('/sms', [\App\Http\Controllers\AdminSmsController::class, 'index'])->name('sms.index');
     Route::post('/sms/settings', [\App\Http\Controllers\AdminSmsController::class, 'saveSettings'])->middleware('role:super_admin')->name('sms.settings');
+    Route::post('/sms/birthday', [\App\Http\Controllers\AdminSmsController::class, 'saveBirthday'])->middleware('role:super_admin')->name('sms.birthday');
     Route::post('/sms/welcome', [\App\Http\Controllers\AdminSmsController::class, 'saveWelcome'])->middleware('role:super_admin')->name('sms.welcome');
     Route::post('/sms/test', [\App\Http\Controllers\AdminSmsController::class, 'test'])->middleware('throttle:5,1')->middleware('role:super_admin')->name('sms.test');
     Route::post('/sms/count', [\App\Http\Controllers\AdminSmsController::class, 'count'])->middleware('role:super_admin')->name('sms.count');
