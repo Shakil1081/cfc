@@ -65,6 +65,15 @@ return [
             'replace_placeholders' => true,
         ],
 
+        // Who tried what: failed logins, blocked bots, forbidden pages, too many requests (Admin → লগ)
+        'security' => [
+            'driver' => 'daily',
+            'path' => storage_path('logs/security.log'),
+            'level' => 'info',
+            'days' => 60,
+            'replace_placeholders' => true,
+        ],
+
         'daily' => [
             'driver' => 'daily',
             'path' => storage_path('logs/laravel.log'),

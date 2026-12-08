@@ -144,6 +144,8 @@ Route::middleware(['auth', 'role:super_admin|admin|verifier|event_manager', 'eve
     Route::post('/settings', [\App\Http\Controllers\AdminSettingController::class, 'update'])->middleware('role:super_admin|admin')->name('settings.update');
 
     // Super Admin: Admin Users & Role Permissions
+    Route::get('/logs', [\App\Http\Controllers\AdminLogController::class, 'index'])->middleware('role:super_admin')->name('logs.index');
+    Route::post('/logs/clear', [\App\Http\Controllers\AdminLogController::class, 'clear'])->middleware('role:super_admin')->name('logs.clear');
     Route::get('/users', [AdminController::class, 'users'])->name('users.index');
     Route::post('/users', [AdminController::class, 'storeUser'])->name('users.store');
     Route::put('/users/{id}', [AdminController::class, 'updateUser'])->name('users.update');

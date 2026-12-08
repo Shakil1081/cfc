@@ -95,6 +95,11 @@
                                 অ্যাডমিন ও রোল পারমিশন
                             </a>
                         </li>
+                        <li>
+                            <a href="{{ route('admin.logs.index') }}" class="admin-nav-link {{ request()->routeIs('admin.logs.*') ? 'active' : '' }}">
+                                এরর ও সিকিউরিটি লগ
+                            </a>
+                        </li>
                     @endif
 
                     @if(auth()->user()->isSuperAdmin())

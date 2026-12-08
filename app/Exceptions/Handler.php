@@ -27,4 +27,21 @@ class Handler extends ExceptionHandler
             //
         });
     }
+
+    /** Record blocked attempts (403 forbidden, 429 too many requests) in the security log. */
+    public function render($request, Throwable $e)
+    {
+        try {
+            $status = $e instanceof \Symfony\Component\HttpKernel\Exception\HttpExceptionInterface ? $e->getStatusCode() : null;
+            if (in_array($status, [403, 429], true)) {
+                \App\Support\SecurityLog::write($status === 429 ? 'অনেক বেশি চেষ্টা (429 Too many requests)' : 'প্রবেশ নিষেধ (403 Forbidden)', [
+                    'reason' => mb_substr((string) $e->getMessage(), 0, 160) ?: null,
+                ], $request);
+            }
+        } catch (Throwable $ignored) {
+            // logging must never break the error page
+        }
+
+        return parent::render($request, $e);
+    }
 }

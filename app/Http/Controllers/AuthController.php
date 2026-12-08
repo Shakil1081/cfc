@@ -63,6 +63,8 @@ class AuthController extends Controller
                 ->with('success', 'স্বাগতম, ' . $user->name . '! আপনি সফলভাবে লগইন করেছেন।');
         }
 
+        \App\Support\SecurityLog::write('ভুল লগইন (সদস্য পোর্টাল)', ['login' => $loginInput, 'account_found' => (bool) $user], $request);
+
         return back()->withErrors([
             'login' => 'প্রদত্ত লগইন আইডি/ইমেইল অথবা পাসওয়ার্ড সঠিক নয়।',
         ])->onlyInput('login');
@@ -91,6 +93,7 @@ class AuthController extends Controller
         if ($user && $this->attemptLogin($user, $password, $request->filled('remember'))) {
             if (!$user->isStaff()) {
                 Auth::logout();
+                \App\Support\SecurityLog::write('অ্যাডমিন প্যানেলে ঢোকার চেষ্টা (অনুমতি নেই)', ['login' => $loginInput, 'user_id' => $user->id], $request);
                 return back()->withErrors([
                     'login' => 'এই পোর্টালে প্রবেশের জন্য আপনার প্রশাসনিক পারমিশন নেই। সাধারণ সদস্যদের জন্য মূল লগইন পেজ ব্যবহার করুন।',
                 ])->onlyInput('login');
@@ -100,6 +103,8 @@ class AuthController extends Controller
             return redirect()->route($user->isOnlyEventManager() ? 'admin.events.index' : 'admin.dashboard')
                 ->with('success', 'স্বাগতম, ' . $user->name . '! অ্যাডমিন প্যানেলে সফলভাবে প্রবেশ করেছেন।');
         }
+
+        \App\Support\SecurityLog::write('ভুল লগইন (অ্যাডমিন)', ['login' => $loginInput, 'account_found' => (bool) $user], $request);
 
         return back()->withErrors([
             'login' => 'প্রদত্ত লগইন আইডি/মোবাইল/ইমেইল অথবা পাসওয়ার্ড সঠিক নয়।',
