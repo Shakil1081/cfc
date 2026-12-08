@@ -115,7 +115,7 @@
 
             <div class="input-group" style="margin-bottom: 20px;">
                 <label class="input-label">পাসওয়ার্ড <span class="required">*</span></label>
-                <input type="password" name="password" class="input-control" placeholder="কমপক্ষে ৬ অক্ষর" required>
+                <input type="password" name="password" class="input-control" placeholder="কমপক্ষে ৬ অক্ষর" required autocomplete="new-password">
             </div>
 
             <button type="submit" class="btn btn-primary" style="width: 100%; justify-content: center;">
@@ -165,7 +165,7 @@
 
             <div class="input-group" style="margin-bottom: 14px;">
                 <label class="input-label">নতুন পাসওয়ার্ড রিসেট (ঐচ্ছিক)</label>
-                <input type="password" name="password" class="input-control" placeholder="পরিবর্তন না করতে চাইলে খালি রাখুন">
+                <input type="password" name="password" class="input-control" placeholder="পরিবর্তন না করতে চাইলে খালি রাখুন" autocomplete="new-password">
                 <span class="input-help">খালি রাখলে পূর্বের পাসওয়ার্ড বহাল থাকবে</span>
             </div>
 
@@ -196,6 +196,7 @@ function openEditUserModal(user) {
     document.getElementById('editUserPhone').value = user.phone || '';
     document.getElementById('editUserRole').value = user.role || 'admin';
     document.getElementById('editUserActive').checked = Boolean(user.is_active);
+    form.querySelector('input[name="password"]').value = ''; // never keep a browser-autofilled password
     
     modal.style.display = 'flex';
 }
@@ -204,11 +205,6 @@ function closeEditUserModal() {
     document.getElementById('editUserModal').style.display = 'none';
 }
 
-window.addEventListener('click', function(e) {
-    const modal = document.getElementById('editUserModal');
-    if (e.target === modal) {
-        closeEditUserModal();
-    }
-});
+// Outside click does NOT close the modal (avoid losing edits); use ✕ or বাতিল.
 </script>
 @endsection

@@ -202,5 +202,6 @@
     </script>
     @yield('scripts')
 @include('partials.phone-input')
+@include('partials.password-eye')
 </body>
 </html>

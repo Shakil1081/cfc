@@ -296,5 +296,6 @@
         </style>
     @endif
 @include('partials.phone-input')
+@include('partials.password-eye')
 </body>
 </html>
