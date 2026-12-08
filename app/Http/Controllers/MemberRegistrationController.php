@@ -49,8 +49,10 @@ class MemberRegistrationController extends Controller
      */
     public function store(Request $request)
     {
-        // 0. Hidden honeypot field: real people never fill it, bots usually do
-        if (filled($request->input('website'))) {
+        // 0. Hidden honeypot field: real people never fill it, bots usually do.
+        //    Named and marked read-only so browsers' autofill (e.g. a saved "website") can't fill it.
+        if (filled($request->input('cfc_hp_note'))) {
+            \Illuminate\Support\Facades\Log::info('Registration blocked by honeypot', ['ip' => $request->ip()]);
             return back()->withInput()->withErrors(['captcha' => 'আবেদন জমা দেওয়া যায়নি। অনুগ্রহ করে আবার চেষ্টা করুন।']);
         }
 

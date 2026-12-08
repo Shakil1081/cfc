@@ -81,7 +81,7 @@
             @csrf
             <!-- Anti-bot honeypot (hidden from people) -->
             <div style="position:absolute;left:-9999px;" aria-hidden="true">
-                <input type="text" name="website" tabindex="-1" autocomplete="off">
+                <input type="text" name="cfc_hp_note" value="" tabindex="-1" autocomplete="off" readonly onfocus="this.removeAttribute('readonly')">
             </div>
 
             <!-- Form Top Title -->
