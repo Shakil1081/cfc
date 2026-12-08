@@ -592,7 +592,8 @@
   </script>
   <style>
     /* While building the PDF: flat white page, no card shadow/border (margins come from the PDF) */
-    .pdf-mode { box-shadow: none !important; border: none !important; border-radius: 0 !important; padding: 0 !important; max-width: 760px !important; }
+    .pdf-mode { box-shadow: none !important; border: none !important; border-radius: 0 !important; padding: 0 !important; width: 700px !important; max-width: 700px !important; box-sizing: border-box !important; }
+    .pdf-mode img { max-width: 100%; }
   </style>
 </body>
 </html>
