@@ -257,6 +257,10 @@ function downloadBdCard(id, name) {
                                     @if($m->member_id)
                                         <a href="{{ route('id.card', $m->member_id) }}" target="_blank">🪪 আইডি কার্ড</a>
                                     @endif
+                                    @php $waNum = preg_match('/^01[3-9]\d{8}$/', (string) $m->phone) ? '88' . $m->phone : null; @endphp
+                                    @if($waNum)
+                                        <a href="https://wa.me/{{ $waNum }}?text={{ rawurlencode('আসসালামু আলাইকুম ' . ($m->name_bn ?: $m->name_en) . ",\n") }}" target="_blank" rel="noopener" style="color: #15803d;">💬 WhatsApp মেসেজ</a>
+                                    @endif
                                     @if(auth()->user()->isSuperAdmin())
                                         <form action="{{ route('admin.members.destroy', $m->admin_key) }}" method="POST"
                                               onsubmit="return confirm(@js(($m->name_bn ?: $m->name_en) . ' (' . $m->form_id . ') — এই সদস্যকে স্থায়ীভাবে মুছে ফেলবেন? এটি আর ফেরত আনা যাবে না।'));">
