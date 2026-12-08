@@ -65,6 +65,15 @@ return [
             'replace_placeholders' => true,
         ],
 
+        // Every registration attempt: success, form errors, blocked, server problems (Admin → লগ)
+        'registration' => [
+            'driver' => 'daily',
+            'path' => storage_path('logs/registration.log'),
+            'level' => 'info',
+            'days' => 90,
+            'replace_placeholders' => true,
+        ],
+
         // Who tried what: failed logins, blocked bots, forbidden pages, too many requests (Admin → লগ)
         'security' => [
             'driver' => 'daily',

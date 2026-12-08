@@ -22,7 +22,7 @@ use Illuminate\Support\Facades\Route;
 // Public Registration & Portal Routes
 Route::get('/', [MemberRegistrationController::class, 'index'])->name('home');
 Route::get('/register', [MemberRegistrationController::class, 'create'])->name('register');
-Route::post('/register', [MemberRegistrationController::class, 'store'])->middleware('throttle:5,10')->name('register.store');
+Route::post('/register', [MemberRegistrationController::class, 'store'])->middleware('throttle:15,10')->name('register.store');
 Route::get('/registration/success/{form_id}', [MemberRegistrationController::class, 'success'])->name('registration.success');
 Route::get('/status', [MemberRegistrationController::class, 'status'])->name('status.check');
 Route::post('/status', [MemberRegistrationController::class, 'status'])->middleware('throttle:10,10')->name('status.query');

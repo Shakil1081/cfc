@@ -53,6 +53,7 @@ class MemberRegistrationController extends Controller
         //    Named and marked read-only so browsers' autofill (e.g. a saved "website") can't fill it.
         if (filled($request->input('cfc_hp_note'))) {
             \App\Support\SecurityLog::write('রেজিস্ট্রেশন বট হিসেবে আটকানো (honeypot)', [], $request);
+            $this->regLog('warning', 'আটকানো: বট সন্দেহ (honeypot)', $request);
             return back()->withInput()->withErrors(['captcha' => 'আবেদন জমা দেওয়া যায়নি। অনুগ্রহ করে আবার চেষ্টা করুন।']);
         }
 
@@ -71,6 +72,11 @@ class MemberRegistrationController extends Controller
         } elseif (preg_match($tmpPattern, (string) $request->input('photo_temp'))
             && Storage::disk('public')->exists($request->input('photo_temp'))) {
             $keptPhoto = $request->input('photo_temp');
+        }
+        if ($request->hasFile('photo') && !$request->file('photo')->isValid()) {
+            $this->regLog('error', 'ছবি আপলোড ব্যর্থ: ' . $request->file('photo')->getErrorMessage(), $request);
+        } elseif (!$request->hasFile('photo') && !$keptPhoto && $request->server('CONTENT_LENGTH') > 0 && empty($request->all())) {
+            $this->regLog('error', 'ফর্ম খালি পৌঁছেছে — সম্ভবত ছবি সার্ভারের post_max_size এর চেয়ে বড়', $request);
         }
         $request->merge(['photo_temp' => $keptPhoto]);
         $this->cleanOldTempPhotos();
@@ -114,15 +120,21 @@ class MemberRegistrationController extends Controller
             ]);
 
             if (!($verify->json()['success'] ?? false)) {
+                $this->regLog('warning', 'আটকানো: গুগল রিক্যাপচা ব্যর্থ', $request);
                 return back()->withInput()->withErrors(['captcha' => 'গুগল রিক্যাপচা যাচাইকরণ ব্যর্থ হয়েছে। পুনরায় চেষ্টা করুন।']);
             }
         } else {
             // Built-in Math Captcha check
             $expected = session()->pull('reg_captcha_answer'); // one-time use
             if (!$expected || (int)$request->input('captcha') !== (int)$expected) {
-                return back()->withInput()->withErrors(['captcha' => 'নিরাপত্তা প্রশ্নের উত্তর ভুল হয়েছে। অনুগ্রহ করে সঠিক যোগফল লিখুন।']);
+                $this->regLog('warning', $expected ? 'আটকানো: নিরাপত্তা প্রশ্নের উত্তর ভুল' : 'আটকানো: নিরাপত্তা প্রশ্ন মেয়াদোত্তীর্ণ (পেজ অনেকক্ষণ খোলা ছিল / সেশন শেষ)', $request,
+                    ['typed' => (string) $request->input('captcha')]);
+                return back()->withInput()->withErrors(['captcha' => $expected
+                    ? 'নিরাপত্তা প্রশ্নের উত্তর ভুল হয়েছে। অনুগ্রহ করে সঠিক যোগফল লিখুন।'
+                    : 'পেজটি অনেকক্ষণ খোলা থাকায় নিরাপত্তা প্রশ্ন বদলে গেছে। নতুন প্রশ্নের উত্তর লিখে আবার জমা দিন।']);
             }
         }
+        try {
         $validated = $request->validate([
             // 1. Personal Information
             'name_bn' => 'required|string|max:255',
@@ -174,12 +186,33 @@ class MemberRegistrationController extends Controller
             'emergency_contact_phone.regex' => 'জরুরী যোগাযোগের সঠিক ১১ ডিজিটের মোবাইল নম্বর দিন।',
             'emergency_contact_phone.different' => 'জরুরী নম্বরটি আপনার নিজের নম্বর থেকে আলাদা হতে হবে।',
             'gender.required' => 'লিঙ্গ নির্বাচন করুন (পুরুষ / মহিলা)।',
+            'photo.required_without' => 'আপনার একটি ছবি দিন (ক্যামেরা বা গ্যালারি থেকে)।',
+            'photo.image' => 'ছবির ফাইল দিন (JPG / PNG)।',
+            'photo.mimes' => 'ছবি JPG, PNG বা WEBP হতে হবে।',
+            'photo.max' => 'ছবিটি অনেক বড় — ১০ MB এর ছোট ছবি দিন।',
+            'name_bn.required' => 'বাংলায় পূর্ণ নাম লিখুন।',
+            'name_en.required' => 'ইংরেজিতে পূর্ণ নাম লিখুন।',
+            'dob.required' => 'জন্ম তারিখ দিন।',
+            'dob.date' => 'জন্ম তারিখ সঠিক নয়।',
+            'present_address.required' => 'বর্তমান ঠিকানা লিখুন।',
+            'phone.required' => 'মোবাইল নম্বর দিন।',
+            'email.email' => 'সঠিক ই-মেইল দিন, অথবা ঘরটি খালি রাখুন।',
+            'tshirt_size.in' => 'টি-শার্ট সাইজ নির্বাচন করুন।',
+            'gender.in' => 'লিঙ্গ নির্বাচন করুন (পুরুষ / মহিলা)।',
+            'shift.in' => 'সঠিক শিফট নির্বাচন করুন।',
+            'activities.*.in' => 'সঠিক কার্যক্রম নির্বাচন করুন।',
         ]);
+        } catch (\Illuminate\Validation\ValidationException $e) {
+            $this->regLog('warning', 'ফর্মে ভুল: ' . implode(', ', array_keys($e->errors())), $request,
+                ['errors' => collect($e->errors())->map(fn ($m) => $m[0])->all()]);
+            throw $e;
+        }
 
         // Uniqueness Check
         // Rule 1: one mobile number = one member (it is the login ID)
         $phoneTaken = Member::where('phone', $validated['phone'])->first();
         if ($phoneTaken) {
+            $this->regLog('info', 'আটকানো: মোবাইল নম্বর আগেই নিবন্ধিত (' . $phoneTaken->form_id . ')', $request);
             return back()->withInput()->withErrors([
                 'phone' => "এই মোবাইল নম্বর দিয়ে ইতোমধ্যে একটি আবেদন (ফর্ম আইডি: {$phoneTaken->form_id}) নিবন্ধিত রয়েছে। 'স্ট্যাটাস যাচাই' পেজে স্ট্যাটাস দেখুন অথবা লগইন করুন।",
             ]);
@@ -192,6 +225,7 @@ class MemberRegistrationController extends Controller
         $sameDob = Member::whereDate('dob', $validated['dob'])->get(['form_id', 'name_bn', 'name_en']);
         foreach ($sameDob as $m) {
             if ($normalize($m->name_bn) === $nameBn || $normalize($m->name_en) === $nameEn) {
+                $this->regLog('info', 'আটকানো: একই নাম ও জন্ম তারিখ আগেই নিবন্ধিত (' . $m->form_id . ')', $request);
                 return back()->withInput()->withErrors([
                     'name_en' => "এই নাম ও জন্ম তারিখ দিয়ে ইতোমধ্যে একটি আবেদন (ফর্ম আইডি: {$m->form_id}) নিবন্ধিত রয়েছে। একই ব্যক্তি দুইবার আবেদন করতে পারবেন না।",
                 ]);
@@ -200,97 +234,124 @@ class MemberRegistrationController extends Controller
 
         // Rule 3: email (if given) must not belong to another account
         if (!empty($validated['email']) && User::where('email', $validated['email'])->exists()) {
+            $this->regLog('info', 'আটকানো: ই-মেইল আগেই অন্য অ্যাকাউন্টে আছে', $request);
             return back()->withInput()->withErrors([
                 'email' => 'এই ই-মেইল দিয়ে ইতোমধ্যে একটি অ্যাকাউন্ট আছে। অন্য ই-মেইল দিন অথবা ঘরটি খালি রাখুন।',
             ]);
         }
 
-        // Generate Sequential Unique Form ID: CFC-2026-XXXX
-        $year = date('Y');
-        $lastMember = Member::latest('id')->first();
-        $nextNum = $lastMember ? ($lastMember->id + 1001) : 1001;
-        $formId = "CFC-{$year}-" . str_pad($nextNum, 4, '0', STR_PAD_LEFT);
-
-        // Process Photo Upload
-        $photoPath = null;
-        if ($keptPhoto && Storage::disk('public')->exists($keptPhoto)) {
-            // Move the kept (already compressed) photo from the temporary folder
-            $photoPath = 'members/photos/' . basename($keptPhoto);
-            Storage::disk('public')->move($keptPhoto, $photoPath);
-        } elseif ($request->hasFile('photo')) {
-            $photoPath = \App\Services\ImageCompressor::store($request->file('photo'), 'members/photos');
-            @chmod(storage_path('app/public/' . $photoPath), 0644);
-            @chmod(storage_path('app/public/members/photos'), 0755);
-            @chmod(storage_path('app/public/members'), 0755);
-            @chmod(storage_path('app/public'), 0755);
-        }
-
         $hasMedical = ($request->input('has_medical_issue') == '1' || $request->input('has_medical_issue') == 'yes');
 
-        // Create or Link User Account for Member Login (Initial password set to phone number; activated upon verification)
+        // Login account for the member (initial password = phone number; activated upon verification)
         $userEmail = $validated['email'] ?? ($validated['phone'] . '@cfclub.local');
-        $rawPassword = $validated['phone']; // Default password is phone number
-        
-        if (User::where('email', $userEmail)->orWhere('phone', $validated['phone'])->exists()) {
+        $rawPassword = $validated['phone'];
+
+        // An account left behind by an earlier attempt that failed half-way (member account, no application) is reused
+        $existingUser = User::where('email', $userEmail)->orWhere('phone', $validated['phone'])->get();
+        $orphan = $existingUser->count() === 1 && $existingUser->first()->role === 'member'
+            && !Member::where('user_id', $existingUser->first()->id)->exists() ? $existingUser->first() : null;
+        if ($existingUser->isNotEmpty() && !$orphan) {
+            $this->regLog('info', 'আটকানো: এই মোবাইল/ই-মেইলে আগেই অ্যাকাউন্ট আছে', $request);
             return back()->withInput()->withErrors([
                 'phone' => 'এই মোবাইল নম্বর দিয়ে ইতোমধ্যে একটি অ্যাকাউন্ট আছে। অনুগ্রহ করে লগইন করুন অথবা অফিসে যোগাযোগ করুন।',
             ]);
         }
 
-        $user = null;
-        if (!$user) {
-            $user = User::create([
-                'name' => $validated['name_en'],
-                'email' => $userEmail,
-                'phone' => $validated['phone'],
-                'role' => 'member',
-                'is_active' => false, // Activated when verified
-                'password' => Hash::make($rawPassword),
-            ]);
-
-            // Ensure Spatie Role exists and assign
-            Role::firstOrCreate(['name' => 'member', 'guard_name' => 'web']);
-            $user->syncRoles(['member']);
+        // Photo: final file name now, file moved only after the application is saved
+        $photoPath = null;
+        $uploadedNow = false;
+        if ($keptPhoto && Storage::disk('public')->exists($keptPhoto)) {
+            $photoPath = 'members/photos/' . basename($keptPhoto);
+        } elseif ($request->hasFile('photo')) {
+            $photoPath = \App\Services\ImageCompressor::store($request->file('photo'), 'members/photos');
+            $uploadedNow = true;
         }
 
-        // Create Member Record
-        $member = Member::create([
-            'user_id' => $user->id,
-            'form_id' => $formId,
-            'name_bn' => $validated['name_bn'],
-            'name_en' => $validated['name_en'],
-            'father_husband_name' => $validated['father_husband_name'] ?? null,
-            'mother_name' => $validated['mother_name'] ?? null,
-            'dob' => $validated['dob'] ?? null,
-            'blood_group' => $validated['blood_group'] ?? null,
-            'tshirt_size' => $validated['tshirt_size'],
-            'gender' => $validated['gender'],
-            'religion' => $validated['religion'] ?? null,
-            'nid_passport' => $validated['nid_passport'] ?? null,
-            'occupation' => $validated['occupation'] ?? null,
-            'present_address' => $validated['present_address'],
-            'permanent_address' => $validated['permanent_address'] ?? null,
-            'phone' => $validated['phone'],
-            'email' => $validated['email'] ?? null,
-            'emergency_contact_person' => $validated['emergency_contact_person'] ?? null,
-            'emergency_contact_phone' => $validated['emergency_contact_phone'] ?? null,
-            'emergency_contact_relation' => $validated['emergency_contact_relation'] ?? null,
-            'height' => $validated['height'] ?? null,
-            'weight' => $validated['weight'] ?? null,
-            'fitness_experience' => $validated['fitness_experience'] ?? null,
-            'has_medical_issue' => $hasMedical,
-            'medical_issue_details' => $hasMedical ? ($validated['medical_issue_details'] ?? null) : null,
-            'membership_type' => 'Permanent Membership',
-            'shift' => $validated['shift'] ?? 'morning',
-            'activities' => array_values($validated['activities'] ?? []) ?: null,
-            'membership_fee' => (float) setting('membership_fee', 0), // 0 = free registration
-            'paid_amount' => 0.00, // Admin will verify and approve
-            'paid_amount_words' => null,
-            'status' => 'pending',
-            'photo_path' => $photoPath,
-            'terms_accepted' => true,
-            'rules_agreed' => true,
-        ]);
+        try {
+            $member = \Illuminate\Support\Facades\DB::transaction(function () use ($validated, $orphan, $userEmail, $rawPassword, $hasMedical, $photoPath) {
+                $user = $orphan ?: User::create([
+                    'name' => $validated['name_en'],
+                    'email' => $userEmail,
+                    'phone' => $validated['phone'],
+                    'role' => 'member',
+                    'is_active' => false, // Activated when verified
+                    'password' => Hash::make($rawPassword),
+                ]);
+                if ($orphan) {
+                    $user->forceFill(['name' => $validated['name_en'], 'email' => $userEmail, 'is_active' => false, 'password' => Hash::make($rawPassword)])->save();
+                }
+                Role::firstOrCreate(['name' => 'member', 'guard_name' => 'web']);
+                $user->syncRoles(['member']);
+
+                $member = Member::create([
+                    'user_id' => $user->id,
+                    'form_id' => 'TMP-' . \Illuminate\Support\Str::random(16), // real ID set below from the row number
+                    'name_bn' => $validated['name_bn'],
+                    'name_en' => $validated['name_en'],
+                    'father_husband_name' => $validated['father_husband_name'] ?? null,
+                    'mother_name' => $validated['mother_name'] ?? null,
+                    'dob' => $validated['dob'] ?? null,
+                    'blood_group' => $validated['blood_group'] ?? null,
+                    'tshirt_size' => $validated['tshirt_size'],
+                    'gender' => $validated['gender'],
+                    'religion' => $validated['religion'] ?? null,
+                    'nid_passport' => $validated['nid_passport'] ?? null,
+                    'occupation' => $validated['occupation'] ?? null,
+                    'present_address' => $validated['present_address'],
+                    'permanent_address' => $validated['permanent_address'] ?? null,
+                    'phone' => $validated['phone'],
+                    'email' => $validated['email'] ?? null,
+                    'emergency_contact_person' => $validated['emergency_contact_person'] ?? null,
+                    'emergency_contact_phone' => $validated['emergency_contact_phone'] ?? null,
+                    'emergency_contact_relation' => $validated['emergency_contact_relation'] ?? null,
+                    'height' => $validated['height'] ?? null,
+                    'weight' => $validated['weight'] ?? null,
+                    'fitness_experience' => $validated['fitness_experience'] ?? null,
+                    'has_medical_issue' => $hasMedical,
+                    'medical_issue_details' => $hasMedical ? ($validated['medical_issue_details'] ?? null) : null,
+                    'membership_type' => 'Permanent Membership',
+                    'shift' => $validated['shift'] ?? 'morning',
+                    'activities' => array_values($validated['activities'] ?? []) ?: null,
+                    'membership_fee' => (float) setting('membership_fee', 0), // 0 = free registration
+                    'paid_amount' => 0.00, // Admin will verify and approve
+                    'paid_amount_words' => null,
+                    'status' => 'pending',
+                    'photo_path' => $photoPath,
+                    'terms_accepted' => true,
+                    'rules_agreed' => true,
+                ]);
+
+                // Form ID from the row number: unique even when two people submit at the same moment
+                $formId = 'CFC-' . date('Y') . '-' . str_pad($member->id + 1000, 4, '0', STR_PAD_LEFT);
+                while (Member::where('form_id', $formId)->exists()) {
+                    $formId = 'CFC-' . date('Y') . '-' . str_pad((int) substr($formId, -4) + 1, 4, '0', STR_PAD_LEFT);
+                }
+                $member->forceFill(['form_id' => $formId])->save();
+
+                return $member;
+            });
+        } catch (\Throwable $e) {
+            report($e);
+            if ($uploadedNow && $photoPath) {
+                Storage::disk('public')->delete($photoPath);
+            }
+            $this->regLog('error', 'সংরক্ষণে সমস্যা: ' . mb_substr($e->getMessage(), 0, 300), $request);
+            return back()->withInput()->withErrors([
+                'captcha' => 'দুঃখিত, সার্ভারে সমস্যার কারণে আবেদনটি সংরক্ষণ করা যায়নি। আপনার তথ্য ও ছবি রাখা আছে — একটু পরে আবার "জমা দিন" চাপুন।',
+            ]);
+        }
+
+        // Saved: now move the kept photo into place
+        if ($keptPhoto && $photoPath && !$uploadedNow) {
+            try {
+                Storage::disk('public')->move($keptPhoto, $photoPath);
+            } catch (\Throwable $e) {
+                report($e);
+            }
+        }
+        @chmod(storage_path('app/public/' . $photoPath), 0644);
+
+        $this->regLog('info', 'সফল: আবেদন জমা হয়েছে ' . $member->form_id, $request, ['member' => $member->form_id]);
 
         $this->rememberOwnForm($member->form_id);
 
@@ -431,6 +492,24 @@ class MemberRegistrationController extends Controller
             }
         } catch (\Throwable $e) {
             // never block a registration because of cleanup
+        }
+    }
+
+    /**
+     * One line per registration attempt in storage/logs/registration-*.log (Admin → লগ).
+     * Records name and phone so the office can call the person back; never the full form.
+     */
+    protected function regLog(string $level, string $event, Request $request, array $extra = []): void
+    {
+        try {
+            \Illuminate\Support\Facades\Log::channel('registration')->{$level}($event, array_filter([
+                'name' => $request->input('name_bn') ?: $request->input('name_en'),
+                'phone' => $request->input('phone'),
+                'ip' => $request->ip(),
+                'agent' => mb_substr((string) $request->userAgent(), 0, 200),
+            ] + $extra, fn ($v) => $v !== null && $v !== '' && $v !== []));
+        } catch (\Throwable $e) {
+            // logging must never stop a registration
         }
     }
 }

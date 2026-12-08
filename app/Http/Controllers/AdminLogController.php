@@ -17,6 +17,7 @@ class AdminLogController extends Controller
 
     protected const TYPES = [
         'errors' => ['label' => '⚠️ এরর লগ', 'pattern' => 'laravel*.log'],
+        'registration' => ['label' => '📝 রেজিস্ট্রেশন লগ', 'pattern' => 'registration*.log'],
         'security' => ['label' => '🛡️ সিকিউরিটি লগ (কে কী চেষ্টা করেছে)', 'pattern' => 'security*.log'],
     ];
 
