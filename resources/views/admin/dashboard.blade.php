@@ -26,7 +26,7 @@
   .db-recent .r-nm { order: 1; flex: 1 1 0; min-width: 0; font-size: 14px; } .db-recent .r-ac { order: 2; flex-shrink: 0; }
   .db-recent .r-ac .btn { padding: 5px 10px !important; font-size: 12px !important; }
   .db-recent .r-id { order: 3; flex-basis: 100%; }
-  .db-recent .r-mo { order: 4; } .db-recent .r-sh { order: 5; } .db-recent .r-bl { order: 6; } .db-recent .r-st { order: 7; } .db-recent .r-dt { order: 8; margin-left: auto; }
+  .db-recent .r-mo { order: 4; } .db-recent .r-bl { order: 6; } .db-recent .r-st { order: 7; }
   .db-recent tr:has(td[colspan]) { display: block; }
 }
 </style>
@@ -140,10 +140,8 @@
                     <th>ফরম / সদস্য আইডি</th>
                     <th>নাম (বাংলা ও English)</th>
                     <th>মোবাইল নম্বর</th>
-                    <th>শিফট</th>
                     <th>রক্তের গ্রুপ</th>
                     <th>স্ট্যাটাস</th>
-                    <th>তারিখ</th>
                     <th style="text-align: right;">একশন</th>
                 </tr>
             </thead>
@@ -161,15 +159,11 @@
                             <div style="font-size: 12px; color: var(--text-muted);">{{ $m->name_en }}</div>
                         </td>
                         <td class="r-mo">📞 {{ $m->phone }}</td>
-                        <td class="r-sh"><span class="badge badge-secondary">{{ $m->shift_label }}</span></td>
                         <td class="r-bl"><strong style="color: #b91c1c;">{{ $m->blood_group ?? '-' }}</strong></td>
                         <td class="r-st">
                             <span class="badge {{ $m->status_badge['class'] }}">
                                 {{ $m->status_badge['label_bn'] }}
                             </span>
-                        </td>
-                        <td class="r-dt" style="font-size: 12.5px; color: var(--text-muted);">
-                            {{ $m->created_at->format('d/m/Y') }}
                         </td>
                         <td class="r-ac" style="text-align: right; white-space: nowrap;">
                             <a href="{{ route('admin.members.show', $m->admin_key) }}" class="btn btn-sm btn-outline">বিস্তারিত</a>
@@ -178,7 +172,7 @@
                     </tr>
                 @empty
                     <tr>
-                        <td colspan="8" style="text-align: center; padding: 24px; color: var(--text-muted);">কোনো আবেদন পাওয়া যায়নি।</td>
+                        <td colspan="6" style="text-align: center; padding: 24px; color: var(--text-muted);">কোনো আবেদন পাওয়া যায়নি।</td>
                     </tr>
                 @endforelse
             </tbody>

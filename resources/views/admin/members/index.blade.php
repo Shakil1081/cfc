@@ -199,7 +199,7 @@ function downloadBdCard(id, name) {
   .mem-table, .mem-table tbody { display: block; width: 100%; min-width: 0 !important; }
   .mem-table thead { display: none; }
   .mem-table tr { display: grid; grid-template-columns: 54px 1fr 1fr auto; grid-template-areas:
-      "ph nm nm ac" "ph id id id" "mo mo db db" "sh sh bl fe" "st st st st";
+      "ph nm nm ac" "ph id id id" "mo mo db db" "bl bl fe fe" "st st st st";
     gap: 6px 10px; background: #fff; border: 1px solid var(--border-color); border-radius: 14px; padding: 12px; margin-bottom: 12px;
     box-shadow: 0 1px 3px rgba(0,0,0,.05); }
   .mem-table td { display: block; padding: 0 !important; border: 0 !important; width: auto !important; text-align: left !important; min-width: 0; }
@@ -207,9 +207,8 @@ function downloadBdCard(id, name) {
   .mem-table .c-ph { grid-area: ph; } .mem-table .c-ph img, .mem-table .c-ph > div { width: 54px !important; height: 62px !important; }
   .mem-table .c-nm { grid-area: nm; font-size: 15px; } .mem-table .c-id { grid-area: id; font-size: 12.5px; }
   .mem-table .c-ac { grid-area: ac; } .mem-table .c-mo { grid-area: mo; font-weight: 600; }
-  .mem-table .c-db { grid-area: db; white-space: normal !important; } .mem-table .c-sh { grid-area: sh; }
+  .mem-table .c-db { grid-area: db; white-space: normal !important; }
   .mem-table .c-bl { grid-area: bl; } .mem-table .c-fe { grid-area: fe; }
-  .mem-table .c-sh .badge { white-space: nowrap; }
   .mem-table .c-st { grid-area: st; border-top: 1px dashed var(--border-color) !important; padding-top: 8px !important; }
   .mem-table .c-st select { width: 100%; padding: 8px 10px !important; font-size: 13.5px !important; }
   .mem-table tr:has(td[colspan]) { display: block; }
@@ -227,7 +226,6 @@ function downloadBdCard(id, name) {
                     <th>নাম (বাংলা ও English)</th>
                     <th>মোবাইল</th>
                     <th>জন্ম তারিখ</th>
-                    <th>শিফট</th>
                     <th>রক্ত</th>
                     <th>ফি / অর্থ</th>
                     <th>স্ট্যাটাস</th>
@@ -272,7 +270,6 @@ function downloadBdCard(id, name) {
                                 -
                             @endif
                         </td>
-                        <td class="c-sh" data-label="শিফট"><span class="badge badge-secondary">{{ $m->shift_label }}</span></td>
                         <td class="c-bl" data-label="রক্ত"><strong style="color: #b91c1c;">{{ $m->blood_group ?? '-' }}</strong></td>
                         <td class="c-fe" data-label="ফি" style="font-weight: 600;">৳ {{ number_format($m->paid_amount, 0) }}</td>
                         <td class="c-st" data-label="স্ট্যাটাস">
@@ -314,7 +311,7 @@ function downloadBdCard(id, name) {
                     </tr>
                 @empty
                     <tr>
-                        <td colspan="10" style="text-align: center; padding: 30px; color: var(--text-muted);">
+                        <td colspan="9" style="text-align: center; padding: 30px; color: var(--text-muted);">
                             কোনো সদস্য পাওয়া যায়নি।
                         </td>
                     </tr>
