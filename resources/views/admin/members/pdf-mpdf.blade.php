@@ -52,10 +52,10 @@
   .title { font-size: 10.5pt; font-weight: bold; color: #ffffff; background: #065f46; padding: 5px 8px; }
   .flt { font-size: 7.5pt; color: #d1fae5; background: #065f46; padding: 5px 8px; text-align: right; }
 
-  table.list { width: 100%; border-collapse: collapse; }
+  table.list { width: 100%; border-collapse: collapse; border: 1.4px solid #000000; }
   table.list th { background: #ecfdf5; color: #064e3b; font-weight: bold; font-size: 8pt; padding: 4px 3px;
-                  border-top: 1.2px solid #065f46; border-bottom: 1.2px solid #065f46; border-left: 0.5px solid #a7f3d0; border-right: 0.5px solid #a7f3d0; }
-  table.list td { border: 0.5px solid #cbd5e1; padding: 2.5px 4px; vertical-align: middle; font-size: 8.5pt; }
+                  border: 1px solid #000000; }
+  table.list td { border: 1px solid #000000; padding: 2.5px 4px; vertical-align: middle; font-size: 8.5pt; }
   tr.even td { background: #f8fafc; }
   .nm { font-weight: bold; font-size: 9pt; color: #0f172a; }
   .idn { color: #047857; font-size: 7pt; font-weight: bold; }

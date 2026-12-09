@@ -22,8 +22,8 @@
     .hd .meta { text-align: right; font-size: 12px; color: #475569; white-space: nowrap; }
     .flt { font-size: 12.5px; color: #334155; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 6px; padding: 5px 10px; margin-bottom: 10px; }
     table { width: 100%; border-collapse: collapse; font-size: 13px; }
-    thead th, thead th.sl, thead th.id { background: #065f46; color: #fff !important; font-weight: 600; padding: 7px 6px; text-align: left; border: 1px solid #065f46; }
-    td { border: 1px solid #cbd5e1; padding: 5px 6px; vertical-align: middle; }
+    thead th, thead th.sl, thead th.id { background: #065f46; color: #fff !important; font-weight: 600; padding: 7px 6px; text-align: left; border: 1.5px solid #000; }
+    td { border: 1.5px solid #000; padding: 5px 6px; vertical-align: middle; }
     tr { break-inside: avoid; page-break-inside: avoid; }
     tbody tr:nth-child(even) td { background: #f8fafc; }
     .sl { width: 34px; text-align: center; color: #475569; }
