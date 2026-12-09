@@ -80,6 +80,7 @@ Route::middleware(['auth', 'role:super_admin|admin|verifier|event_manager', 'eve
 
     // Member Management & Verification System
     Route::get('/members', [AdminController::class, 'members'])->name('members.index');
+    Route::get('/members/list-pdf', [AdminController::class, 'membersPdf'])->middleware('role:super_admin')->name('members.pdf');
     Route::get('/members/{id}', [AdminController::class, 'show'])->name('members.show');
     Route::get('/members/{id}/edit', [AdminController::class, 'edit'])->name('members.edit');
     Route::put('/members/{id}', [AdminController::class, 'update'])->name('members.update');

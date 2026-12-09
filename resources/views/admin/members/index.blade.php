@@ -45,6 +45,7 @@
             </a>
         @endif
         @if(auth()->user()->isSuperAdmin())
+            <a href="{{ route('admin.members.pdf', request()->only(['search', 'shift', 'activity', 'status', 'blood_group', 'birthday'])) }}" target="_blank" class="btn btn-outline btn-sm" title="এই তালিকা (ফিল্টার সহ) PDF / প্রিন্ট">📄 তালিকা PDF</a>
             <a href="{{ route('admin.export.csv') }}" class="btn btn-outline btn-sm">📥 এক্সপোর্ট (CSV)</a>
         @endif
         <a href="{{ route('register') }}" target="_blank" class="btn btn-primary btn-sm">+ নতুন সদস্য ফরম</a>

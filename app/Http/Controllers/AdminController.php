@@ -40,7 +40,8 @@ class AdminController extends Controller
     /**
      * Searchable & filterable member list.
      */
-    public function members(Request $request)
+    /** The member list with the search / filters of the members page applied (used by the list and its PDF). */
+    protected function filteredMembers(Request $request)
     {
         $query = Member::query();
 
@@ -86,6 +87,40 @@ class AdminController extends Controller
         if ($request->filled('blood_group')) {
             $query->where('blood_group', $request->input('blood_group'));
         }
+
+        return $query;
+    }
+
+    /**
+     * Printable / PDF list of the members on the current filter: photo, ID, name, mobile and an empty remark column.
+     */
+    public function membersPdf(Request $request)
+    {
+        abort_unless(auth()->user()->isSuperAdmin(), 403, 'শুধুমাত্র সুপার অ্যাডমিন সদস্য তালিকা ডাউনলোড করতে পারেন।');
+
+        $query = $this->filteredMembers($request);
+        $members = $request->input('birthday') === 'upcoming'
+            ? $query->get()->sortBy(fn ($m) => [$m->days_to_birthday, $m->name_bn])->values()
+            : $query->orderByRaw('member_id IS NULL')->orderBy('member_id')->orderBy('form_id')->limit(2000)->get();
+
+        // What the list is filtered by, printed under the title
+        $parts = [];
+        if ($request->filled('search')) $parts[] = 'খোঁজ: ' . $request->input('search');
+        if ($request->filled('shift')) $parts[] = 'শিফট: ' . (Member::SHIFTS[$request->input('shift')] ?? $request->input('shift'));
+        if ($request->filled('activity')) $parts[] = 'কার্যক্রম: ' . (Member::ACTIVITIES[$request->input('activity')] ?? $request->input('activity'));
+        if ($request->filled('status')) $parts[] = 'স্ট্যাটাস: ' . $request->input('status');
+        if ($request->filled('blood_group')) $parts[] = 'রক্ত: ' . $request->input('blood_group');
+        if ($request->filled('birthday')) $parts[] = ['today' => 'আজকের জন্মদিন', 'tomorrow' => 'আগামীকাল জন্মদিন', 'upcoming' => 'আসন্ন জন্মদিন (৭ দিন)'][$request->input('birthday')] ?? '';
+
+        return view('admin.members.pdf', [
+            'members' => $members,
+            'filterText' => implode(' • ', array_filter($parts)),
+        ]);
+    }
+
+    public function members(Request $request)
+    {
+        $query = $this->filteredMembers($request);
 
         if ($request->input('birthday') === 'upcoming') {
             // nearest birthday first (a short list, so it is sorted here)
