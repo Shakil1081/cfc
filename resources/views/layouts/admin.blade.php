@@ -15,14 +15,50 @@
     <meta property="og:image:height" content="630">
     <link rel="stylesheet" href="{{ asset('css/cfclub.css') }}?v={{ time() }}">
     @yield('styles')
+    <style>
+    /* Mobile admin menu: top bar with ☰, sidebar slides in as a drawer */
+    .adm-topbar, .adm-backdrop, .adm-close { display: none; }
+    @media (max-width: 900px) {
+      .adm-topbar { display: flex; align-items: center; justify-content: space-between; gap: 10px; position: sticky; top: 0; z-index: 900;
+        background: #064e3b; color: #fff; padding: 10px 14px; box-shadow: 0 2px 10px rgba(0,0,0,.18); }
+      .adm-topbar .t { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 15.5px; color: #fff; text-decoration: none; min-width: 0; }
+      .adm-topbar .t span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      .adm-burger { background: rgba(255,255,255,.14); border: 1px solid rgba(255,255,255,.25); color: #fff; width: 44px; height: 40px; border-radius: 10px;
+        font-size: 22px; line-height: 1; cursor: pointer; flex-shrink: 0; }
+      .admin-layout { display: block !important; }
+      .admin-sidebar { position: fixed !important; top: 0; left: 0; bottom: 0; width: 280px !important; max-width: 85vw; z-index: 1001;
+        transform: translateX(-105%); transition: transform .25s ease; overflow-y: auto; box-shadow: 4px 0 24px rgba(0,0,0,.3); }
+      body.adm-menu-open .admin-sidebar { transform: none; }
+      .adm-backdrop { display: block; position: fixed; inset: 0; background: rgba(15,23,42,.5); z-index: 1000; opacity: 0; pointer-events: none; transition: opacity .25s; }
+      body.adm-menu-open .adm-backdrop { opacity: 1; pointer-events: auto; }
+      body.adm-menu-open { overflow: hidden; }
+      .adm-close { display: block; position: absolute; top: 14px; right: 12px; background: rgba(255,255,255,.12); border: 0; color: #fff;
+        width: 34px; height: 34px; border-radius: 8px; font-size: 20px; cursor: pointer; }
+      .admin-sidebar .admin-brand { padding-right: 40px; }
+      /* filter forms: two per row instead of a squashed single row */
+      form.adm-filter { grid-template-columns: 1fr 1fr !important; }
+      form.adm-filter > :first-child { grid-column: 1 / -1; }
+    }
+    </style>
     @include('partials.favicon')
 </head>
 <body>
 
+    <!-- Mobile top bar (hidden on desktop) -->
+    <header class="adm-topbar">
+        <a href="{{ route('admin.dashboard') }}" class="t">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 5v14M18 5v14M2 9h4M18 9h4M2 15h4M18 15h4M6 12h12"/></svg>
+            <span>CF CLUB ADMIN</span>
+        </a>
+        <button type="button" class="adm-burger" aria-label="মেনু খুলুন" aria-controls="admSidebar" aria-expanded="false" onclick="admMenu(true)">☰</button>
+    </header>
+    <div class="adm-backdrop" onclick="admMenu(false)"></div>
+
     <div class="admin-layout">
         
         <!-- Sidebar Navigation -->
-        <aside class="admin-sidebar">
+        <aside class="admin-sidebar" id="admSidebar">
+            <button type="button" class="adm-close" aria-label="মেনু বন্ধ করুন" onclick="admMenu(false)">✕</button>
             <div>
                 <div class="admin-brand">
                     <div class="brand-icon" style="width: 36px; height: 36px;">
@@ -224,5 +260,15 @@
     @yield('scripts')
 @include('partials.phone-input')
 @include('partials.password-eye')
+<script>
+// Mobile admin menu (drawer)
+function admMenu(open) {
+    document.body.classList.toggle('adm-menu-open', open);
+    var b = document.querySelector('.adm-burger'); if (b) b.setAttribute('aria-expanded', open ? 'true' : 'false');
+}
+document.addEventListener('keydown', function (e) { if (e.key === 'Escape') admMenu(false); });
+document.querySelectorAll('#admSidebar a').forEach(function (a) { a.addEventListener('click', function () { admMenu(false); }); });
+window.addEventListener('resize', function () { if (window.innerWidth > 900) admMenu(false); });
+</script>
 </body>
 </html>

@@ -53,7 +53,7 @@
 
 <!-- Search & Filter Bar -->
 <div style="background: #fff; border: 1px solid var(--border-color); border-radius: var(--radius-lg); padding: 18px; margin-bottom: 20px; box-shadow: var(--shadow-sm);">
-    <form action="{{ route('admin.members.index') }}" method="GET" style="display: grid; grid-template-columns: 2fr 1fr 1fr 1fr auto; gap: 12px; align-items: end;">
+    <form action="{{ route('admin.members.index') }}" method="GET" class="adm-filter" style="display: grid; grid-template-columns: 2fr 1fr 1fr 1fr auto; gap: 12px; align-items: end;">
         
         <div class="input-group">
             <label class="input-label" style="font-size: 12.5px;">নাম, আইডি, ফোন বা NID দিয়ে খুঁজুন</label>
