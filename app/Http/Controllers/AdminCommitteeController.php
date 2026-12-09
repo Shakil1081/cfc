@@ -205,4 +205,15 @@ class AdminCommitteeController extends Controller
         return redirect()->route('admin.committee.applications')
             ->with('success', 'আবেদনের স্ট্যাটাস সফলভাবে আপডেট করা হয়েছে!');
     }
+
+    /** Open / close the public committee application form. */
+    public function toggleApplications()
+    {
+        $open = !\App\Models\Committee::applicationsOpen();
+        \App\Models\Setting::set('committee_apply_open', $open ? '1' : '0', 'general');
+
+        return back()->with('success', $open
+            ? 'কমিটি আবেদন ফর্ম চালু করা হয়েছে — সদস্যরা এখন আবেদন করতে পারবেন।'
+            : 'কমিটি আবেদন ফর্ম বন্ধ করা হয়েছে — নতুন আবেদন নেওয়া হবে না।');
+    }
 }

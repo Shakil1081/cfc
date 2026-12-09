@@ -56,4 +56,10 @@ class Committee extends Model
             default => $this->committee_type ?? 'কমিটি',
         };
     }
+
+    /** Is the public committee application form open? (admin switch; open by default) */
+    public static function applicationsOpen(): bool
+    {
+        return (string) setting('committee_apply_open', '1') !== '0';
+    }
 }

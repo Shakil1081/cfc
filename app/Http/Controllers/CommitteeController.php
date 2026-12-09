@@ -32,6 +32,9 @@ class CommitteeController extends Controller
      */
     public function createApplication(Request $request)
     {
+        if (!Committee::applicationsOpen()) {
+            return response()->view('public.committees.closed', [], 200);
+        }
         $committees = Committee::where('is_active', true)->get();
         $prefilledMember = null;
 
@@ -86,6 +89,9 @@ class CommitteeController extends Controller
      */
     public function storeApplication(Request $request)
     {
+        if (!Committee::applicationsOpen()) {
+            return response()->view('public.committees.closed', [], 200);
+        }
         $validated = $request->validate([
             'committee_id' => 'required|exists:committees,id',
             'member_identifier' => 'required|string', // Member ID, Form ID or Phone

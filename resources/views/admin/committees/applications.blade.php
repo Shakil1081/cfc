@@ -10,6 +10,18 @@
     </div>
     @php $applyUrl = route('committee.apply'); @endphp
     <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+        @php $applyOpen = \App\Models\Committee::applicationsOpen(); @endphp
+        @if(auth()->user()->isAdmin() || auth()->user()->isSuperAdmin())
+        <form action="{{ route('admin.committee.applications.toggle') }}" method="POST" style="display: inline;"
+              onsubmit="return confirm(this.dataset.msg)" data-msg="{{ $applyOpen ? 'আবেদন ফর্ম বন্ধ করবেন? সদস্যরা আর নতুন আবেদন করতে পারবেন না।' : 'আবেদন ফর্ম চালু করবেন?' }}">
+            @csrf
+            <button type="submit" class="btn btn-sm" style="font-weight: 700; border: 1.5px solid {{ $applyOpen ? '#10b981' : '#f87171' }}; background: {{ $applyOpen ? '#ecfdf5' : '#fef2f2' }}; color: {{ $applyOpen ? '#047857' : '#b91c1c' }};">
+                {{ $applyOpen ? '🟢 আবেদন চালু — বন্ধ করুন' : '🔴 আবেদন বন্ধ — চালু করুন' }}
+            </button>
+        </form>
+        @else
+            <span class="btn btn-sm" style="cursor: default; background: {{ $applyOpen ? '#ecfdf5' : '#fef2f2' }}; color: {{ $applyOpen ? '#047857' : '#b91c1c' }};">{{ $applyOpen ? '🟢 আবেদন চালু' : '🔴 আবেদন বন্ধ' }}</span>
+        @endif
         <a href="{{ $applyUrl }}" target="_blank" class="btn btn-primary btn-sm">📝 আবেদন ফর্ম খুলুন ↗</a>
         <button type="button" class="btn btn-outline btn-sm" onclick="var b=this; navigator.clipboard.writeText({{ json_encode($applyUrl) }}).then(function(){ b.textContent='✓ লিংক কপি হয়েছে'; setTimeout(function(){ b.textContent='🔗 লিংক কপি'; }, 1800); });">🔗 লিংক কপি</button>
         <a href="https://wa.me/?text={{ rawurlencode('চন্দ্রিমা ফিটনেস ক্লাবের কমিটিতে দায়িত্ব পালনে আগ্রহী সদস্যরা এই লিংকে আবেদন করুন: ' . $applyUrl) }}" target="_blank" rel="noopener" class="btn btn-sm" style="background: #25d366; color: #fff;">💬 WhatsApp-এ শেয়ার</a>

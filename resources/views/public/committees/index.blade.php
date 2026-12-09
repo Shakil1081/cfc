@@ -12,11 +12,13 @@
         <div class="hero-badge">পরিচালনা পরিষদ ও উপ-কমিটি</div>
         <h1 class="hero-title" style="font-size: 30px;">চন্দ্রিমা ফিটনেস ক্লাব — কমিটি ও কার্যনির্বাহী পরিষদ</h1>
         <p class="hero-subtitle">ক্লাব পরিচালনা, মাঠ ব্যবস্থাপনা ও ফিটনেস কার্যক্রমে নেতৃত্বদানকারী ব্যক্তিবর্গ</p>
+        @if(\App\Models\Committee::applicationsOpen())
         <div style="margin-top: 14px;">
             <a href="{{ route('committee.apply') }}" class="btn btn-primary" style="box-shadow: 0 4px 14px rgba(0,0,0,0.25);">
                 কমিটি সদস্যপদের জন্য আবেদন করুন →
             </a>
         </div>
+        @endif
     </div>
 </section>
 
@@ -26,7 +28,7 @@
         <div class="form-card" style="text-align: center; padding: 40px;">
             <h3 style="margin: 12px 0; color: var(--text-dark);">বর্তমানে কোনো সক্রিয় কমিটি পাওয়া যায়নি</h3>
             <p style="color: var(--text-muted); margin-bottom: 20px;">নতুন কমিটি গঠন প্রক্রিয়াধীন রয়েছে।</p>
-            <a href="{{ route('committee.apply') }}" class="btn btn-primary">কমিটিতে যুক্ত হতে আবেদন করুন</a>
+            @if(\App\Models\Committee::applicationsOpen())<a href="{{ route('committee.apply') }}" class="btn btn-primary">কমিটিতে যুক্ত হতে আবেদন করুন</a>@endif
         </div>
     @else
         @foreach($activeCommittees as $committee)

@@ -99,6 +99,7 @@ Route::middleware(['auth', 'role:super_admin|admin|verifier|event_manager', 'eve
     Route::post('/committees/{id}/members', [AdminCommitteeController::class, 'addMember'])->middleware('role:super_admin|admin')->name('committees.members.add');
     Route::delete('/committees/{id}/members/{member_id}', [AdminCommitteeController::class, 'removeMember'])->middleware('role:super_admin')->name('committees.members.remove');
     Route::get('/committee-applications', [AdminCommitteeController::class, 'applications'])->name('committee.applications');
+    Route::post('/committee-applications/toggle', [AdminCommitteeController::class, 'toggleApplications'])->middleware('role:super_admin|admin')->name('committee.applications.toggle');
     Route::post('/committee-applications/{id}/approve', [AdminCommitteeController::class, 'approveApplication'])->middleware('role:super_admin|admin')->name('committee.applications.approve');
 
     // Event & Fund Collection Management
