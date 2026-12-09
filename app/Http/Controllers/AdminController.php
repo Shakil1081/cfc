@@ -47,7 +47,7 @@ class AdminController extends Controller
 
         // Search Keyword (Name, Form ID, Member ID, Phone, NID)
         if ($request->filled('search')) {
-            $search = trim($request->input('search'));
+            $search = search_term($request->input('search'));
             $query->where(function ($q) use ($search) {
                 $q->where('name_bn', 'like', "%{$search}%")
                   ->orWhere('name_en', 'like', "%{$search}%")

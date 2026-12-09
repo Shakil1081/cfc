@@ -30,7 +30,7 @@ class AdminEventParticipantController extends Controller
             $q->where('type', $request->type);
         }
         if ($request->filled('search')) {
-            $s = trim($request->search);
+            $s = search_term($request->search);
             $q->where(function ($w) use ($s) {
                 $w->where('guest_name', 'like', "%{$s}%")->orWhere('guest_phone', 'like', "%{$s}%")
                   ->orWhereHas('member', fn ($m) => $m->where('name_bn', 'like', "%{$s}%")
@@ -75,7 +75,7 @@ class AdminEventParticipantController extends Controller
     public function search(Request $request, $id)
     {
         $event = Event::findOrFail($id);
-        $s = trim((string) $request->q);
+        $s = search_term($request->q);
         if (mb_strlen($s) < 1) {
             return response()->json([]);
         }

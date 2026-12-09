@@ -19,7 +19,7 @@ class MemberDirectoryController extends Controller
         $query = (clone $base);
 
         if ($request->filled('q')) {
-            $q = trim($request->input('q'));
+            $q = search_term($request->input('q'));
             $query->where(function ($w) use ($q) {
                 $w->where('name_bn', 'like', "%{$q}%")
                   ->orWhere('name_en', 'like', "%{$q}%")

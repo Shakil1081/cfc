@@ -107,7 +107,8 @@
             <div class="input-group" style="margin-bottom: 14px;">
                 <label class="input-label">১. সদস্য খুঁজুন ও নির্বাচন করুন <span class="required">*</span></label>
                 <input type="text" id="memberSearch" class="input-control" list="memberOptions" autocomplete="off"
-                       placeholder="নাম, আইডি বা মোবাইল নম্বর লিখুন..." required>
+                       placeholder="নাম, আইডি (শুধু ১০৩০ লিখলেও হবে) বা মোবাইল..." required
+                       oninput="var v=this.value.replace(/[০-৯]/g,function(d){return '০১২৩৪৫৬৭৮৯'.indexOf(d)}); if(v!==this.value)this.value=v;">
                 <datalist id="memberOptions">
                     @foreach($availableMembers as $m)
                         <option data-id="{{ $m->id }}" value="{{ $m->name_bn }} ({{ $m->name_en }}) — {{ $m->member_id ?? $m->form_id }} — {{ $m->phone }}"></option>

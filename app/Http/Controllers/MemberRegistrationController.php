@@ -430,12 +430,17 @@ class MemberRegistrationController extends Controller
             ]);
 
             $searched = true;
-            $query = trim($request->input('query'));
+            $query = search_term($request->input('query'));
             $phone = preg_replace('/\D+/', '', $query);
+            // Only the number part of the ID is enough: "1030" finds CFC-PERM-1030 / CFC-2026-1030
+            $idTail = (ctype_digit($query) && strlen($query) >= 3 && strlen($query) <= 6) ? $query : null;
 
             $member = Member::whereDate('dob', $request->input('dob'))
-                ->where(function ($q) use ($query, $phone) {
+                ->where(function ($q) use ($query, $phone, $idTail) {
                     $q->where('form_id', $query)->orWhere('member_id', $query);
+                    if ($idTail) {
+                        $q->orWhere('member_id', 'like', '%-' . $idTail)->orWhere('form_id', 'like', '%-' . $idTail);
+                    }
                     if (strlen($phone) >= 11) {
                         $q->orWhere('phone', substr($phone, -11));
                     }

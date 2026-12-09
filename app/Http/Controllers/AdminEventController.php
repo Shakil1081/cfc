@@ -24,7 +24,7 @@ class AdminEventController extends Controller
             $query->where('event_type', $request->type);
         }
         if ($request->filled('search')) {
-            $s = trim($request->search);
+            $s = search_term($request->search);
             $query->where(fn ($q) => $q->where('title_bn', 'like', "%{$s}%")->orWhere('title_en', 'like', "%{$s}%")->orWhere('venue', 'like', "%{$s}%"));
         }
 
@@ -230,7 +230,7 @@ class AdminEventController extends Controller
         }
 
         if ($request->filled('search')) {
-            $search = trim($request->search);
+            $search = search_term($request->search);
             $query->where(function ($q) use ($search) {
                 $q->where('receipt_no', 'like', "%{$search}%")
                   ->orWhere('donor_name', 'like', "%{$search}%")

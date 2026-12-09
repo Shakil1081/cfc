@@ -24,7 +24,7 @@ class AdminComplaintController extends Controller
         }
 
         if ($request->filled('search')) {
-            $search = trim($request->search);
+            $search = search_term($request->search);
             $query->where(function ($q) use ($search) {
                 $q->where('tracking_no', 'like', "%{$search}%")
                   ->orWhere('name', 'like', "%{$search}%")

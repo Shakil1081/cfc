@@ -142,7 +142,7 @@ class AuthController extends Controller
     /** All accounts a login text could mean: email, mobile number (any format), member ID or form ID. */
     protected function loginCandidates(string $input): \Illuminate\Support\Collection
     {
-        $input = trim($input);
+        $input = search_term($input);
         if ($input === '') {
             return collect();
         }
@@ -160,7 +160,14 @@ class AuthController extends Controller
                 $users = $users->merge(User::whereIn('id', $memberUserIds)->get());
             }
         }
-        $memberUserIds = Member::where(fn ($q) => $q->where('form_id', $input)->orWhere('member_id', $input))->whereNotNull('user_id')->pluck('user_id');
+        // Member ID / form ID, in full or just the number part ("1030" = CFC-PERM-1030 / CFC-2026-1030); the password picks the account
+        $tail = (ctype_digit($input) && strlen($input) >= 3 && strlen($input) <= 6) ? $input : null;
+        $memberUserIds = Member::where(function ($q) use ($input, $tail) {
+            $q->where('form_id', $input)->orWhere('member_id', $input);
+            if ($tail) {
+                $q->orWhere('member_id', 'like', '%-' . $tail)->orWhere('form_id', 'like', '%-' . $tail);
+            }
+        })->whereNotNull('user_id')->pluck('user_id');
         if ($memberUserIds->isNotEmpty()) {
             $users = $users->merge(User::whereIn('id', $memberUserIds)->get());
         }
