@@ -35,7 +35,7 @@ class MemberDirectoryController extends Controller
 
         $perPage = in_array((int) $request->input('per_page'), [10, 20, 50, 100], true) ? (int) $request->input('per_page') : 12;
 
-        // Committee members always first (by post), then: random (default), newest, oldest or by name
+        // Committee members always first (by post), then: registration order (default), random, newest, oldest or by name
         $query->committeeFirst();
         $sort = $request->input('sort');
         if ($sort === 'new') {
@@ -44,7 +44,7 @@ class MemberDirectoryController extends Controller
             $query->orderByRaw('approved_at IS NULL, approved_at ASC')->orderBy('id');
         } elseif ($sort === 'name') {
             $query->orderBy('name_bn')->orderBy('id');
-        } else {
+        } elseif ($sort === 'random') {
             // Random, but fixed for this visitor's session so page 2, 3 ... never repeat or skip anyone
             $seed = session('dir_seed');
             if (!$seed || $request->boolean('shuffle')) {
@@ -58,6 +58,9 @@ class MemberDirectoryController extends Controller
                 // other databases: a seeded scramble of the id
                 $query->orderByRaw('((id * 7919 + ?) * 104729) % 1000003', [$seed % 1000003])->orderBy('id');
             }
+        } else {
+            // Registration order: the form / member number comes from the row id, so the lowest id registered first
+            $query->orderBy('id');
         }
 
         $members = $query

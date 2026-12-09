@@ -140,7 +140,8 @@
                 @endforeach
             </select>
             <select name="sort" class="input-control" style="width: 150px;" onchange="this.form.submit()" title="সাজানোর ক্রম">
-                <option value="">🔀 এলোমেলো</option>
+                <option value="">🔢 নিবন্ধন ক্রম</option>
+                <option value="random" {{ request('sort') === 'random' ? 'selected' : '' }}>🔀 এলোমেলো</option>
                 <option value="new" {{ request('sort') === 'new' ? 'selected' : '' }}>🆕 নতুন আগে</option>
                 <option value="old" {{ request('sort') === 'old' ? 'selected' : '' }}>📜 পুরাতন আগে</option>
                 <option value="name" {{ request('sort') === 'name' ? 'selected' : '' }}>🔤 নাম অনুযায়ী</option>
