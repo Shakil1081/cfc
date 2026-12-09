@@ -11,7 +11,7 @@
     @php $applyUrl = route('committee.apply'); @endphp
     <div style="display: flex; gap: 8px; flex-wrap: wrap;">
         @php $applyOpen = \App\Models\Committee::applicationsOpen(); @endphp
-        @if(auth()->user()->isAdmin() || auth()->user()->isSuperAdmin())
+        @if(auth()->user()->isSuperAdmin())
         <form action="{{ route('admin.committee.applications.toggle') }}" method="POST" style="display: inline;"
               onsubmit="return confirm(this.dataset.msg)" data-msg="{{ $applyOpen ? 'আবেদন ফর্ম বন্ধ করবেন? সদস্যরা আর নতুন আবেদন করতে পারবেন না।' : 'আবেদন ফর্ম চালু করবেন?' }}">
             @csrf

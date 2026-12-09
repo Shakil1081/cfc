@@ -209,6 +209,7 @@ class AdminCommitteeController extends Controller
     /** Open / close the public committee application form. */
     public function toggleApplications()
     {
+        abort_unless(auth()->user()->isSuperAdmin(), 403, 'শুধুমাত্র সুপার অ্যাডমিন কমিটি আবেদন চালু/বন্ধ করতে পারেন।');
         $open = !\App\Models\Committee::applicationsOpen();
         \App\Models\Setting::set('committee_apply_open', $open ? '1' : '0', 'general');
 
