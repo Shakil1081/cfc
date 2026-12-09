@@ -180,7 +180,7 @@
 
     <div class="ft">
       <span>{{ setting('site_name_bn', 'চন্দ্রিমা ফিটনেস ক্লাব') }} • গোপনীয় — শুধুমাত্র ক্লাবের অভ্যন্তরীণ ব্যবহারের জন্য</span>
-      <span>প্রস্তুতকারী: {{ auth()->user()->name }}</span>
+      <span>প্রস্তুতকারী: {{ auth()->user()->display_name_bn }}</span>
     </div>
   </div>
 

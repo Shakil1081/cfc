@@ -90,7 +90,13 @@
 
             <div class="input-group" style="margin-bottom: 14px;">
                 <label class="input-label">পুরো নাম <span class="required">*</span></label>
-                <input type="text" name="name" class="input-control" placeholder="যেমন: শাকিল হোসেন" required>
+                <input type="text" name="name" class="input-control" placeholder="যেমন: Shakil Hossain" required>
+            </div>
+
+            <div class="input-group" style="margin-bottom: 14px;">
+                <label class="input-label">বাংলায় নাম</label>
+                <input type="text" name="name_bn" class="input-control" placeholder="যেমন: শাকিল হোসেন">
+                <span class="input-help" style="font-size: 12px; color: var(--text-muted);">পিডিএফ ও প্রিন্টে "প্রস্তুতকারী" হিসেবে এই নাম ছাপা হবে।</span>
             </div>
 
             <div class="input-group" style="margin-bottom: 14px;">
@@ -145,6 +151,12 @@
             </div>
 
             <div class="input-group" style="margin-bottom: 14px;">
+                <label class="input-label">বাংলায় নাম</label>
+                <input type="text" name="name_bn" id="editUserNameBn" class="input-control" placeholder="যেমন: শাকিল হোসেন">
+                <span class="input-help" style="font-size: 12px; color: var(--text-muted);">পিডিএফ ও প্রিন্টে "প্রস্তুতকারী" হিসেবে এই নাম ছাপা হবে।</span>
+            </div>
+
+            <div class="input-group" style="margin-bottom: 14px;">
                 <label class="input-label">ইমেইল এড্রেস <span class="required">*</span></label>
                 <input type="email" name="email" id="editUserEmail" class="input-control" required>
             </div>
@@ -194,6 +206,7 @@ function openEditUserModal(user) {
     
     form.action = `/admin/users/${user.id}`;
     document.getElementById('editUserName').value = user.name || '';
+    document.getElementById('editUserNameBn').value = user.name_bn || '';
     document.getElementById('editUserEmail').value = user.email || '';
     document.getElementById('editUserPhone').value = user.phone || '';
     document.getElementById('editUserRole').value = user.role || 'admin';

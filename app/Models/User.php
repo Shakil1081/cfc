@@ -24,6 +24,7 @@ class User extends Authenticatable
      */
     protected $fillable = [
         'name',
+        'name_bn',
         'email',
         'role', // super_admin, admin, verifier, member
         'phone',
@@ -161,5 +162,16 @@ class User extends Authenticatable
                 'bg' => '#f3f4f6',
             ],
         };
+    }
+
+    /** Name in Bangla for documents: own Bangla name, else the linked member's, else the name without "(role)". */
+    public function getDisplayNameBnAttribute(): string
+    {
+        $bn = trim((string) ($this->name_bn ?? ''));
+        if ($bn === '' && $this->member && $this->member->name_bn) {
+            $bn = $this->member->name_bn;
+        }
+
+        return $bn !== '' ? $bn : trim(preg_replace('/\s*\([^)]*\)\s*/u', ' ', (string) $this->name));
     }
 }

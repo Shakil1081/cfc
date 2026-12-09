@@ -98,7 +98,7 @@
   <table class="ft" width="100%" style="border-collapse: collapse;">
     <tr>
       <td width="38%">গোপনীয় — শুধুমাত্র ক্লাবের অভ্যন্তরীণ ব্যবহারের জন্য</td>
-      <td width="40%" style="text-align: center;">প্রস্তুতকারী: {{ auth()->user()->name }} • {{ bn_num($now->format('d/m/Y')) }}, {{ $timeBn }}</td>
+      <td width="40%" style="text-align: center;">প্রস্তুতকারী: {{ auth()->user()->display_name_bn }} • {{ bn_num($now->format('d/m/Y')) }}, {{ $timeBn }}</td>
       <td width="22%" style="text-align: right; font-weight: bold; color: #065f46;">পৃষ্ঠা {PAGENO} / {nbpg}</td>
     </tr>
   </table>
