@@ -480,6 +480,7 @@
         <span class="checkbox-item"><span class="checkbox-box {{ $member->shift == 'night' ? 'checked' : '' }}">{{ $member->shift == 'night' ? '✓' : '' }}</span> রাত্রি (১০:০০ - ১২:০০)</span>
       </span>
     </div>
+    @if(!empty($member->activities))
     <div style="font-size: 13px; margin-bottom: 8px;">
       <strong>কার্যক্রম:</strong>
       <span class="checkbox-group" style="display: inline-flex; margin-left: 8px; flex-wrap: wrap;">
@@ -488,6 +489,7 @@
         @endforeach
       </span>
     </div>
+    @endif
     <div class="grid-2">
       <div class="form-group">
         <label>এককালীন সদস্যপদ ফি: ৳</label>

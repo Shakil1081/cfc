@@ -9,6 +9,9 @@
         <p style="color: var(--text-muted); font-size: 14px;">সকল নিবন্ধিত স্থায়ী সদস্য ও আবেদনকারীর তালিকা</p>
     </div>
     <div class="mem-actions" style="display: flex; gap: 10px; flex-wrap: wrap;">
+        <a href="{{ route('admin.members.index', ['joined' => '7']) }}" class="btn btn-sm" style="background: {{ request('joined') === '7' ? '#0369a1' : '#fff' }}; color: {{ request('joined') === '7' ? '#fff' : '#0369a1' }}; font-weight: 700; border: 1px solid #7dd3fc;" title="গত ৭ দিনে যারা নিবন্ধন করেছেন (নতুন আগে)">
+            🆕 নতুন নিবন্ধন — ৭ দিন ({{ bn_num($newThisWeek) }}){{ $newToday ? ' • আজ ' . bn_num($newToday) : '' }}
+        </a>
         <a href="{{ route('admin.members.index', ['birthday' => 'upcoming']) }}" class="btn btn-sm" style="background: {{ request('birthday') === 'upcoming' ? '#be185d' : '#fff' }}; color: {{ request('birthday') === 'upcoming' ? '#fff' : '#be185d' }}; font-weight: 700; border: 1px solid #f9a8d4;" title="আগামী ৭ দিনে যাদের জন্মদিন">
             📅 আসন্ন জন্মদিন — ৭ দিন ({{ $birthdaysUpcoming }})
         </a>
@@ -45,7 +48,7 @@
             </a>
         @endif
         @if(auth()->user()->isSuperAdmin())
-            <a href="{{ route('admin.members.pdf', request()->only(['search', 'shift', 'activity', 'status', 'blood_group', 'birthday'])) }}" target="_blank" class="btn btn-outline btn-sm" title="এই তালিকা (ফিল্টার সহ) PDF / প্রিন্ট">📄 তালিকা PDF</a>
+            <a href="{{ route('admin.members.pdf', request()->only(['search', 'shift', 'activity', 'status', 'blood_group', 'birthday', 'joined'])) }}" target="_blank" class="btn btn-outline btn-sm" title="এই তালিকা (ফিল্টার সহ) PDF / প্রিন্ট">📄 তালিকা PDF</a>
             <a href="{{ route('admin.export.csv') }}" class="btn btn-outline btn-sm">📥 এক্সপোর্ট (CSV)</a>
         @endif
         <a href="{{ route('register') }}" target="_blank" class="btn btn-primary btn-sm">+ নতুন সদস্য ফরম</a>
@@ -53,14 +56,14 @@
 </div>
 
 @php
-    $filtering = collect(request()->only(['search', 'shift', 'activity', 'status', 'blood_group']))->filter()->isNotEmpty();
+    $filtering = collect(request()->only(['search', 'shift', 'activity', 'status', 'blood_group', 'joined']))->filter()->isNotEmpty();
 @endphp
 <button type="button" class="mem-filter-toggle {{ $filtering ? 'on' : '' }}" onclick="document.getElementById('memFilter').classList.toggle('open'); this.classList.toggle('on')">
     🔍 খুঁজুন / ফিল্টার @if($filtering)<span style="font-size: 11px; background: #059669; color: #fff; border-radius: 20px; padding: 1px 8px; margin-left: 4px;">চালু</span>@endif <span class="chev">▾</span>
 </button>
 <!-- Search & Filter Bar -->
 <div id="memFilter" class="mem-filter {{ $filtering ? 'open' : '' }}" style="background: #fff; border: 1px solid var(--border-color); border-radius: var(--radius-lg); padding: 18px; margin-bottom: 20px; box-shadow: var(--shadow-sm);">
-    <form action="{{ route('admin.members.index') }}" method="GET" class="adm-filter" style="display: grid; grid-template-columns: 2fr 1fr 1fr 1fr auto; gap: 12px; align-items: end;">
+    <form action="{{ route('admin.members.index') }}" method="GET" class="adm-filter" style="display: grid; grid-template-columns: 2fr repeat(5, 1fr) auto; gap: 12px; align-items: end;">
         
         <div class="input-group">
             <label class="input-label" style="font-size: 12.5px;">নাম, আইডি, ফোন বা NID দিয়ে খুঁজুন</label>
@@ -95,6 +98,16 @@
                 <option value="verified" {{ request('status') == 'verified' ? 'selected' : '' }}>যাচাইকৃত (Verified)</option>
                 <option value="id_card_issued" {{ request('status') == 'id_card_issued' ? 'selected' : '' }}>কার্ড ইস্যু সম্পন্ন</option>
                 <option value="rejected" {{ request('status') == 'rejected' ? 'selected' : '' }}>বাতিলকৃত (Rejected)</option>
+            </select>
+        </div>
+
+        <div class="input-group">
+            <label class="input-label" style="font-size: 12.5px;">নিবন্ধন (Registered)</label>
+            <select name="joined" class="input-control">
+                <option value="">যেকোনো সময়</option>
+                @foreach(\App\Http\Controllers\AdminController::JOINED as $jk => $jl)
+                    <option value="{{ $jk }}" {{ (string) request('joined') === (string) $jk ? 'selected' : '' }}>{{ $jl }}</option>
+                @endforeach
             </select>
         </div>
 

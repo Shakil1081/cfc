@@ -311,7 +311,7 @@
   });
 
   function downloadPdf() {
-    var p = new URLSearchParams({!! json_encode((object) request()->only(['search', 'shift', 'activity', 'status', 'blood_group', 'birthday']), JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP) !!});
+    var p = new URLSearchParams({!! json_encode((object) request()->only(['search', 'shift', 'activity', 'status', 'blood_group', 'birthday', 'joined']), JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP) !!});
     document.querySelectorAll('input[data-pick]').forEach(function (i) {
       if (i.checked && !/^c[a-z0-9]+$/.test(i.dataset.pick)) p.append('cols[]', i.dataset.pick);
     });

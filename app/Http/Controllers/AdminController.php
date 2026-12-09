@@ -73,6 +73,15 @@ class AdminController extends Controller
             $query->birthdayWithin(7, 1); // next 7 days, from tomorrow
         }
 
+        // Recent registrations (Bangladesh time): today, yesterday, last 7 / 30 days
+        if ($since = self::joinedSince($request->input('joined'))) {
+            [$from, $to] = $since;
+            $query->where('created_at', '>=', $from);
+            if ($to) {
+                $query->where('created_at', '<', $to);
+            }
+        }
+
         // Filter by Activity (running, badminton, ...)
         if (array_key_exists((string) $request->input('activity'), Member::ACTIVITIES)) {
             $query->whereJsonContains('activities', $request->input('activity'));
@@ -89,6 +98,21 @@ class AdminController extends Controller
         }
 
         return $query;
+    }
+
+    public const JOINED = ['today' => 'আজ', 'yesterday' => 'গতকাল', '7' => 'গত ৭ দিন', '30' => 'গত ৩০ দিন'];
+
+    /** [from, to|null] in UTC for a "joined" filter key, or null. */
+    protected static function joinedSince($key): ?array
+    {
+        $today = now('Asia/Dhaka')->startOfDay();
+        return match ((string) $key) {
+            'today' => [$today->copy()->utc(), null],
+            'yesterday' => [$today->copy()->subDay()->utc(), $today->copy()->utc()],
+            '7' => [$today->copy()->subDays(6)->utc(), null],
+            '30' => [$today->copy()->subDays(29)->utc(), null],
+            default => null,
+        };
     }
 
     /**
@@ -138,6 +162,7 @@ class AdminController extends Controller
         // What the list is filtered by, printed under the title
         $parts = [];
         if ($request->filled('search')) $parts[] = 'খোঁজ: ' . $request->input('search');
+        if (isset(self::JOINED[(string) $request->input('joined')])) $parts[] = 'নিবন্ধন: ' . self::JOINED[(string) $request->input('joined')];
         if ($request->filled('shift')) $parts[] = 'শিফট: ' . (Member::SHIFTS[$request->input('shift')] ?? $request->input('shift'));
         if ($request->filled('activity')) $parts[] = 'কার্যক্রম: ' . (Member::ACTIVITIES[$request->input('activity')] ?? $request->input('activity'));
         if ($request->filled('status')) $parts[] = 'স্ট্যাটাস: ' . $request->input('status');
@@ -252,7 +277,8 @@ class AdminController extends Controller
             $members = new \Illuminate\Pagination\LengthAwarePaginator($all->forPage($page, 15)->values(), $all->count(), 15, $page,
                 ['path' => $request->url(), 'query' => $request->query()]);
         } else {
-            $members = $query->committeeFirst()->latest()->paginate(15)->withQueryString();
+            $members = (self::joinedSince($request->input('joined')) ? $query->latest() : $query->committeeFirst()->latest())
+                ->paginate(15)->withQueryString();
         }
 
         // Members approved today, for the one-tap WhatsApp group post
@@ -265,8 +291,10 @@ class AdminController extends Controller
         $tm = now('Asia/Dhaka')->addDay();
         $birthdaysTomorrow = Member::whereNotNull('dob')->whereMonth('dob', $tm->month)->whereDay('dob', $tm->day)->count();
         $birthdaysUpcoming = Member::birthdayWithin(7, 1)->count();
+        $newThisWeek = Member::where('created_at', '>=', self::joinedSince('7')[0])->count();
+        $newToday = Member::where('created_at', '>=', self::joinedSince('today')[0])->count();
 
-        return view('admin.members.index', compact('members', 'approvedToday', 'birthdaysToday', 'birthdaysTomorrow', 'birthdaysUpcoming'));
+        return view('admin.members.index', compact('members', 'approvedToday', 'birthdaysToday', 'birthdaysTomorrow', 'birthdaysUpcoming', 'newThisWeek', 'newToday'));
     }
 
     /**
