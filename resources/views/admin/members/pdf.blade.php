@@ -33,7 +33,9 @@
     .id { width: 118px; font-weight: 700; color: #065f46; font-size: 12.5px; }
     .id small { display: block; color: #64748b; font-weight: 500; font-size: 11px; }
     .nm { min-width: 130px; }
-    .nm b { display: block; font-size: 13.5px; } .nm span { font-size: 11.5px; color: #64748b; }
+    .nm b { display: block; font-size: 13.5px; }
+    .nm .idn { display: block; color: #047857; font-weight: 700; font-size: 11.5px; }
+    .nm .post { display: block; color: #b45309; font-weight: 700; font-size: 11.5px; } .nm span { font-size: 11.5px; color: #64748b; }
     .mo { width: 104px; white-space: nowrap; }
     .rm { width: 150px; }
     .ft { margin-top: 12px; font-size: 11.5px; color: #64748b; display: flex; justify-content: space-between; }
@@ -72,7 +74,7 @@
   @php
     // Member details that can be shown (key => label, on by default?)
     $dataCols = [
-      'sl' => ['ক্রমিক', true], 'ph' => ['ছবি', true], 'id' => ['আইডি নম্বর', true], 'nm' => ['নাম', true], 'mo' => ['মোবাইল', true],
+      'sl' => ['ক্রমিক', true], 'ph' => ['ছবি', true], 'nm' => ['নাম ও আইডি', true], 'mo' => ['মোবাইল', true],
       'sh' => ['শিফট', false], 'bl' => ['রক্তের গ্রুপ', false], 'ts' => ['টি-শার্ট সাইজ', false], 'gn' => ['লিঙ্গ', false],
       'dob' => ['জন্ম তারিখ / বয়স', false], 'em' => ['জরুরী নম্বর', false], 'ad' => ['ঠিকানা', false], 'st' => ['স্ট্যাটাস', false],
     ];
@@ -126,8 +128,7 @@
         <tr>
           <th class="sl" data-col="sl">ক্র.</th>
           <th class="ph" data-col="ph">ছবি</th>
-          <th class="id" data-col="id">আইডি নম্বর</th>
-          <th data-col="nm">নাম</th>
+          <th data-col="nm">নাম ও আইডি</th>
           <th class="mo" data-col="mo">মোবাইল</th>
           <th data-col="sh">শিফট</th>
           <th data-col="bl">রক্ত</th>
@@ -153,8 +154,11 @@
                 <div class="no">{{ mb_substr($m->name_bn ?: $m->name_en, 0, 1) }}</div>
               @endif
             </td>
-            <td class="id" data-col="id">{{ $m->member_id ?: $m->form_id }}@if($m->member_id)<small>{{ $m->form_id }}</small>@endif</td>
-            <td class="nm" data-col="nm"><b>{{ $m->name_bn }}</b><span>{{ $m->name_en }}</span></td>
+            <td class="nm" data-col="nm">
+              <b>{{ $m->name_bn ?: $m->name_en }}</b>
+              <span class="idn">{{ $m->member_id ?: $m->form_id }}</span>
+              @if(isset($posts[$m->id]))<span class="post">পদ: {{ $posts[$m->id]['designation'] }}</span>@endif
+            </td>
             <td class="mo" data-col="mo">{{ $m->phone }}</td>
             <td data-col="sh" style="font-size: 12px; white-space: nowrap;">{{ \App\Models\Member::SHIFTS_SHORT[$m->shift] ?? $m->shift_label }}</td>
             <td data-col="bl" style="font-weight: 700; color: #b91c1c; text-align: center;">{{ $m->blood_group ?? '-' }}</td>
@@ -180,7 +184,6 @@
     </div>
   </div>
 
-  <script src="https://cdn.jsdelivr.net/npm/html2pdf.js@0.10.1/dist/html2pdf.bundle.min.js"></script>
   <script>
   var PREF_KEY = 'cfc_list_pdf_cols';
   function cells(key) { return document.querySelectorAll('#sheet [data-col="' + key + '"]'); }
@@ -230,27 +233,22 @@
     document.getElementById('newCol').addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); addCustomCol(); } });
   })();
 
+  // The PDF is made on the server (mPDF, Bangla font) with the ticked columns, title and page direction
   function downloadPdf() {
-    var btn = document.getElementById('pdfBtn');
-    if (typeof html2pdf === 'undefined') { window.print(); return; } // library blocked: print → Save as PDF
-    var label = btn.textContent;
-    btn.disabled = true; btn.textContent = '⏳ তৈরি হচ্ছে...';
-    var sheet = document.getElementById('sheet');
-    var land = document.getElementById('landscape').checked;
-    sheet.style.width = land ? '1030px' : '700px'; sheet.style.padding = '0'; sheet.style.boxShadow = 'none';
-    (document.fonts ? document.fonts.ready : Promise.resolve()).then(function () {
-      return html2pdf().set({
-        margin: [10, 12, 10, 12],
-        filename: (document.getElementById('sheetTitle').value.trim() || 'CFC-Member-List').replace(/[\\/:*?"<>|]+/g, '-') + '-' + @json(now('Asia/Dhaka')->format('Y-m-d')) + '.pdf',
-        image: { type: 'jpeg', quality: 0.95 },
-        html2canvas: { scale: 2, useCORS: true, backgroundColor: '#ffffff' },
-        jsPDF: { unit: 'mm', format: 'a4', orientation: land ? 'landscape' : 'portrait' },
-        pagebreak: { mode: ['css', 'legacy'], avoid: ['tr'] }
-      }).from(sheet).save();
-    }).finally(function () {
-      sheet.style.width = ''; sheet.style.padding = ''; sheet.style.boxShadow = '';
-      btn.disabled = false; btn.textContent = label;
+    var p = new URLSearchParams(@json(request()->only(['search', 'shift', 'activity', 'status', 'blood_group', 'birthday'])));
+    document.querySelectorAll('input[data-pick]').forEach(function (i) {
+      if (i.checked && !/^c[a-z0-9]+$/.test(i.dataset.pick)) p.append('cols[]', i.dataset.pick);
     });
+    document.querySelectorAll('#blankChips label.c').forEach(function (lab) {
+      var i = lab.querySelector('input');
+      if (i && /^c[a-z0-9]+$/.test(i.dataset.pick) && i.checked) p.append('custom[]', lab.querySelector('span').textContent);
+    });
+    p.set('title', document.getElementById('sheetTitle').value.trim());
+    if (document.getElementById('landscape').checked) p.set('land', '1');
+    var btn = document.getElementById('pdfBtn'), label = btn.textContent;
+    btn.disabled = true; btn.textContent = '⏳ তৈরি হচ্ছে...';
+    setTimeout(function () { btn.disabled = false; btn.textContent = label; }, 4000);
+    window.location.href = @json(route('admin.members.pdf.download')) + '?' + p.toString();
   }
   </script>
 </body>

@@ -94,14 +94,40 @@ class AdminController extends Controller
     /**
      * Printable / PDF list of the members on the current filter: photo, ID, name, mobile and an empty remark column.
      */
-    public function membersPdf(Request $request)
-    {
-        abort_unless(auth()->user()->isSuperAdmin(), 403, 'শুধুমাত্র সুপার অ্যাডমিন সদস্য তালিকা ডাউনলোড করতে পারেন।');
+    /** Columns the member-list PDF can show: key => [heading, kind]; 'blank' columns are empty for writing by hand. */
+    public const LIST_PDF_COLUMNS = [
+        'sl' => ['ক্র.', 'data'], 'ph' => ['ছবি', 'data'], 'nm' => ['নাম ও আইডি', 'data'], 'mo' => ['মোবাইল', 'data'],
+        'sh' => ['শিফট', 'data'], 'bl' => ['রক্ত', 'data'], 'ts' => ['টি-শার্ট', 'data'], 'gn' => ['লিঙ্গ', 'data'],
+        'dob' => ['জন্ম তারিখ', 'data'], 'em' => ['জরুরী নম্বর', 'data'], 'ad' => ['ঠিকানা', 'data'], 'st' => ['স্ট্যাটাস', 'data'],
+        'food' => ['খাবার (Food)', 'blank'], 'att' => ['উপস্থিতি', 'blank'], 'pay' => ['টাকা / চাঁদা', 'blank'],
+        'tsg' => ['টি-শার্ট গ্রহণ', 'blank'], 'sig' => ['স্বাক্ষর', 'blank'], 'rm' => ['মন্তব্য (Remark)', 'blank'],
+    ];
 
+    /** Members for the list PDF (current filters): committee members first (by their rank), then by member ID. */
+    protected function listPdfData(Request $request): array
+    {
         $query = $this->filteredMembers($request);
-        $members = $request->input('birthday') === 'upcoming'
-            ? $query->get()->sortBy(fn ($m) => [$m->days_to_birthday, $m->name_bn])->values()
-            : $query->orderByRaw('member_id IS NULL')->orderBy('member_id')->orderBy('form_id')->limit(2000)->get();
+        $members = $query->limit(3000)->get();
+
+        // Active committee posts: member id => [best rank, designation(s)]
+        $posts = rescue(fn () => \App\Models\CommitteeMember::query()
+            ->whereIn('member_id', $members->pluck('id'))
+            ->whereHas('committee', fn ($c) => $c->where('is_active', true))
+            ->orderBy('rank_order')->get(['member_id', 'designation_bn', 'rank_order'])
+            ->groupBy('member_id')
+            ->map(fn ($rows) => ['rank' => (int) $rows->min('rank_order'), 'designation' => $rows->pluck('designation_bn')->unique()->implode(', ')]),
+            collect(), false);
+
+        if ($request->input('birthday') === 'upcoming') {
+            $members = $members->sortBy(fn ($m) => [$m->days_to_birthday, $m->name_bn])->values();
+        } else {
+            $members = $members->sortBy(fn ($m) => [
+                isset($posts[$m->id]) ? 0 : 1,                // committee first
+                $posts[$m->id]['rank'] ?? 0,                  // by post rank
+                $m->member_id ? 0 : 1,                        // then members with a member ID
+                (string) ($m->member_id ?: $m->form_id),
+            ])->values();
+        }
 
         // What the list is filtered by, printed under the title
         $parts = [];
@@ -112,9 +138,66 @@ class AdminController extends Controller
         if ($request->filled('blood_group')) $parts[] = 'রক্ত: ' . $request->input('blood_group');
         if ($request->filled('birthday')) $parts[] = ['today' => 'আজকের জন্মদিন', 'tomorrow' => 'আগামীকাল জন্মদিন', 'upcoming' => 'আসন্ন জন্মদিন (৭ দিন)'][$request->input('birthday')] ?? '';
 
-        return view('admin.members.pdf', [
-            'members' => $members,
-            'filterText' => implode(' • ', array_filter($parts)),
+        return ['members' => $members, 'posts' => $posts, 'filterText' => implode(' • ', array_filter($parts))];
+    }
+
+    /** Member list PDF: choose columns on screen (preview). Super admin only. */
+    public function membersPdf(Request $request)
+    {
+        abort_unless(auth()->user()->isSuperAdmin(), 403, 'শুধুমাত্র সুপার অ্যাডমিন সদস্য তালিকা ডাউনলোড করতে পারেন।');
+
+        return view('admin.members.pdf', $this->listPdfData($request) + ['columns' => self::LIST_PDF_COLUMNS]);
+    }
+
+    /** The real PDF file, made on the server with mPDF and a Bangla font (correct যুক্তাক্ষর). Super admin only. */
+    public function membersPdfDownload(Request $request)
+    {
+        abort_unless(auth()->user()->isSuperAdmin(), 403, 'শুধুমাত্র সুপার অ্যাডমিন সদস্য তালিকা ডাউনলোড করতে পারেন।');
+
+        $cols = array_values(array_intersect(array_keys(self::LIST_PDF_COLUMNS), (array) $request->input('cols', [])));
+        if (!$cols) {
+            $cols = ['sl', 'ph', 'nm', 'mo', 'rm'];
+        }
+        $custom = collect((array) $request->input('custom', []))
+            ->map(fn ($c) => mb_substr(trim(strip_tags((string) $c)), 0, 30))->filter()->take(8)->values()->all();
+        $title = mb_substr(trim(strip_tags((string) $request->input('title'))), 0, 80) ?: 'সদস্য তালিকা ও আবেদনসমূহ';
+        $landscape = $request->boolean('land');
+
+        $data = $this->listPdfData($request) + [
+            'columns' => self::LIST_PDF_COLUMNS, 'cols' => $cols, 'custom' => $custom, 'title' => $title, 'landscape' => $landscape,
+        ];
+        $html = view('admin.members.pdf-mpdf', $data)->render();
+
+        @set_time_limit(300);
+        @ini_set('memory_limit', '512M');
+        $tmp = storage_path('app/mpdf');
+        if (!is_dir($tmp)) {
+            @mkdir($tmp, 0775, true);
+        }
+        $defaults = (new \Mpdf\Config\ConfigVariables())->getDefaults();
+        $fontDefaults = (new \Mpdf\Config\FontVariables())->getDefaults();
+        $mpdf = new \Mpdf\Mpdf([
+            'mode' => 'utf-8',
+            'format' => $landscape ? 'A4-L' : 'A4',
+            'margin_left' => 10, 'margin_right' => 10, 'margin_top' => 12, 'margin_bottom' => 14,
+            'tempDir' => $tmp,
+            'fontDir' => array_merge($defaults['fontDir'], [resource_path('fonts')]),
+            'fontdata' => $fontDefaults['fontdata'] + [
+                'hindsiliguri' => ['R' => 'HindSiliguri-Regular.ttf', 'B' => 'HindSiliguri-Bold.ttf', 'useOTL' => 0xFF],
+            ],
+            'default_font' => 'hindsiliguri',
+        ]);
+        $mpdf->SetTitle($title);
+        $mpdf->SetAuthor(setting('site_name_bn', 'চন্দ্রিমা ফিটনেস ক্লাব'));
+        $mpdf->SetFooter(setting('site_name_bn', 'চন্দ্রিমা ফিটনেস ক্লাব') . ' • গোপনীয়||পৃষ্ঠা {PAGENO} / {nbpg}');
+        $mpdf->WriteHTML($html);
+
+        $file = preg_replace('/[\\\\\/:*?"<>|]+/u', '-', $title) . '-' . now('Asia/Dhaka')->format('Y-m-d') . '.pdf';
+
+        return response($mpdf->Output('', \Mpdf\Output\Destination::STRING_RETURN), 200, [
+            'Content-Type' => 'application/pdf',
+            'Content-Disposition' => "attachment; filename=\"member-list.pdf\"; filename*=UTF-8''" . rawurlencode($file),
+            'Cache-Control' => 'no-store, private',
         ]);
     }
 
