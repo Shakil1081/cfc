@@ -57,9 +57,9 @@ class Committee extends Model
         };
     }
 
-    /** Is the public committee application form open? (admin switch; open by default) */
+    /** Is the public committee application form open? (super admin switch; closed until turned on) */
     public static function applicationsOpen(): bool
     {
-        return (string) setting('committee_apply_open', '1') !== '0';
+        return (string) setting('committee_apply_open', '0') === '1';
     }
 }
