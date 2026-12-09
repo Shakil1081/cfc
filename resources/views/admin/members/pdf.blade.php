@@ -52,6 +52,15 @@
     .pick button { font-family: inherit; font-weight: 700; font-size: 13px; padding: 7px 12px; border-radius: 8px; border: 0; cursor: pointer; background: #059669; color: #fff; }
     .pick .x { background: #fee2e2; color: #b91c1c; padding: 0 6px; margin-left: 2px; border-radius: 10px; font-size: 12px; }
     td.blank { min-width: 70px; }
+    /* leave out / bring back a person (screen only) */
+    .rx { float: right; border: 0; background: #fee2e2; color: #b91c1c; font-weight: 700; border-radius: 6px; padding: 1px 7px; cursor: pointer; font-size: 12px; font-family: inherit; }
+    tr.off td { opacity: .35; text-decoration: line-through; }
+    tr.off .rx { opacity: 1; background: #dcfce7; color: #15803d; text-decoration: none; }
+    tr.off { display: table-row; }
+    #sheet.hide-off tr.off { display: none; }
+    tr.extra td { background: #fffbeb !important; }
+    .gst { display: block; color: #b45309; font-weight: 700; font-size: 11.5px; }
+    @media print { .rx { display: none !important; } tr.off { display: none !important; } }
     thead th { white-space: nowrap; }
     #sheet.land { width: 1060px; }
     @media print {
@@ -101,6 +110,17 @@
       <input type="text" id="newCol" maxlength="30" placeholder="নিজের কলাম যোগ করুন, যেমন: গাড়ির সিট, রুম নম্বর">
       <button type="button" onclick="addCustomCol()">+ কলাম যোগ</button>
     </div>
+    <div class="grp">তালিকায় কে থাকবে</div>
+    <div style="font-size: 12.5px; color: #475569; margin-bottom: 6px;">
+      কাউকে বাদ দিতে নিচের তালিকায় নামের পাশে <b style="color: #b91c1c;">✕</b> চাপুন (আবার চাপলে ফিরে আসবে)। বাদ দেওয়া: <b id="offCount">০</b> জন
+      <label class="c" style="margin-left: 6px; padding: 3px 9px;"><input type="checkbox" id="hideOff"> বাদ দেওয়াদের লুকান</label>
+    </div>
+    <div class="row">
+      <input type="text" id="exName" maxlength="60" placeholder="নতুন নাম যোগ করুন (যেমন: অতিথি / পরিবারের সদস্য)" style="flex: 2 1 200px;">
+      <input type="text" id="exPhone" maxlength="20" inputmode="tel" placeholder="মোবাইল (ঐচ্ছিক)" style="flex: 1 1 120px;">
+      <input type="text" id="exNote" maxlength="30" placeholder="পরিচয় (ঐচ্ছিক), যেমন: অতিথি" style="flex: 1 1 120px;">
+      <button type="button" onclick="addExtra()">+ নাম যোগ</button>
+    </div>
     <div class="grp">শিরোনাম ও পেজ</div>
     <div class="row">
       <input type="text" id="sheetTitle" maxlength="80" value="সদস্য তালিকা ও আবেদনসমূহ" placeholder="তালিকার শিরোনাম, যেমন: শীতকালীন পিকনিক — খাবার তালিকা">
@@ -115,7 +135,7 @@
         <div class="sub" id="subTitle">সদস্য তালিকা ও আবেদনসমূহ</div>
       </div>
       <div class="meta">
-        মোট: <b>{{ bn_num($members->count()) }}</b> জন<br>
+        মোট: <b id="totalCount">{{ bn_num($members->count()) }}</b> জন<br>
         তারিখ: {{ bn_num(now('Asia/Dhaka')->format('d/m/Y')) }}
       </div>
     </div>
@@ -145,7 +165,7 @@
       </thead>
       <tbody>
         @forelse($members as $i => $m)
-          <tr>
+          <tr data-mid="{{ $m->id }}">
             <td class="sl" data-col="sl">{{ bn_num($i + 1) }}</td>
             <td class="ph" data-col="ph">
               @if($m->photo_path)
@@ -155,6 +175,7 @@
               @endif
             </td>
             <td class="nm" data-col="nm">
+              <button type="button" class="rx" title="তালিকা থেকে বাদ দিন / ফিরিয়ে আনুন" onclick="toggleOff(this)">✕</button>
               <b>{{ $m->name_bn ?: $m->name_en }}</b>
               <span class="idn">{{ $m->member_id ?: $m->form_id }}</span>
               @if(isset($posts[$m->id]))<span class="post">পদ: {{ $posts[$m->id]['designation'] }}</span>@endif
@@ -234,6 +255,61 @@
   })();
 
   // The PDF is made on the server (mPDF, Bangla font) with the ticked columns, title and page direction
+  // ---- leave people out / add people who are not in the list
+  function bn(n) { return String(n).replace(/[0-9]/g, function (d) { return '০১২৩৪৫৬৭৮৯'[d]; }); }
+  function renumber() {
+    var n = 0, off = 0;
+    document.querySelectorAll('#sheet tbody tr').forEach(function (tr) {
+      if (tr.querySelector('.empty')) return;
+      if (tr.classList.contains('off')) { off++; return; }
+      n++; var sl = tr.querySelector('td[data-col="sl"]'); if (sl) sl.textContent = bn(n);
+    });
+    document.getElementById('totalCount').textContent = bn(n);
+    document.getElementById('offCount').textContent = bn(off);
+  }
+  function toggleOff(btn) {
+    var tr = btn.closest('tr'); tr.classList.toggle('off');
+    btn.textContent = tr.classList.contains('off') ? '↺' : '✕';
+    renumber();
+  }
+  document.getElementById('hideOff').addEventListener('change', function () { document.getElementById('sheet').classList.toggle('hide-off', this.checked); });
+
+  function addExtra() {
+    var nameEl = document.getElementById('exName'), name = nameEl.value.trim();
+    if (!name) { nameEl.focus(); return; }
+    var phone = document.getElementById('exPhone').value.replace(/[^0-9+]/g, '');
+    var note = document.getElementById('exNote').value.trim();
+    var head = document.querySelectorAll('#sheet thead th');
+    var tr = document.createElement('tr'); tr.className = 'extra';
+    tr.dataset.extra = JSON.stringify({ name: name, phone: phone, note: note });
+    head.forEach(function (th) {
+      var td = document.createElement('td'); td.dataset.col = th.dataset.col;
+      if (th.dataset.custom) td.className = 'blank';
+      var k = th.dataset.col;
+      if (k === 'ph') { td.className = 'ph'; td.innerHTML = '<div class="no"></div>'; td.firstChild.textContent = name.charAt(0); }
+      else if (k === 'nm') {
+        td.className = 'nm';
+        td.innerHTML = '<button type="button" class="rx" title="মুছুন">✕</button><b></b><span class="gst"></span>';
+        td.querySelector('b').textContent = name;
+        td.querySelector('.gst').textContent = note || 'অতিথি';
+        td.querySelector('.rx').addEventListener('click', function () { tr.remove(); renumber(); });
+      }
+      else if (k === 'mo') { td.className = 'mo'; td.textContent = phone; }
+      else if (k === 'sl') { td.className = 'sl'; }
+      td.style.display = th.style.display;
+      tr.appendChild(td);
+    });
+    var body = document.querySelector('#sheet tbody'), empty = body.querySelector('.empty');
+    if (empty) empty.closest('tr').remove();
+    body.appendChild(tr);
+    ['exName', 'exPhone', 'exNote'].forEach(function (id) { document.getElementById(id).value = ''; });
+    nameEl.focus();
+    renumber();
+  }
+  ['exName', 'exPhone', 'exNote'].forEach(function (id) {
+    document.getElementById(id).addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); addExtra(); } });
+  });
+
   function downloadPdf() {
     var p = new URLSearchParams({!! json_encode((object) request()->only(['search', 'shift', 'activity', 'status', 'blood_group', 'birthday']), JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP) !!});
     document.querySelectorAll('input[data-pick]').forEach(function (i) {
@@ -244,6 +320,10 @@
       if (i && /^c[a-z0-9]+$/.test(i.dataset.pick) && i.checked) p.append('custom[]', lab.querySelector('span').textContent);
     });
     p.set('title', document.getElementById('sheetTitle').value.trim());
+    document.querySelectorAll('#sheet tbody tr.off[data-mid]').forEach(function (tr) { p.append('exclude[]', tr.dataset.mid); });
+    document.querySelectorAll('#sheet tbody tr.extra').forEach(function (tr) {
+      var x = JSON.parse(tr.dataset.extra); p.append('extra[]', [x.name, x.phone, x.note].join('|'));
+    });
     if (document.getElementById('landscape').checked) p.set('land', '1');
     var btn = document.getElementById('pdfBtn'), label = btn.textContent;
     btn.disabled = true; btn.textContent = '⏳ তৈরি হচ্ছে...';

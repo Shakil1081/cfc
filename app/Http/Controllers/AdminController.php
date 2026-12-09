@@ -118,6 +118,12 @@ class AdminController extends Controller
             ->map(fn ($rows) => ['rank' => (int) $rows->min('rank_order'), 'designation' => $rows->pluck('designation_bn')->unique()->implode(', ')]),
             collect(), false);
 
+        // People left out on the PDF page
+        $exclude = array_map('intval', (array) $request->input('exclude', []));
+        if ($exclude) {
+            $members = $members->reject(fn ($m) => in_array($m->id, $exclude, true));
+        }
+
         if ($request->input('birthday') === 'upcoming') {
             $members = $members->sortBy(fn ($m) => [$m->days_to_birthday, $m->name_bn])->values();
         } else {
@@ -137,6 +143,27 @@ class AdminController extends Controller
         if ($request->filled('status')) $parts[] = 'স্ট্যাটাস: ' . $request->input('status');
         if ($request->filled('blood_group')) $parts[] = 'রক্ত: ' . $request->input('blood_group');
         if ($request->filled('birthday')) $parts[] = ['today' => 'আজকের জন্মদিন', 'tomorrow' => 'আগামীকাল জন্মদিন', 'upcoming' => 'আসন্ন জন্মদিন (৭ দিন)'][$request->input('birthday')] ?? '';
+
+        // People added by hand on the PDF page (guests etc.): "name|phone|note", shown after the members
+        $extra = collect((array) $request->input('extra', []))->take(200)->map(function ($line) {
+            [$name, $phone, $note] = array_pad(explode('|', (string) $line, 3), 3, '');
+            $name = mb_substr(trim(strip_tags($name)), 0, 60);
+            if ($name === '') {
+                return null;
+            }
+            $m = new Member();
+            $m->forceFill([
+                'name_bn' => $name,
+                'phone' => mb_substr(preg_replace('/[^0-9+]/', '', $phone), 0, 20) ?: null,
+            ]);
+            $m->setAttribute('extra_note', mb_substr(trim(strip_tags($note)), 0, 30) ?: 'অতিথি');
+            $m->setAttribute('is_extra', true);
+
+            return $m;
+        })->filter()->values();
+        if ($extra->isNotEmpty()) {
+            $members = $members->concat($extra)->values();
+        }
 
         return ['members' => $members, 'posts' => $posts, 'filterText' => implode(' • ', array_filter($parts))];
     }
@@ -184,7 +211,7 @@ class AdminController extends Controller
             $mpdf = new \Mpdf\Mpdf([
                 'mode' => 'utf-8',
                 'format' => $landscape ? 'A4-L' : 'A4',
-                'margin_left' => 10, 'margin_right' => 10, 'margin_top' => 36, 'margin_bottom' => 16,
+                'margin_left' => 10, 'margin_right' => 10, 'margin_top' => 32, 'margin_bottom' => 14,
                 'margin_header' => 8, 'margin_footer' => 6,
                 'tempDir' => $tmp,
                 'fontDir' => array_merge($defaults['fontDir'], [resource_path('fonts')]),

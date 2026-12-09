@@ -19,7 +19,7 @@
 
   // Column widths (mm) and alignment; blank columns share what is left
   $pageW = $landscape ? 277 : 190;
-  $fixed = ['sl' => 10, 'ph' => 15, 'mo' => 27, 'sh' => 22, 'bl' => 13, 'ts' => 14, 'gn' => 14, 'dob' => 22, 'em' => 27, 'st' => 22];
+  $fixed = ['sl' => 8, 'ph' => 11, 'mo' => 23, 'sh' => 22, 'bl' => 13, 'ts' => 14, 'gn' => 14, 'dob' => 22, 'em' => 27, 'st' => 22];
   $align = ['sl' => 'center', 'ph' => 'center', 'mo' => 'center', 'bl' => 'center', 'ts' => 'center', 'gn' => 'center', 'dob' => 'center', 'st' => 'center', 'sh' => 'center', 'em' => 'center'];
   $blankKeys = array_merge(array_values(array_filter($cols, fn ($k) => $columns[$k][1] === 'blank')), array_map(fn ($i) => 'custom' . $i, array_keys($custom)));
   $used = 0;
@@ -40,29 +40,29 @@
 <meta charset="UTF-8">
 <style>
   @page {
-    margin-top: 36mm; margin-bottom: 16mm; margin-left: 10mm; margin-right: 10mm;
+    margin-top: 32mm; margin-bottom: 16mm; margin-left: 10mm; margin-right: 10mm;
     margin-header: 8mm; margin-footer: 6mm;
     header: html_lh; footer: html_ft;
   }
-  body { font-family: hindsiliguri; font-size: 10pt; color: #0f172a; }
-  .club { font-size: 17pt; font-weight: bold; color: #065f46; }
-  .club-en { font-size: 8pt; color: #047857; font-weight: bold; }
-  .addr { font-size: 8.5pt; color: #475569; }
-  .doc { font-size: 8.5pt; color: #475569; text-align: right; }
-  .title { font-size: 12pt; font-weight: bold; color: #ffffff; background: #065f46; padding: 5px 8px; }
-  .flt { font-size: 8.5pt; color: #d1fae5; background: #065f46; padding: 5px 8px; text-align: right; }
+  body { font-family: hindsiliguri; font-size: 8.5pt; color: #0f172a; }
+  .club { font-size: 15pt; font-weight: bold; color: #065f46; }
+  .club-en { font-size: 7pt; color: #047857; font-weight: bold; }
+  .addr { font-size: 7.5pt; color: #475569; }
+  .doc { font-size: 7.5pt; color: #475569; text-align: right; }
+  .title { font-size: 10.5pt; font-weight: bold; color: #ffffff; background: #065f46; padding: 5px 8px; }
+  .flt { font-size: 7.5pt; color: #d1fae5; background: #065f46; padding: 5px 8px; text-align: right; }
 
   table.list { width: 100%; border-collapse: collapse; }
-  table.list th { background: #ecfdf5; color: #064e3b; font-weight: bold; font-size: 9pt; padding: 6px 4px;
+  table.list th { background: #ecfdf5; color: #064e3b; font-weight: bold; font-size: 8pt; padding: 4px 3px;
                   border-top: 1.2px solid #065f46; border-bottom: 1.2px solid #065f46; border-left: 0.5px solid #a7f3d0; border-right: 0.5px solid #a7f3d0; }
-  table.list td { border: 0.5px solid #cbd5e1; padding: 4px 5px; vertical-align: middle; font-size: 9.5pt; }
+  table.list td { border: 0.5px solid #cbd5e1; padding: 2.5px 4px; vertical-align: middle; font-size: 8.5pt; }
   tr.even td { background: #f8fafc; }
-  .nm { font-weight: bold; font-size: 10.5pt; color: #0f172a; }
-  .idn { color: #047857; font-size: 8pt; font-weight: bold; }
-  .post { color: #b45309; font-size: 8pt; font-weight: bold; }
-  .muted { color: #64748b; font-size: 8pt; }
-  .ini { background: #ecfdf5; color: #059669; font-weight: bold; font-size: 13pt; }
-  .ft td { font-size: 7.5pt; color: #64748b; border-top: 0.6px solid #94a3b8; padding-top: 3px; }
+  .nm { font-weight: bold; font-size: 9pt; color: #0f172a; }
+  .idn { color: #047857; font-size: 7pt; font-weight: bold; }
+  .post { color: #b45309; font-size: 7pt; font-weight: bold; }
+  .muted { color: #64748b; font-size: 7pt; }
+  .ini { background: #ecfdf5; color: #059669; font-weight: bold; font-size: 10pt; }
+  .ft td { font-size: 6.5pt; color: #64748b; border-top: 0.6px solid #94a3b8; padding-top: 3px; }
 </style>
 </head>
 <body>
@@ -72,7 +72,7 @@
   <table width="100%" style="border-collapse: collapse;">
     <tr>
       @if($logo)
-        <td width="17mm" style="vertical-align: middle;"><img src="{{ $logo }}" style="width: 14mm; height: 14mm;"></td>
+        <td width="17mm" style="vertical-align: middle;"><img src="{{ $logo }}" style="width: 12mm; height: 12mm;"></td>
       @endif
       <td style="vertical-align: middle;">
         <div class="club">{{ $siteName }}</div>
@@ -121,39 +121,47 @@
       <tr class="{{ $i % 2 ? 'even' : '' }}">
         @foreach($cols as $k)
           @php $al = $align[$k] ?? 'left'; @endphp
+          @if($m->is_extra && in_array($k, ['sh', 'bl', 'ts', 'gn', 'dob', 'em', 'ad', 'st'], true))
+            <td></td>
+          @else
           @switch($k)
             @case('sl')<td style="text-align: {{ $al }}; color: #475569;">{{ bn_num($i + 1) }}</td>@break
             @case('ph')
               @php $local = $m->photo_path ? storage_path('app/public/' . $m->photo_path) : null; @endphp
               <td style="text-align: center; padding: 2px;">
                 @if($local && is_file($local))
-                  <img src="{{ $local }}" style="width: 11mm; height: 13mm; border: 0.5px solid #cbd5e1;">
+                  <img src="{{ $local }}" style="width: 8mm; height: 9.5mm; border: 0.5px solid #cbd5e1;">
                 @else
-                  <table width="100%" style="border-collapse: collapse;"><tr><td class="ini" style="text-align: center; height: 13mm; padding: 0; border: 0;">{{ mb_substr($m->name_bn ?: $m->name_en, 0, 1) }}</td></tr></table>
+                  <table width="100%" style="border-collapse: collapse;"><tr><td class="ini" style="text-align: center; height: 9.5mm; padding: 0; border: 0;">{{ mb_substr($m->name_bn ?: $m->name_en, 0, 1) }}</td></tr></table>
                 @endif
               </td>
             @break
             @case('nm')
               <td>
                 <div class="nm">{{ $m->name_bn ?: $m->name_en }}</div>
-                <div class="idn">{{ $m->member_id ?: $m->form_id }}</div>
+                @if($m->is_extra)
+                  <div class="post">{{ $m->extra_note }}</div>
+                @else
+                  <div class="idn">{{ $m->member_id ?: $m->form_id }}</div>
+                @endif
                 @if(isset($posts[$m->id]))<div class="post">পদ: {{ $posts[$m->id]['designation'] }}</div>@endif
               </td>
             @break
             @case('mo')<td style="text-align: {{ $al }}; white-space: nowrap;">{{ $m->phone }}</td>@break
-            @case('sh')<td style="text-align: {{ $al }}; font-size: 8.5pt;">{{ \App\Models\Member::SHIFTS_SHORT[$m->shift] ?? $m->shift_label }}</td>@break
+            @case('sh')<td style="text-align: {{ $al }}; font-size: 7.5pt;">{{ \App\Models\Member::SHIFTS_SHORT[$m->shift] ?? $m->shift_label }}</td>@break
             @case('bl')<td style="text-align: {{ $al }}; color: #b91c1c; font-weight: bold;">{{ $m->blood_group ?? '—' }}</td>@break
             @case('ts')<td style="text-align: {{ $al }}; font-weight: bold;">{{ $m->tshirt_size ?? '—' }}</td>@break
-            @case('gn')<td style="text-align: {{ $al }}; font-size: 8.5pt;">{{ ['male' => 'পুরুষ', 'female' => 'মহিলা', 'other' => 'অন্যান্য'][$m->gender] ?? '—' }}</td>@break
+            @case('gn')<td style="text-align: {{ $al }}; font-size: 7.5pt;">{{ ['male' => 'পুরুষ', 'female' => 'মহিলা', 'other' => 'অন্যান্য'][$m->gender] ?? '—' }}</td>@break
             @case('dob')<td style="text-align: {{ $al }}; font-size: 8.5pt;">@if($m->dob){{ bn_num($m->dob->format('d/m/Y')) }}<br><span class="muted">{{ bn_num($m->dob->age) }} বছর</span>@else — @endif</td>@break
-            @case('em')<td style="text-align: {{ $al }}; font-size: 8.5pt;">{{ $m->emergency_contact_phone ?? '—' }}@if($m->emergency_contact_relation)<br><span class="muted">{{ $m->emergency_contact_relation }}</span>@endif</td>@break
-            @case('ad')<td style="font-size: 8pt;">{{ $m->present_address ?? '—' }}</td>@break
-            @case('st')<td style="text-align: {{ $al }}; font-size: 8.5pt;">{{ $m->status_badge['label_bn'] ?? $m->status }}</td>@break
-            @default<td style="height: 15mm;"></td>
+            @case('em')<td style="text-align: {{ $al }}; font-size: 7.5pt;">{{ $m->emergency_contact_phone ?? '—' }}@if($m->emergency_contact_relation)<br><span class="muted">{{ $m->emergency_contact_relation }}</span>@endif</td>@break
+            @case('ad')<td style="font-size: 7pt;">{{ $m->present_address ?? '—' }}</td>@break
+            @case('st')<td style="text-align: {{ $al }}; font-size: 7.5pt;">{{ $m->is_extra ? '—' : ($m->status_badge['label_bn'] ?? $m->status) }}</td>@break
+            @default<td style="height: 10mm;"></td>
           @endswitch
+          @endif
         @endforeach
         @foreach($custom as $c)
-          <td style="height: 15mm;"></td>
+          <td style="height: 10mm;"></td>
         @endforeach
       </tr>
     @empty
