@@ -206,24 +206,37 @@ function downloadBdCard(id, name) {
   .mem-filter .input-control, .mem-filter select, .mem-filter input { padding: 8px 10px !important; font-size: 13.5px !important; min-height: 0 !important; height: auto !important; }
   .mem-filter .btn { padding: 8px 14px !important; font-size: 13.5px !important; }
 }
-/* Phones: each member becomes a card instead of a wide table that scrolls sideways */
+/* Phones: each member becomes a compact card instead of a wide table that scrolls sideways */
+.mem-table .c-qk, .mem-table .ac-i { display: none; }
 @media (max-width: 700px) {
-  .mem-wrap { padding: 10px !important; background: transparent !important; border: 0 !important; box-shadow: none !important; }
+  .mem-wrap { padding: 0 !important; background: transparent !important; border: 0 !important; box-shadow: none !important; }
   .mem-table, .mem-table tbody { display: block; width: 100%; min-width: 0 !important; }
   .mem-table thead { display: none; }
-  .mem-table tr { display: grid; grid-template-columns: 54px 1fr 1fr auto; grid-template-areas:
-      "ph nm nm ac" "ph id id id" "mo mo db db" "bl bl fe fe" "st st st st";
-    gap: 6px 10px; background: #fff; border: 1px solid var(--border-color); border-radius: 14px; padding: 12px; margin-bottom: 12px;
-    box-shadow: 0 1px 3px rgba(0,0,0,.05); }
+  .mem-table tr { display: grid; grid-template-columns: 50px auto 1fr auto; grid-template-areas:
+      "ph nm nm ac" "ph id id id" "ph bl db db" "qk qk qk qk" "st st st st";
+    gap: 4px 10px; align-items: center; background: #fff; border: 1px solid var(--border-color); border-radius: 14px; padding: 11px 12px; margin-bottom: 10px;
+    box-shadow: 0 1px 2px rgba(0,0,0,.04); }
   .mem-table td { display: block; padding: 0 !important; border: 0 !important; width: auto !important; text-align: left !important; min-width: 0; }
-  .mem-table td[data-label]::before { content: attr(data-label); display: block; font-size: 11px; color: var(--text-muted); font-weight: 600; margin-bottom: 2px; }
-  .mem-table .c-ph { grid-area: ph; } .mem-table .c-ph img, .mem-table .c-ph > div { width: 54px !important; height: 62px !important; }
-  .mem-table .c-nm { grid-area: nm; font-size: 15px; } .mem-table .c-id { grid-area: id; font-size: 12.5px; }
-  .mem-table .c-ac { grid-area: ac; } .mem-table .c-mo { grid-area: mo; font-weight: 600; }
-  .mem-table .c-db { grid-area: db; white-space: normal !important; }
-  .mem-table .c-bl { grid-area: bl; } .mem-table .c-fe { grid-area: fe; }
-  .mem-table .c-st { grid-area: st; border-top: 1px dashed var(--border-color) !important; padding-top: 8px !important; }
-  .mem-table .c-st select { width: 100%; padding: 8px 10px !important; font-size: 13.5px !important; }
+  .mem-table td[data-label]::before { display: none; }
+  .mem-table .c-ph { grid-area: ph; align-self: start; } .mem-table .c-ph img, .mem-table .c-ph > div { width: 50px !important; height: 58px !important; border-radius: 10px !important; }
+  .mem-table .c-nm { grid-area: nm; font-size: 15px; line-height: 1.25; } .mem-table .c-nm div { display: none; }
+  .mem-table .c-id { grid-area: id; font-size: 11.5px; color: #475569; } .mem-table .c-id br { display: none; } .mem-table .c-id span { margin-left: 6px; }
+  .mem-table .c-ac { grid-area: ac; align-self: start; }
+  .mem-table .c-ac summary { padding: 2px 10px !important; font-size: 18px !important; line-height: 1.2; border-radius: 10px !important; }
+  .mem-table .ac-t { display: none; } .mem-table .ac-i { display: inline; }
+  .mem-table .c-mo, .mem-table .c-fe.zero { display: none; }
+  .mem-table .c-fe { grid-area: qk; display: none; }
+  .mem-table .c-bl { grid-area: bl; } .mem-table .c-bl strong { display: inline-block; background: #fef2f2; border-radius: 6px; padding: 1px 7px; font-size: 12px; }
+  .mem-table .c-db { grid-area: db; white-space: normal !important; font-size: 12px; display: flex !important; flex-wrap: wrap; gap: 4px; align-items: center; }
+  .mem-table .c-db br, .mem-table .c-db .dob-full { display: none; }
+  .mem-table .c-db .badge { margin: 0 !important; font-size: 11px !important; padding: 2px 7px !important; }
+  .mem-table .c-db .dob-age { background: #f1f5f9; color: #334155 !important; border-radius: 6px; padding: 1px 7px; font-size: 12px !important; }
+  .mem-table .c-qk { grid-area: qk; display: flex; gap: 6px; margin-top: 6px; }
+  .mem-table .qk { flex: 1; text-align: center; padding: 7px 4px; border-radius: 10px; border: 1px solid var(--border-color); font-size: 12.5px; font-weight: 700; color: #334155; text-decoration: none; background: #f8fafc; white-space: nowrap; }
+  .mem-table .qk-call { color: #0369a1; background: #f0f9ff; border-color: #bae6fd; }
+  .mem-table .qk-wa { color: #15803d; background: #f0fdf4; border-color: #bbf7d0; }
+  .mem-table .c-st { grid-area: st; margin-top: 2px; }
+  .mem-table .c-st select { width: 100%; padding: 7px 10px !important; font-size: 13px !important; border-radius: 10px !important; }
   .mem-table tr:has(td[colspan]) { display: block; }
 }
 </style>
@@ -277,14 +290,14 @@ function downloadBdCard(id, name) {
                                 @elseif(($dtb = $m->days_to_birthday) !== null && $dtb <= 7)
                                     <span class="badge" style="background: #fdf2f8; color: #9d174d; font-size: 11.5px; margin-bottom: 3px;">📅 {{ strtr((string) $dtb, ['০','১','২','৩','৪','৫','৬','৭','৮','৯']) }} দিন পর জন্মদিন</span><br>
                                 @endif
-                                {{ $m->dob->format('d/m/Y') }}
-                                <div style="font-size: 11.5px; color: var(--text-muted);">{{ $m->dob->age }} বছর</div>
+                                <span class="dob-full">{{ $m->dob->format('d/m/Y') }}</span>
+                                <div class="dob-age" style="font-size: 11.5px; color: var(--text-muted);">{{ $m->dob->age }} বছর</div>
                             @else
                                 -
                             @endif
                         </td>
                         <td class="c-bl" data-label="রক্ত"><strong style="color: #b91c1c;">{{ $m->blood_group ?? '-' }}</strong></td>
-                        <td class="c-fe" data-label="ফি" style="font-weight: 600;">৳ {{ number_format($m->paid_amount, 0) }}</td>
+                        <td class="c-fe {{ $m->paid_amount > 0 ? '' : 'zero' }}" data-label="ফি" style="font-weight: 600;">৳ {{ number_format($m->paid_amount, 0) }}</td>
                         <td class="c-st" data-label="স্ট্যাটাস">
                             <form action="{{ route('admin.members.status', $m->admin_key) }}" method="POST" style="display: inline;">
                                 @csrf
@@ -296,9 +309,16 @@ function downloadBdCard(id, name) {
                                 </select>
                             </form>
                         </td>
+                        @php $waNum = preg_match('/^01[3-9]\d{8}$/', (string) $m->phone) ? '88' . $m->phone : null; @endphp
+                        <td class="c-qk">
+                            <a href="tel:{{ $m->phone }}" class="qk qk-call">📞 কল</a>
+                            @if($waNum)<a href="https://wa.me/{{ $waNum }}?text={{ rawurlencode('আসসালামু আলাইকুম ' . ($m->name_bn ?: $m->name_en) . ",
+") }}" target="_blank" rel="noopener" class="qk qk-wa">💬 WhatsApp</a>@endif
+                            <a href="{{ route('admin.members.show', $m->admin_key) }}" class="qk">👁️ দেখুন</a>
+                        </td>
                         <td class="c-ac" style="text-align: right; white-space: nowrap;">
                             <details class="act-dd">
-                                <summary class="btn btn-sm btn-outline">অ্যাকশন ▾</summary>
+                                <summary class="btn btn-sm btn-outline"><span class="ac-t">অ্যাকশন ▾</span><span class="ac-i">⋯</span></summary>
                                 <div class="act-menu">
                                     <a href="{{ route('admin.members.show', $m->admin_key) }}">👁️ বিস্তারিত</a>
                                     <a href="{{ route('admin.members.edit', $m->admin_key) }}">✏️ সম্পাদনা</a>
@@ -306,7 +326,6 @@ function downloadBdCard(id, name) {
                                     @if($m->member_id)
                                         <a href="{{ route('id.card', $m->member_id) }}" target="_blank">🪪 আইডি কার্ড</a>
                                     @endif
-                                    @php $waNum = preg_match('/^01[3-9]\d{8}$/', (string) $m->phone) ? '88' . $m->phone : null; @endphp
                                     @if($waNum)
                                         <a href="https://wa.me/{{ $waNum }}?text={{ rawurlencode('আসসালামু আলাইকুম ' . ($m->name_bn ?: $m->name_en) . ",\n") }}" target="_blank" rel="noopener" style="color: #15803d;">💬 WhatsApp মেসেজ</a>
                                     @endif
