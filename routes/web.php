@@ -16,7 +16,7 @@ use Illuminate\Support\Facades\Route;
 
 /*
 |--------------------------------------------------------------------------
-| Web Routes - CF Club (Community Fitness Club)
+| Web Routes - CF Club (Chandrima Fitness Club)
 |--------------------------------------------------------------------------
 */
 

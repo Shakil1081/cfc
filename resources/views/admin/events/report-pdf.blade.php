@@ -1,7 +1,7 @@
 {{-- Full event report for mPDF (Bangla font): details, participants, income, costs, balance, signatures. --}}
 @php
   $siteName = setting('site_name_bn', 'চন্দ্রিমা ফিটনেস ক্লাব');
-  $siteNameEn = setting('site_name_en', 'CF Club (Community Fitness Club)');
+  $siteNameEn = setting('site_name_en', 'CF Club (Chandrima Fitness Club)');
   $address = setting('address_bn', 'এভিনিউ-০৬, গ্রীন সিটি, মোহাম্মদপুর, ঢাকা-১২০৭');
   $logo = null;
   $up = setting('site_logo');

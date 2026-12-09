@@ -116,7 +116,7 @@ class DatabaseSeeder extends Seeder
         $defaultSettings = [
             'site_name_bn' => ['চন্দ্রিমা ফিটনেস ক্লাব', 'general'],
             'facebook_url' => ['https://www.facebook.com/ChandrimaFitnessClub', 'contact'],
-            'site_name_en' => ['CF Club (Community Fitness Club)', 'general'],
+            'site_name_en' => ['CF Club (Chandrima Fitness Club)', 'general'],
             'tagline_bn' => ['সুস্থ দেহ প্রশান্ত মন, কর্মব্যস্ত সুখী জীবন', 'general'],
             'tagline_en' => ['Healthy Body, Peaceful Mind, Busy & Happy Life', 'general'],
             'about_short' => ['একটি সম্পূর্ণ স্বেচ্ছাসেবী ও কমিউনিটি ভিত্তিক সকালের ফিটনেস ক্লাব। নিয়মিত ব্যায়াম, সুস্থ জীবনযাপন এবং সামাজিক সম্প্রীতি গড়ে তোলাই আমাদের লক্ষ্য।', 'general'],
