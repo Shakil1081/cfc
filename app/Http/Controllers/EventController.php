@@ -49,6 +49,7 @@ class EventController extends Controller
 
         $recentDonations = $event->donations()
             ->where('status', 'verified')
+            ->whereNull('participant_id') // participation fees are not shown as public donations
             ->latest()
             ->take(12)
             ->get();

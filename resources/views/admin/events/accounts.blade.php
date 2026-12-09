@@ -18,6 +18,7 @@
     </div>
     <div style="display: flex; gap: 8px; flex-wrap: wrap;">
         <a href="{{ route('admin.events.donations', $event->id) }}" class="btn btn-outline btn-sm">দাতা তালিকা</a>
+        <a href="{{ route('admin.events.participants', $event->id) }}" class="btn btn-outline btn-sm">অংশগ্রহণকারী</a>
         <a href="{{ route('admin.events.sponsors', $event->id) }}" class="btn btn-outline btn-sm">স্পন্সর</a>
         <a href="{{ route('admin.events.accounts.export', $event->id) }}" class="btn btn-outline btn-sm">⬇ হিসাব Excel (CSV)</a>
         <button type="button" class="btn btn-outline btn-sm" onclick="window.print()">🖨 প্রিন্ট</button>

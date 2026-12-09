@@ -13,6 +13,7 @@
         <button type="button" class="btn btn-primary btn-sm" onclick="document.getElementById('cashBox').toggleAttribute('open')">
             + নগদ অনুদান যোগ করুন
         </button>
+        <a href="{{ route('admin.events.participants', $event->id) }}" class="btn btn-outline btn-sm">অংশগ্রহণকারী</a>
         <a href="{{ route('admin.events.accounts', $event->id) }}" class="btn btn-outline btn-sm">
             আয়-ব্যয়ের হিসাব
         </a>

@@ -15,7 +15,7 @@ class AdminEventController extends Controller
      */
     public function index()
     {
-        $events = Event::withCount('donations')
+        $events = Event::withCount(['donations', 'participants'])
             ->latest('event_date')
             ->paginate(15);
 
@@ -55,6 +55,8 @@ class AdminEventController extends Controller
             'is_free' => 'nullable|boolean',
             'target_fund' => 'required_unless:is_free,1|nullable|numeric|min:0',
             'min_donation' => 'nullable|numeric|min:0',
+            'member_fee' => 'nullable|numeric|min:0',
+            'guest_fee' => 'nullable|numeric|min:0',
             'banner' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:3072',
             'bkash_number' => 'nullable|string|max:50',
             'nagad_number' => 'nullable|string|max:50',
@@ -94,6 +96,8 @@ class AdminEventController extends Controller
             'event_time' => $validated['event_time'] ?? null,
             'target_fund' => $request->boolean('is_free') ? 0 : ($validated['target_fund'] ?? 0),
             'min_donation' => $validated['min_donation'] ?? 100,
+            'member_fee' => $validated['member_fee'] ?? 0,
+            'guest_fee' => $validated['guest_fee'] ?? 0,
             'banner_path' => $bannerPath,
             'bkash_number' => $validated['bkash_number'] ?? null,
             'nagad_number' => $validated['nagad_number'] ?? null,
@@ -136,6 +140,8 @@ class AdminEventController extends Controller
             'is_free' => 'nullable|boolean',
             'target_fund' => 'required_unless:is_free,1|nullable|numeric|min:0',
             'min_donation' => 'nullable|numeric|min:0',
+            'member_fee' => 'nullable|numeric|min:0',
+            'guest_fee' => 'nullable|numeric|min:0',
             'banner' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:3072',
             'bkash_number' => 'nullable|string|max:50',
             'nagad_number' => 'nullable|string|max:50',
@@ -164,6 +170,8 @@ class AdminEventController extends Controller
             'event_time' => $validated['event_time'] ?? null,
             'target_fund' => $request->boolean('is_free') ? 0 : ($validated['target_fund'] ?? 0),
             'min_donation' => $validated['min_donation'] ?? 100,
+            'member_fee' => $validated['member_fee'] ?? 0,
+            'guest_fee' => $validated['guest_fee'] ?? 0,
             'bkash_number' => $validated['bkash_number'] ?? null,
             'nagad_number' => $validated['nagad_number'] ?? null,
             'rocket_number' => $validated['rocket_number'] ?? null,

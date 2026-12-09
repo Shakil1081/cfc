@@ -4,6 +4,7 @@ use App\Http\Controllers\AdminCommitteeController;
 use App\Http\Controllers\AdminComplaintController;
 use App\Http\Controllers\AdminController;
 use App\Http\Controllers\AdminEventController;
+use App\Http\Controllers\AdminEventParticipantController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\CommitteeController;
 use App\Http\Controllers\ComplaintController;
@@ -118,6 +119,17 @@ Route::middleware(['auth', 'role:super_admin|admin|verifier|event_manager', 'eve
     Route::post('/events/{id}/sponsors', [AdminEventController::class, 'storeSponsor'])->middleware('role:super_admin|admin|event_manager')->name('events.sponsors.store');
     Route::put('/sponsors/{sponsorId}', [AdminEventController::class, 'updateSponsor'])->middleware('role:super_admin|admin|event_manager')->name('events.sponsors.update');
     Route::delete('/sponsors/{sponsorId}', [AdminEventController::class, 'destroySponsor'])->middleware('role:super_admin')->name('events.sponsors.destroy');
+    // Event participants (members + guests, member fee / guest fee)
+    Route::middleware('role:super_admin|admin|event_manager')->group(function () {
+        Route::get('/events/{id}/participants', [AdminEventParticipantController::class, 'index'])->name('events.participants');
+        Route::get('/events/{id}/participants/search', [AdminEventParticipantController::class, 'search'])->name('events.participants.search');
+        Route::post('/events/{id}/participants/members', [AdminEventParticipantController::class, 'storeMembers'])->name('events.participants.members');
+        Route::post('/events/{id}/participants/guest', [AdminEventParticipantController::class, 'storeGuest'])->name('events.participants.guest');
+        Route::get('/events/{id}/participants/pdf', [AdminEventParticipantController::class, 'pdf'])->middleware('throttle:10,1')->name('events.participants.pdf');
+        Route::put('/participants/{pid}', [AdminEventParticipantController::class, 'update'])->name('events.participants.update');
+        Route::delete('/participants/{pid}', [AdminEventParticipantController::class, 'destroy'])->name('events.participants.destroy');
+        Route::post('/participants/{pid}/pay', [AdminEventParticipantController::class, 'pay'])->name('events.participants.pay');
+    });
     Route::post('/donations/{id}/status', [AdminEventController::class, 'updateDonationStatus'])->middleware('role:super_admin|admin|event_manager')->name('donations.status');
 
     // Complaint & Feedback Management

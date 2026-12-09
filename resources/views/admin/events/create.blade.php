@@ -92,6 +92,22 @@
                     <input type="number" name="target_fund" class="input-control" value="{{ old('target_fund', 50000) }}" min="0" step="500" required>
                 </div>
             </div>
+
+            <div class="col-6">
+                <div class="input-group">
+                    <label class="input-label">👤 সদস্য ফি (প্রতি জন, টাকা)</label>
+                    <input type="number" name="member_fee" class="input-control" value="{{ old('member_fee', 0) }}" min="0" step="1">
+                    <small style="color: var(--text-muted);">অংশগ্রহণকারী তালিকায় সদস্য যোগ করলে এই ফি ধরা হবে। ০ = ফ্রি।</small>
+                </div>
+            </div>
+
+            <div class="col-6">
+                <div class="input-group">
+                    <label class="input-label">🧑‍🤝‍🧑 অতিথি ফি (প্রতি জন, টাকা)</label>
+                    <input type="number" name="guest_fee" class="input-control" value="{{ old('guest_fee', 0) }}" min="0" step="1">
+                    <small style="color: var(--text-muted);">অতিথি (সদস্য নন) যোগ করলে এই ফি ধরা হবে।</small>
+                </div>
+            </div>
         </div>
 
         <div class="input-group" style="margin-top: 14px;">

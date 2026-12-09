@@ -98,6 +98,9 @@
                             <a href="{{ route('admin.events.donations', $ev->id) }}" class="btn btn-sm btn-primary" title="তহবিল ও দাতা তালিকা">
                                 তহবিল ({{ $ev->donations_count }})
                             </a>
+                            <a href="{{ route('admin.events.participants', $ev->id) }}" class="btn btn-sm btn-outline" title="অংশগ্রহণকারী (সদস্য ও অতিথি)">
+                                অংশগ্রহণকারী ({{ $ev->participants_count ?? 0 }})
+                            </a>
                             <a href="{{ route('admin.events.accounts', $ev->id) }}" class="btn btn-sm btn-outline" title="আয়-ব্যয়ের হিসাব">
                                 আয়-ব্যয়
                             </a>

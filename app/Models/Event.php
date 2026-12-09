@@ -37,6 +37,8 @@ class Event extends Model
         'event_time',
         'target_fund',
         'min_donation',
+        'member_fee',
+        'guest_fee',
         'banner_path',
         'bkash_number',
         'nagad_number',
@@ -52,6 +54,8 @@ class Event extends Model
         'end_date' => 'date',
         'target_fund' => 'decimal:2',
         'min_donation' => 'decimal:2',
+        'member_fee' => 'decimal:2',
+        'guest_fee' => 'decimal:2',
         'is_published' => 'boolean',
         'is_free' => 'boolean',
         'show_accounts' => 'boolean',
@@ -63,6 +67,12 @@ class Event extends Model
     public function donations(): HasMany
     {
         return $this->hasMany(EventDonation::class);
+    }
+
+    /** Participants (members and guests) */
+    public function participants(): HasMany
+    {
+        return $this->hasMany(EventParticipant::class);
     }
 
     /**

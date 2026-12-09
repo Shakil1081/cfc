@@ -17,6 +17,7 @@
         <h1 style="font-size: 24px; color: var(--text-dark); margin-top: 4px;">{{ $event->title_bn }} — স্পন্সর</h1>
     </div>
     <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+        <a href="{{ route('admin.events.participants', $event->id) }}" class="btn btn-outline btn-sm">অংশগ্রহণকারী</a>
         <a href="{{ route('admin.events.accounts', $event->id) }}" class="btn btn-outline btn-sm">আয়-ব্যয়ের হিসাব</a>
         <a href="{{ route('events.show', $event->slug) }}" target="_blank" class="btn btn-outline btn-sm">পাবলিক পেজ ↗</a>
     </div>

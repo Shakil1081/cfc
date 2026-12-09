@@ -18,6 +18,7 @@ class EventDonation extends Model
         'receipt_no',
         'event_id',
         'member_id',
+        'participant_id',
         'donor_name',
         'donor_phone',
         'donor_email',
