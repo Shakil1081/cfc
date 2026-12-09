@@ -72,7 +72,7 @@
             <div class="col-6">
                 <div class="input-group">
                     <label class="input-label">Club Name (English) <span class="required">*</span></label>
-                    <input type="text" name="site_name_en" class="input-control" value="{{ old('site_name_en', setting('site_name_en', 'CF Club (Chandrima Fitness Club)')) }}" required>
+                    <input type="text" name="site_name_en" class="input-control" value="{{ old('site_name_en', setting('site_name_en', 'Chandrima Fitness Club')) }}" required>
                 </div>
             </div>
 

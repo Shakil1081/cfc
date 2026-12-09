@@ -1,4 +1,4 @@
-# 🏋️‍♂️ CF Club (Chandrima Fitness Club)
+# 🏋️‍♂️ Chandrima Fitness Club
 ### চন্দ্রিমা ফিটনেস ক্লাব (সিএফ ক্লাব)
 
 > **"স্বাস্থ্যই সম্পদ — সুস্থ থাকুন, প্রাণবন্ত থাকুন"**  
@@ -135,7 +135,7 @@
 
 ## 💻 Laravel Application Overview & Setup
 
-CF Club (Chandrima Fitness Club)-এর জন্য একটি পূর্ণাঙ্গ, আধুনিক ও প্রফেশনাল **Laravel 10** অ্যাপ্লিকেশন তৈরি করা হয়েছে।
+Chandrima Fitness Club-এর জন্য একটি পূর্ণাঙ্গ, আধুনিক ও প্রফেশনাল **Laravel 10** অ্যাপ্লিকেশন তৈরি করা হয়েছে।
 
 ### 🌟 প্রধান সুবিধাসমূহ (Key Features)
 

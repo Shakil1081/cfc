@@ -99,7 +99,7 @@
                 @endif
                 <div class="brand-text">
                     <h1 style="letter-spacing: 0; line-height: 1.3;">{{ setting('site_name_bn', 'চন্দ্রিমা ফিটনেস ক্লাব') }}</h1>
-                    <span>{{ setting('site_name_en', 'CF Club') }} • ঢাকা</span>
+                    <span>{{ setting('site_name_en', 'Chandrima Fitness Club') }} • ঢাকা</span>
                 </div>
             </a>
 
@@ -177,7 +177,7 @@
         <div class="container">
             <div class="footer-grid">
                 <div class="footer-brand">
-                    <h3>{{ setting('site_name_en', 'CF Club') }} ({{ setting('site_name_bn', 'চন্দ্রিমা ফিটনেস ক্লাব') }})</h3>
+                    <h3>{{ setting('site_name_en', 'Chandrima Fitness Club') }} ({{ setting('site_name_bn', 'চন্দ্রিমা ফিটনেস ক্লাব') }})</h3>
                     <p style="color: #94a3b8; font-size: 13.5px; margin-bottom: 12px; line-height: 1.5;">
                         {{ setting('about_short', 'একটি সম্পূর্ণ স্বেচ্ছাসেবী ও কমিউনিটি ভিত্তিক সকালের ফিটনেস ক্লাব। নিয়মিত ব্যায়াম, সুস্থ জীবনযাপন এবং সামাজিক সম্প্রীতি গড়ে তোলাই আমাদের লক্ষ্য।') }}
                     </p>
@@ -230,7 +230,7 @@
             </div>
 
             <div class="footer-bottom">
-                <p>© {{ date('Y') }} {{ setting('site_name_en', 'CF Club') }}. সর্বস্বত্ব সংরক্ষিত।</p>
+                <p>© {{ date('Y') }} {{ setting('site_name_en', 'Chandrima Fitness Club') }}. সর্বস্বত্ব সংরক্ষিত।</p>
             </div>
         </div>
     </footer>

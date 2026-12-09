@@ -13,8 +13,8 @@ return new class extends Migration
             return;
         }
         DB::table('settings')->where('key', 'site_name_en')
-            ->where('value', 'like', '%Community Fitness Club%')
-            ->update(['value' => 'CF Club (Chandrima Fitness Club)', 'updated_at' => now()]);
+            ->where(fn ($q) => $q->where('value', 'like', '%Community Fitness Club%')->orWhere('value', 'CF Club (Chandrima Fitness Club)'))
+            ->update(['value' => 'Chandrima Fitness Club', 'updated_at' => now()]);
         \App\Models\Setting::clearCache();
     }
 
