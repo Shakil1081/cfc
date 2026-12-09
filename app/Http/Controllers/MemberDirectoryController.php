@@ -35,16 +35,16 @@ class MemberDirectoryController extends Controller
 
         $perPage = in_array((int) $request->input('per_page'), [10, 20, 50, 100], true) ? (int) $request->input('per_page') : 12;
 
-        // Committee members always first (by post), then: registration order (default), random, newest, oldest or by name
+        // Committee members always first (by post), then: age, elders first (default), registration order, random, newest, oldest or by name
         $query->committeeFirst();
         $sort = $request->input('sort');
         if ($sort === 'new') {
             $query->orderByRaw('approved_at IS NULL, approved_at DESC')->orderByDesc('id');
         } elseif ($sort === 'old') {
             $query->orderByRaw('approved_at IS NULL, approved_at ASC')->orderBy('id');
-        } elseif ($sort === 'age') {
-            // Elders first (respect by age); members without a birth date go last
-            $query->orderByRaw('dob IS NULL')->orderBy('dob')->orderBy('id');
+        } elseif ($sort === 'reg') {
+            // Registration order: the form / member number comes from the row id, so the lowest id registered first
+            $query->orderBy('id');
         } elseif ($sort === 'name') {
             $query->orderBy('name_bn')->orderBy('id');
         } elseif ($sort === 'random') {
@@ -62,8 +62,8 @@ class MemberDirectoryController extends Controller
                 $query->orderByRaw('((id * 7919 + ?) * 104729) % 1000003', [$seed % 1000003])->orderBy('id');
             }
         } else {
-            // Registration order: the form / member number comes from the row id, so the lowest id registered first
-            $query->orderBy('id');
+            // Default: elders first (respect by age); members without a birth date go last
+            $query->orderByRaw('dob IS NULL')->orderBy('dob')->orderBy('id');
         }
 
         $members = $query
