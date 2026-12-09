@@ -3,7 +3,34 @@
 @section('title', 'ড্যাশবোর্ড - চন্দ্রিমা ফিটনেস ক্লাব Admin')
 
 @section('content')
-<div style="margin-bottom: 24px; display: flex; justify-content: space-between; align-items: center;">
+<style>
+@media (max-width: 760px) {
+  .db-head { flex-wrap: wrap; gap: 10px; margin-bottom: 16px !important; }
+  .db-head h1 { font-size: 20px !important; }
+  .db-head .btn { padding: 6px 12px !important; font-size: 12.5px !important; border-radius: 20px !important; }
+  .stat-grid { gap: 10px !important; margin-bottom: 16px !important; }
+  .stat-card { padding: 12px !important; gap: 10px !important; }
+  .stat-card .stat-icon { width: 38px !important; height: 38px !important; font-size: 17px !important; flex-shrink: 0; }
+  .stat-card .stat-val { font-size: 21px !important; }
+  .stat-card .stat-label { font-size: 11.5px !important; line-height: 1.3; }
+  .db-row { grid-template-columns: 1fr !important; gap: 14px !important; margin-bottom: 16px !important; }
+  .db-box { padding: 14px !important; }
+  .db-shifts { grid-template-columns: 1fr 1fr !important; gap: 10px !important; }
+  .db-shifts > div { padding: 12px 8px !important; }
+  .db-shifts > div > div:nth-child(2) { font-size: 20px !important; white-space: nowrap; }
+  /* recent applications: one card per person */
+  .db-recent thead { display: none; }
+  .db-recent, .db-recent tbody { display: block; min-width: 0 !important; width: 100%; }
+  .db-recent tr { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; border: 1px solid var(--border-color); border-radius: 12px; padding: 10px 12px; margin-bottom: 10px; }
+  .db-recent td { display: block; padding: 0 !important; border: 0 !important; font-size: 12.5px; }
+  .db-recent .r-nm { order: 1; flex: 1 1 0; min-width: 0; font-size: 14px; } .db-recent .r-ac { order: 2; flex-shrink: 0; }
+  .db-recent .r-ac .btn { padding: 5px 10px !important; font-size: 12px !important; }
+  .db-recent .r-id { order: 3; flex-basis: 100%; }
+  .db-recent .r-mo { order: 4; } .db-recent .r-sh { order: 5; } .db-recent .r-bl { order: 6; } .db-recent .r-st { order: 7; } .db-recent .r-dt { order: 8; margin-left: auto; }
+  .db-recent tr:has(td[colspan]) { display: block; }
+}
+</style>
+<div class="db-head" style="margin-bottom: 24px; display: flex; justify-content: space-between; align-items: center;">
     <div>
         <h1 style="font-size: 24px; color: var(--text-dark); margin-bottom: 4px;">অ্যাডমিন ড্যাশবোর্ড</h1>
         <p style="color: var(--text-muted); font-size: 14px;">চন্দ্রিমা ফিটনেস ক্লাব (CF Club) সদস্য ও রেজিস্ট্রেশন সারসংক্ষেপ</p>
@@ -54,12 +81,12 @@
 </div>
 
 <!-- Shift & Fund Statistics Row -->
-<div style="display: grid; grid-template-columns: 2fr 1fr; gap: 20px; margin-bottom: 28px;">
+<div class="db-row" style="display: grid; grid-template-columns: 2fr 1fr; gap: 20px; margin-bottom: 28px;">
     
     <!-- Shift Distribution -->
-    <div style="background: #fff; border: 1px solid var(--border-color); border-radius: var(--radius-lg); padding: 22px; box-shadow: var(--shadow-sm);">
+    <div class="db-box" style="background: #fff; border: 1px solid var(--border-color); border-radius: var(--radius-lg); padding: 22px; box-shadow: var(--shadow-sm);">
         <h3 style="font-size: 16px; margin-bottom: 16px; color: var(--text-dark);">🕒 শিফট অনুযায়ী সদস্য বণ্টন</h3>
-        <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; text-align: center;">
+        <div class="db-shifts" style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; text-align: center;">
             <div style="background: #f8fafc; padding: 16px; border-radius: var(--radius-md); border-top: 3px solid #059669;">
                 <div style="font-size: 13px; color: var(--text-muted); margin-bottom: 4px;">🌅 সকালের শিফট</div>
                 <div style="font-size: 22px; font-weight: 800; color: #059669;">{{ $stats['morning_count'] }} জন</div>
@@ -87,7 +114,7 @@
     </div>
 
     <!-- Financial Summary -->
-    <div style="background: #fff; border: 1px solid var(--border-color); border-radius: var(--radius-lg); padding: 22px; box-shadow: var(--shadow-sm);">
+    <div class="db-box" style="background: #fff; border: 1px solid var(--border-color); border-radius: var(--radius-lg); padding: 22px; box-shadow: var(--shadow-sm);">
         <h3 style="font-size: 16px; margin-bottom: 14px; color: var(--text-dark);">💰 আদায়কৃত মোট ফি</h3>
         <div style="font-size: 32px; font-weight: 800; color: var(--primary); margin-bottom: 8px;">
             ৳ {{ number_format($stats['total_funds'], 2) }}
@@ -100,14 +127,14 @@
 </div>
 
 <!-- Recent Applications Table -->
-<div style="background: #fff; border: 1px solid var(--border-color); border-radius: var(--radius-lg); padding: 22px; box-shadow: var(--shadow-sm);">
-    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
+<div class="db-box" style="background: #fff; border: 1px solid var(--border-color); border-radius: var(--radius-lg); padding: 22px; box-shadow: var(--shadow-sm);">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; gap: 10px; flex-wrap: wrap;">
         <h3 style="font-size: 17px; color: var(--text-dark);">📋 সাম্প্রতিক সদস্য আবেদনসমূহ</h3>
         <a href="{{ route('admin.members.index') }}" style="font-size: 13.5px; font-weight: 600;">সবগুলো দেখুন →</a>
     </div>
 
     <div class="table-responsive">
-        <table class="data-table">
+        <table class="data-table db-recent">
             <thead>
                 <tr>
                     <th>ফরম / সদস্য আইডি</th>
@@ -123,28 +150,28 @@
             <tbody>
                 @forelse($recentMembers as $m)
                     <tr>
-                        <td>
+                        <td class="r-id">
                             <strong>{{ $m->form_id }}</strong>
                             @if($m->member_id)
                                 <br><span style="font-size: 11px; color: var(--primary); font-weight: bold;">{{ $m->member_id }}</span>
                             @endif
                         </td>
-                        <td>
+                        <td class="r-nm">
                             <strong>{{ $m->name_bn }}</strong>
                             <div style="font-size: 12px; color: var(--text-muted);">{{ $m->name_en }}</div>
                         </td>
-                        <td>{{ $m->phone }}</td>
-                        <td><span class="badge badge-secondary">{{ $m->shift_label }}</span></td>
-                        <td><strong style="color: #b91c1c;">{{ $m->blood_group ?? '-' }}</strong></td>
-                        <td>
+                        <td class="r-mo">📞 {{ $m->phone }}</td>
+                        <td class="r-sh"><span class="badge badge-secondary">{{ $m->shift_label }}</span></td>
+                        <td class="r-bl"><strong style="color: #b91c1c;">{{ $m->blood_group ?? '-' }}</strong></td>
+                        <td class="r-st">
                             <span class="badge {{ $m->status_badge['class'] }}">
                                 {{ $m->status_badge['label_bn'] }}
                             </span>
                         </td>
-                        <td style="font-size: 12.5px; color: var(--text-muted);">
+                        <td class="r-dt" style="font-size: 12.5px; color: var(--text-muted);">
                             {{ $m->created_at->format('d/m/Y') }}
                         </td>
-                        <td style="text-align: right; white-space: nowrap;">
+                        <td class="r-ac" style="text-align: right; white-space: nowrap;">
                             <a href="{{ route('admin.members.show', $m->admin_key) }}" class="btn btn-sm btn-outline">বিস্তারিত</a>
                             <a href="{{ route('print.form', $m->form_id) }}" target="_blank" class="btn btn-sm btn-secondary" title="প্রিন্ট ফরম">🖨️</a>
                         </td>
