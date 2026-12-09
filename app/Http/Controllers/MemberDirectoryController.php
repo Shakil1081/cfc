@@ -35,14 +35,28 @@ class MemberDirectoryController extends Controller
 
         $perPage = in_array((int) $request->input('per_page'), [10, 20, 50, 100], true) ? (int) $request->input('per_page') : 12;
 
-        // Sort: newest approved first (default), oldest first, or by name
+        // Sort: random (default), newest approved first, oldest first, or by name
         $sort = $request->input('sort');
-        if ($sort === 'old') {
+        if ($sort === 'new') {
+            $query->orderByRaw('approved_at IS NULL, approved_at DESC')->orderByDesc('id');
+        } elseif ($sort === 'old') {
             $query->orderByRaw('approved_at IS NULL, approved_at ASC')->orderBy('id');
         } elseif ($sort === 'name') {
             $query->orderBy('name_bn')->orderBy('id');
         } else {
-            $query->orderByRaw('approved_at IS NULL, approved_at DESC')->orderByDesc('id');
+            // Random, but fixed for this visitor's session so page 2, 3 ... never repeat or skip anyone
+            $seed = session('dir_seed');
+            if (!$seed || $request->boolean('shuffle')) {
+                $seed = random_int(1, 2000000000);
+                session(['dir_seed' => $seed]);
+            }
+            $seed = (int) (is_array($seed) ? $seed[0] : $seed);
+            if (in_array($query->getConnection()->getDriverName(), ['mysql', 'mariadb'], true)) {
+                $query->orderByRaw('RAND(?)', [$seed]);
+            } else {
+                // other databases: a seeded scramble of the id
+                $query->orderByRaw('((id * 7919 + ?) * 104729) % 1000003', [$seed % 1000003])->orderBy('id');
+            }
         }
 
         $members = $query
