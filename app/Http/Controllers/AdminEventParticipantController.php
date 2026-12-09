@@ -13,7 +13,7 @@ use Illuminate\Support\Facades\DB;
 class AdminEventParticipantController extends Controller
 {
     public const METHODS = [
-        'cash' => 'নগদ', 'bkash' => 'বিকাশ', 'nagad' => 'নগদ (Nagad)', 'rocket' => 'রকেট', 'bank' => 'ব্যাংক',
+        'cash' => 'ক্যাশ', 'bkash' => 'বিকাশ', 'nagad' => 'নগদ (Nagad)', 'rocket' => 'রকেট', 'bank' => 'ব্যাংক',
     ];
 
     private const APPROVED = ['verified', 'id_card_issued'];
@@ -61,6 +61,8 @@ class AdminEventParticipantController extends Controller
             'paid' => $all->sum(fn ($p) => $p->paid),
             'due' => $all->sum(fn ($p) => $p->due),
             'unpaid' => $all->whereIn('pay_status', ['unpaid', 'partial'])->count(),
+            'total' => $all->count(),
+            'by_pay' => $all->groupBy('pay_status')->map->count(),
         ];
 
         $activities = Member::ACTIVITIES;
@@ -229,42 +231,6 @@ class AdminEventParticipantController extends Controller
         $withPay = !$request->has('nopay');
         $title = mb_substr(trim(strip_tags((string) $request->input('title'))), 0, 80) ?: ($event->title_bn . ' — অংশগ্রহণকারী তালিকা');
 
-        @set_time_limit(300);
-        @ini_set('memory_limit', '512M');
-        $tmp = storage_path('app/mpdf');
-        if (!is_dir($tmp)) {
-            @mkdir($tmp, 0775, true);
-        }
-        $defaults = (new \Mpdf\Config\ConfigVariables())->getDefaults();
-        $fontDefaults = (new \Mpdf\Config\FontVariables())->getDefaults();
-
-        $build = function (?int $total) use ($event, $list, $withPay, $title, $tmp, $defaults, $fontDefaults) {
-            $html = view('admin.events.participants-pdf', compact('event', 'list', 'withPay', 'title'))->render();
-            $html = strtr($html, ['{PAGENO} / {nbpg}' => '{PAGENO} / ' . ($total ? bn_num($total) : '{nbpg}')]);
-            $mpdf = new \Mpdf\Mpdf([
-                'mode' => 'utf-8', 'format' => 'A4',
-                'margin_left' => 10, 'margin_right' => 10, 'margin_top' => 32, 'margin_bottom' => 14,
-                'margin_header' => 8, 'margin_footer' => 6,
-                'tempDir' => $tmp,
-                'fontDir' => array_merge($defaults['fontDir'], [resource_path('fonts')]),
-                'fontdata' => $fontDefaults['fontdata'] + [
-                    'hindsiliguri' => ['R' => 'HindSiliguri-Regular.ttf', 'B' => 'HindSiliguri-Bold.ttf', 'useOTL' => 0xFF],
-                ],
-                'default_font' => 'hindsiliguri',
-            ]);
-            $mpdf->SetTitle($title);
-            $mpdf->PageNumSubstitutions[] = ['from' => 1, 'reset' => 1, 'type' => 'bengali', 'suppress' => 'off'];
-            $mpdf->WriteHTML($html);
-            return $mpdf;
-        };
-        $mpdf = $build(count($build(null)->pages));
-
-        $file = preg_replace('/[\\\\\/:*?"<>|]+/u', '-', $title) . '.pdf';
-
-        return response($mpdf->Output('', \Mpdf\Output\Destination::STRING_RETURN), 200, [
-            'Content-Type' => 'application/pdf',
-            'Content-Disposition' => "attachment; filename=\"participants.pdf\"; filename*=UTF-8''" . rawurlencode($file),
-            'Cache-Control' => 'no-store, private',
-        ]);
+        return \App\Support\BanglaPdf::download('admin.events.participants-pdf', compact('event', 'list', 'withPay'), $title, 'participants.pdf');
     }
 }

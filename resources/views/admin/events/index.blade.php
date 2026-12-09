@@ -172,6 +172,8 @@
                     <div class="act-menu">
                         <a href="{{ route('admin.events.accounts', $ev->id) }}">📊 আয়-ব্যয়ের হিসাব</a>
                         <a href="{{ route('admin.events.sponsors', $ev->id) }}">⭐ স্পন্সর</a>
+                        <a href="{{ route('admin.events.report', $ev->id) }}">📑 ইভেন্ট রিপোর্ট PDF (সম্পূর্ণ)</a>
+                        <a href="{{ route('admin.events.report', [$ev->id, 'short' => 1]) }}">📄 সংক্ষিপ্ত রিপোর্ট PDF</a>
                         <a href="{{ route('admin.events.participants.pdf', $ev->id) }}">📄 অংশগ্রহণকারী PDF</a>
                         <a href="{{ route('admin.events.edit', $ev->id) }}">✎ এডিট</a>
                         <a href="{{ route('events.show', $ev->slug) }}" target="_blank">↗ পাবলিক পেজ</a>

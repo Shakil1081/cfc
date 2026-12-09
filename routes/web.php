@@ -121,6 +121,7 @@ Route::middleware(['auth', 'role:super_admin|admin|verifier|event_manager', 'eve
     Route::delete('/sponsors/{sponsorId}', [AdminEventController::class, 'destroySponsor'])->middleware('role:super_admin')->name('events.sponsors.destroy');
     // Event participants (members + guests, member fee / guest fee)
     Route::middleware('role:super_admin|admin|event_manager')->group(function () {
+        Route::get('/events/{id}/report.pdf', [AdminEventController::class, 'reportPdf'])->middleware('throttle:10,1')->name('events.report');
         Route::get('/events/{id}/participants', [AdminEventParticipantController::class, 'index'])->name('events.participants');
         Route::get('/events/{id}/participants/search', [AdminEventParticipantController::class, 'search'])->name('events.participants.search');
         Route::post('/events/{id}/participants/members', [AdminEventParticipantController::class, 'storeMembers'])->name('events.participants.members');

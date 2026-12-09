@@ -359,6 +359,38 @@ class AdminEventController extends Controller
         return view('admin.events.accounts', compact('event', 'expenses', 'byMethod', 'byCategory'));
     }
 
+    /** Full event report PDF: details, participants, income (fees, donations, sponsors), costs and balance. */
+    public function reportPdf(Request $request, $id)
+    {
+        $event = Event::findOrFail($id);
+        $short = $request->boolean('short');
+
+        $verified = $event->donations()->where('status', 'verified');
+        $feeIncome = (float) (clone $verified)->whereNotNull('participant_id')->sum('amount');
+        $donationIncome = (float) (clone $verified)->whereNull('participant_id')->sum('amount');
+        $byMethod = (clone $verified)->selectRaw('payment_method, SUM(amount) as total, COUNT(*) as cnt')->groupBy('payment_method')->get();
+        $donations = $short ? collect() : (clone $verified)->whereNull('participant_id')->orderBy('created_at')->get();
+        $pending = $event->donations()->where('status', 'pending')->get();
+
+        $sponsors = $event->sponsors()->orderByRaw("CASE WHEN payment_status = 'received' THEN 0 ELSE 1 END")->orderByDesc('amount')->get();
+        $expenses = $event->expenses()->orderBy('expense_date')->orderBy('id')->get();
+        $byCategory = $expenses->groupBy('category')->map->sum('amount')->sortDesc();
+
+        $participants = $event->participants()->with(['member', 'broughtBy'])
+            ->withSum(['payments as paid_sum' => fn ($p) => $p->where('status', 'verified')], 'amount')
+            ->orderByRaw("CASE WHEN type = 'member' THEN 0 ELSE 1 END")->orderBy('id')->get();
+
+        $income = $feeIncome + $donationIncome + $event->sponsor_fund;
+        $cost = (float) $expenses->sum('amount');
+
+        $title = $event->title_bn . ' — ' . ($short ? 'সংক্ষিপ্ত রিপোর্ট' : 'ইভেন্ট রিপোর্ট');
+
+        return \App\Support\BanglaPdf::download('admin.events.report-pdf', compact(
+            'event', 'short', 'feeIncome', 'donationIncome', 'byMethod', 'donations', 'pending',
+            'sponsors', 'expenses', 'byCategory', 'participants', 'income', 'cost'
+        ), $title, 'event-report.pdf');
+    }
+
     /**
      * Add a cost / expense to an event
      */
