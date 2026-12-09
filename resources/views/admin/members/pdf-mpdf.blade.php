@@ -35,7 +35,7 @@
       <h1>{{ $siteName }}</h1>
       <div class="sub">{{ $title }}</div>
     </td>
-    <td class="meta">মোট: <b>{{ $members->count() }}</b> জন<br>তারিখ: {{ now('Asia/Dhaka')->format('d/m/Y') }}</td>
+    <td class="meta">মোট: <b>{{ bn_num($members->count()) }}</b> জন<br>তারিখ: {{ bn_num(now('Asia/Dhaka')->format('d/m/Y')) }}</td>
   </tr>
 </table>
 @if($filterText)
@@ -59,7 +59,7 @@
       <tr class="{{ $i % 2 ? 'even' : '' }}">
         @foreach($cols as $k)
           @switch($k)
-            @case('sl')<td class="c">{{ $i + 1 }}</td>@break
+            @case('sl')<td class="c">{{ bn_num($i + 1) }}</td>@break
             @case('ph')
               @php $local = $m->photo_path ? storage_path('app/public/' . $m->photo_path) : null; @endphp
               <td class="c" style="padding: 2px;">
@@ -82,7 +82,7 @@
             @case('bl')<td class="c" style="color: #b91c1c; font-weight: bold;">{{ $m->blood_group ?? '-' }}</td>@break
             @case('ts')<td class="c" style="font-weight: bold;">{{ $m->tshirt_size ?? '-' }}</td>@break
             @case('gn')<td style="font-size: 9pt;">{{ ['male' => 'পুরুষ', 'female' => 'মহিলা', 'other' => 'অন্যান্য'][$m->gender] ?? '-' }}</td>@break
-            @case('dob')<td style="font-size: 9pt;">@if($m->dob){{ $m->dob->format('d/m/Y') }}<br><span class="muted">{{ $m->dob->age }} বছর</span>@else - @endif</td>@break
+            @case('dob')<td style="font-size: 9pt;">@if($m->dob){{ bn_num($m->dob->format('d/m/Y')) }}<br><span class="muted">{{ bn_num($m->dob->age) }} বছর</span>@else - @endif</td>@break
             @case('em')<td style="font-size: 9pt;">{{ $m->emergency_contact_phone ?? '-' }}@if($m->emergency_contact_relation)<br><span class="muted">{{ $m->emergency_contact_relation }}</span>@endif</td>@break
             @case('ad')<td style="font-size: 8.5pt;">{{ $m->present_address ?? '-' }}</td>@break
             @case('st')<td style="font-size: 9pt;">{{ $m->status_badge['label_bn'] ?? $m->status }}</td>@break
@@ -98,6 +98,6 @@
     @endforelse
   </tbody>
 </table>
-<div class="muted" style="margin-top: 6px;">প্রস্তুতকারী: {{ auth()->user()->name }} • {{ now('Asia/Dhaka')->format('d/m/Y h:i A') }}</div>
+<div class="muted" style="margin-top: 6px;">প্রস্তুতকারী: {{ auth()->user()->name }} • {{ bn_num(now('Asia/Dhaka')->format('d/m/Y h:i')) }} {{ now('Asia/Dhaka')->format('A') === 'AM' ? 'পূর্বাহ্ন' : 'অপরাহ্ন' }}</div>
 </body>
 </html>

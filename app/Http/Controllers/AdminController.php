@@ -96,11 +96,11 @@ class AdminController extends Controller
      */
     /** Columns the member-list PDF can show: key => [heading, kind]; 'blank' columns are empty for writing by hand. */
     public const LIST_PDF_COLUMNS = [
-        'sl' => ['ক্র.', 'data'], 'ph' => ['ছবি', 'data'], 'nm' => ['নাম ও আইডি', 'data'], 'mo' => ['মোবাইল', 'data'],
+        'sl' => ['ক্রম', 'data'], 'ph' => ['ছবি', 'data'], 'nm' => ['নাম ও আইডি', 'data'], 'mo' => ['মোবাইল', 'data'],
         'sh' => ['শিফট', 'data'], 'bl' => ['রক্ত', 'data'], 'ts' => ['টি-শার্ট', 'data'], 'gn' => ['লিঙ্গ', 'data'],
         'dob' => ['জন্ম তারিখ', 'data'], 'em' => ['জরুরী নম্বর', 'data'], 'ad' => ['ঠিকানা', 'data'], 'st' => ['স্ট্যাটাস', 'data'],
-        'food' => ['খাবার (Food)', 'blank'], 'att' => ['উপস্থিতি', 'blank'], 'pay' => ['টাকা / চাঁদা', 'blank'],
-        'tsg' => ['টি-শার্ট গ্রহণ', 'blank'], 'sig' => ['স্বাক্ষর', 'blank'], 'rm' => ['মন্তব্য (Remark)', 'blank'],
+        'food' => ['খাবার', 'blank'], 'att' => ['উপস্থিতি', 'blank'], 'pay' => ['টাকা / চাঁদা', 'blank'],
+        'tsg' => ['টি-শার্ট গ্রহণ', 'blank'], 'sig' => ['স্বাক্ষর', 'blank'], 'rm' => ['মন্তব্য', 'blank'],
     ];
 
     /** Members for the list PDF (current filters): committee members first (by their rank), then by member ID. */
@@ -189,7 +189,8 @@ class AdminController extends Controller
         ]);
         $mpdf->SetTitle($title);
         $mpdf->SetAuthor(setting('site_name_bn', 'চন্দ্রিমা ফিটনেস ক্লাব'));
-        $mpdf->SetFooter(setting('site_name_bn', 'চন্দ্রিমা ফিটনেস ক্লাব') . ' • গোপনীয়||পৃষ্ঠা {PAGENO} / {nbpg}');
+        $mpdf->SetFooter(setting('site_name_bn', 'চন্দ্রিমা ফিটনেস ক্লাব') . ' • গোপনীয়||পৃষ্ঠা {PAGENO}');
+        $mpdf->AddPage('', '', 1, 'bengali'); // page numbers in Bangla digits
         $mpdf->WriteHTML($html);
 
         $file = preg_replace('/[\\\\\/:*?"<>|]+/u', '-', $title) . '-' . now('Asia/Dhaka')->format('Y-m-d') . '.pdf';

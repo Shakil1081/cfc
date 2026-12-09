@@ -68,7 +68,7 @@
   <div class="bar">
     <a href="{{ url()->previous() !== url()->current() ? url()->previous() : route('admin.members.index') }}" class="b-back">← ফিরে যান</a>
     <button type="button" class="b-print" onclick="window.print()">🖨️ প্রিন্ট</button>
-    <button type="button" class="b-pdf" id="pdfBtn" onclick="downloadPdf()">⬇ PDF ডাউনলোড</button>
+    <button type="button" class="b-pdf" id="pdfBtn" onclick="downloadPdf()">⬇ পিডিএফ ডাউনলোড</button>
   </div>
 
   @php
@@ -80,11 +80,11 @@
     ];
     // Empty columns to fill in by hand after printing
     $blankCols = [
-      'food' => 'খাবার (Food)', 'att' => 'উপস্থিতি', 'pay' => 'টাকা / চাঁদা', 'tsg' => 'টি-শার্ট গ্রহণ', 'sig' => 'স্বাক্ষর', 'rm' => 'মন্তব্য (Remark)',
+      'food' => 'খাবার', 'att' => 'উপস্থিতি', 'pay' => 'টাকা / চাঁদা', 'tsg' => 'টি-শার্ট গ্রহণ', 'sig' => 'স্বাক্ষর', 'rm' => 'মন্তব্য',
     ];
   @endphp
   <div class="pick">
-    <h3>⚙️ PDF এ কোন কলাম থাকবে? (টিক দিন)</h3>
+    <h3>⚙️ পিডিএফ-এ কোন কলাম থাকবে? (টিক দিন)</h3>
     <div class="grp">সদস্যের তথ্য</div>
     <div class="chips">
       @foreach($dataCols as $k => [$label, $on])
@@ -104,7 +104,7 @@
     <div class="grp">শিরোনাম ও পেজ</div>
     <div class="row">
       <input type="text" id="sheetTitle" maxlength="80" value="সদস্য তালিকা ও আবেদনসমূহ" placeholder="তালিকার শিরোনাম, যেমন: শীতকালীন পিকনিক — খাবার তালিকা">
-      <label class="c"><input type="checkbox" id="landscape"> পাশাপাশি (Landscape) পেজ</label>
+      <label class="c"><input type="checkbox" id="landscape"> আড়াআড়ি পেজ (চওড়া)</label>
     </div>
   </div>
 
@@ -115,8 +115,8 @@
         <div class="sub" id="subTitle">সদস্য তালিকা ও আবেদনসমূহ</div>
       </div>
       <div class="meta">
-        মোট: <b>{{ $members->count() }}</b> জন<br>
-        তারিখ: {{ now('Asia/Dhaka')->format('d/m/Y') }}
+        মোট: <b>{{ bn_num($members->count()) }}</b> জন<br>
+        তারিখ: {{ bn_num(now('Asia/Dhaka')->format('d/m/Y')) }}
       </div>
     </div>
     @if($filterText)
@@ -126,7 +126,7 @@
     <table>
       <thead>
         <tr>
-          <th class="sl" data-col="sl">ক্র.</th>
+          <th class="sl" data-col="sl">ক্রম</th>
           <th class="ph" data-col="ph">ছবি</th>
           <th data-col="nm">নাম ও আইডি</th>
           <th class="mo" data-col="mo">মোবাইল</th>
@@ -146,7 +146,7 @@
       <tbody>
         @forelse($members as $i => $m)
           <tr>
-            <td class="sl" data-col="sl">{{ $i + 1 }}</td>
+            <td class="sl" data-col="sl">{{ bn_num($i + 1) }}</td>
             <td class="ph" data-col="ph">
               @if($m->photo_path)
                 <img src="{{ $m->photo_url }}" alt="">
@@ -164,7 +164,7 @@
             <td data-col="bl" style="font-weight: 700; color: #b91c1c; text-align: center;">{{ $m->blood_group ?? '-' }}</td>
             <td data-col="ts" style="text-align: center; font-weight: 700;">{{ $m->tshirt_size ?? '-' }}</td>
             <td data-col="gn" style="font-size: 12px;">{{ ['male' => 'পুরুষ', 'female' => 'মহিলা', 'other' => 'অন্যান্য'][$m->gender] ?? '-' }}</td>
-            <td data-col="dob" style="font-size: 12px; white-space: nowrap;">@if($m->dob){{ $m->dob->format('d/m/Y') }}<br><span style="color: #64748b;">{{ $m->dob->age }} বছর</span>@else - @endif</td>
+            <td data-col="dob" style="font-size: 12px; white-space: nowrap;">@if($m->dob){{ bn_num($m->dob->format('d/m/Y')) }}<br><span style="color: #64748b;">{{ bn_num($m->dob->age) }} বছর</span>@else - @endif</td>
             <td data-col="em" style="font-size: 12px; white-space: nowrap;">{{ $m->emergency_contact_phone ?? '-' }}@if($m->emergency_contact_relation)<br><span style="color: #64748b;">{{ $m->emergency_contact_relation }}</span>@endif</td>
             <td data-col="ad" style="font-size: 11.5px; max-width: 170px;">{{ $m->present_address ?? '-' }}</td>
             <td data-col="st" style="font-size: 12px;">{{ $m->status_badge['label_bn'] ?? $m->status }}</td>
