@@ -1,56 +1,118 @@
 {{-- Member list for mPDF (server-side PDF, Bangla font). Simple tables + inline styles: what mPDF renders best. --}}
+@php
+  $siteName = setting('site_name_bn', 'চন্দ্রিমা ফিটনেস ক্লাব');
+  $siteNameEn = setting('site_name_en', 'CF Club (Community Fitness Club)');
+  $address = setting('address_bn', 'এভিনিউ-০৬, গ্রীন সিটি, মোহাম্মদপুর, ঢাকা-১২০৭');
+  $phone = setting('contact_phone');
+
+  // Logo: uploaded site logo, else the built-in icon
+  $logo = null;
+  $up = setting('site_logo');
+  if ($up && is_file(storage_path('app/public/' . ltrim($up, '/')))) $logo = storage_path('app/public/' . ltrim($up, '/'));
+  elseif ($up && is_file(public_path(ltrim($up, '/')))) $logo = public_path(ltrim($up, '/'));
+  elseif (is_file(public_path('images/icon-192.png'))) $logo = public_path('images/icon-192.png');
+
+  $months = ['জানুয়ারি', 'ফেব্রুয়ারি', 'মার্চ', 'এপ্রিল', 'মে', 'জুন', 'জুলাই', 'আগস্ট', 'সেপ্টেম্বর', 'অক্টোবর', 'নভেম্বর', 'ডিসেম্বর'];
+  $now = now('Asia/Dhaka');
+  $dateBn = bn_num($now->day) . ' ' . $months[$now->month - 1] . ' ' . bn_num($now->year);
+  $timeBn = bn_num($now->format('h:i')) . ' ' . ($now->format('A') === 'AM' ? 'পূর্বাহ্ন' : 'অপরাহ্ন');
+
+  // Column widths (mm) and alignment; blank columns share what is left
+  $pageW = $landscape ? 277 : 190;
+  $fixed = ['sl' => 10, 'ph' => 15, 'mo' => 27, 'sh' => 22, 'bl' => 13, 'ts' => 14, 'gn' => 14, 'dob' => 22, 'em' => 27, 'st' => 22];
+  $align = ['sl' => 'center', 'ph' => 'center', 'mo' => 'center', 'bl' => 'center', 'ts' => 'center', 'gn' => 'center', 'dob' => 'center', 'st' => 'center', 'sh' => 'center', 'em' => 'center'];
+  $blankKeys = array_merge(array_values(array_filter($cols, fn ($k) => $columns[$k][1] === 'blank')), array_map(fn ($i) => 'custom' . $i, array_keys($custom)));
+  $used = 0;
+  foreach ($cols as $k) { $used += $fixed[$k] ?? 0; }
+  $flexData = array_values(array_filter($cols, fn ($k) => $columns[$k][1] === 'data' && !isset($fixed[$k]))); // name, address
+  $left = max(30, $pageW - $used);
+  // name / address get at least 55mm / 45mm; blank columns split the rest (at least 18mm each)
+  $flexNeed = 0; foreach ($flexData as $k) { $flexNeed += $k === 'nm' ? 55 : 45; }
+  $blankEach = $blankKeys ? max(18, ($left - $flexNeed) / count($blankKeys)) : 0;
+  $width = function ($k) use ($fixed, $blankEach, $columns) {
+      if (isset($fixed[$k])) return $fixed[$k];
+      if (str_starts_with($k, 'custom') || (($columns[$k][1] ?? '') === 'blank')) return round($blankEach, 1);
+      return null; // name / address take the remaining space
+  };
+@endphp
 <html>
 <head>
 <meta charset="UTF-8">
 <style>
-  body { font-family: hindsiliguri; font-size: 10.5pt; color: #0f172a; }
-  .hd td { border: 0; padding: 0; vertical-align: bottom; }
-  h1 { font-size: 17pt; color: #065f46; margin: 0; }
-  .sub { font-size: 11pt; color: #334155; }
-  .meta { font-size: 9pt; color: #475569; text-align: right; }
-  .flt { font-size: 9pt; color: #334155; background: #f1f5f9; padding: 4px 8px; margin: 6px 0 8px; }
+  @page {
+    margin-top: 36mm; margin-bottom: 16mm; margin-left: 10mm; margin-right: 10mm;
+    margin-header: 8mm; margin-footer: 6mm;
+    header: html_lh; footer: html_ft;
+  }
+  body { font-family: hindsiliguri; font-size: 10pt; color: #0f172a; }
+  .club { font-size: 17pt; font-weight: bold; color: #065f46; }
+  .club-en { font-size: 8pt; color: #047857; font-weight: bold; }
+  .addr { font-size: 8.5pt; color: #475569; }
+  .doc { font-size: 8.5pt; color: #475569; text-align: right; }
+  .title { font-size: 12pt; font-weight: bold; color: #ffffff; background: #065f46; padding: 5px 8px; }
+  .flt { font-size: 8.5pt; color: #d1fae5; background: #065f46; padding: 5px 8px; text-align: right; }
+
   table.list { width: 100%; border-collapse: collapse; }
-  table.list th { background: #065f46; color: #ffffff; font-weight: bold; font-size: 9.5pt; padding: 5px 4px; border: 0.6px solid #065f46; text-align: left; }
-  table.list td { border: 0.6px solid #94a3b8; padding: 4px; vertical-align: middle; font-size: 10pt; }
+  table.list th { background: #ecfdf5; color: #064e3b; font-weight: bold; font-size: 9pt; padding: 6px 4px;
+                  border-top: 1.2px solid #065f46; border-bottom: 1.2px solid #065f46; border-left: 0.5px solid #a7f3d0; border-right: 0.5px solid #a7f3d0; }
+  table.list td { border: 0.5px solid #cbd5e1; padding: 4px 5px; vertical-align: middle; font-size: 9.5pt; }
   tr.even td { background: #f8fafc; }
-  .c { text-align: center; }
-  .nm { font-weight: bold; font-size: 10.5pt; }
-  .idn { color: #047857; font-size: 8.5pt; font-weight: bold; }
-  .post { color: #b45309; font-size: 8.5pt; font-weight: bold; }
-  .muted { color: #64748b; font-size: 8.5pt; }
+  .nm { font-weight: bold; font-size: 10.5pt; color: #0f172a; }
+  .idn { color: #047857; font-size: 8pt; font-weight: bold; }
+  .post { color: #b45309; font-size: 8pt; font-weight: bold; }
+  .muted { color: #64748b; font-size: 8pt; }
   .ini { background: #ecfdf5; color: #059669; font-weight: bold; font-size: 13pt; }
+  .ft td { font-size: 7.5pt; color: #64748b; border-top: 0.6px solid #94a3b8; padding-top: 3px; }
 </style>
 </head>
 <body>
-@php
-  $siteName = setting('site_name_bn', 'চন্দ্রিমা ফিটনেস ক্লাব');
-  $colCount = count($cols) + count($custom);
-  // wider blank columns when there are few of them
-  $blankWidth = $landscape ? '28mm' : '22mm';
-@endphp
 
-<table class="hd" width="100%" style="border-bottom: 2px solid #059669; margin-bottom: 4px;">
-  <tr>
-    <td>
-      <h1>{{ $siteName }}</h1>
-      <div class="sub">{{ $title }}</div>
-    </td>
-    <td class="meta">মোট: <b>{{ bn_num($members->count()) }}</b> জন<br>তারিখ: {{ bn_num(now('Asia/Dhaka')->format('d/m/Y')) }}</td>
-  </tr>
-</table>
-@if($filterText)
-  <div class="flt">ফিল্টার: {{ $filterText }}</div>
-@endif
+{{-- Letterhead on every page --}}
+<htmlpageheader name="lh">
+  <table width="100%" style="border-collapse: collapse;">
+    <tr>
+      @if($logo)
+        <td width="17mm" style="vertical-align: middle;"><img src="{{ $logo }}" style="width: 14mm; height: 14mm;"></td>
+      @endif
+      <td style="vertical-align: middle;">
+        <div class="club">{{ $siteName }}</div>
+        <div class="club-en">{{ strtoupper($siteNameEn) }}</div>
+        <div class="addr">{{ $address }}@if($phone) • মোবাইল: {{ $phone }}@endif</div>
+      </td>
+      <td width="55mm" class="doc" style="vertical-align: middle;">
+        তারিখ: <b>{{ $dateBn }}</b><br>
+        মোট সদস্য: <b>{{ bn_num($members->count()) }} জন</b>
+      </td>
+    </tr>
+  </table>
+  <table width="100%" style="border-collapse: collapse; margin-top: 2.5mm;">
+    <tr>
+      <td class="title">{{ $title }}</td>
+      @if($filterText)<td class="flt">{{ $filterText }}</td>@endif
+    </tr>
+  </table>
+</htmlpageheader>
 
-<table class="list" repeat_header="1">
+{{-- Footer on every page --}}
+<htmlpagefooter name="ft">
+  <table class="ft" width="100%" style="border-collapse: collapse;">
+    <tr>
+      <td width="38%">গোপনীয় — শুধুমাত্র ক্লাবের অভ্যন্তরীণ ব্যবহারের জন্য</td>
+      <td width="40%" style="text-align: center;">প্রস্তুতকারী: {{ auth()->user()->name }} • {{ bn_num($now->format('d/m/Y')) }}, {{ $timeBn }}</td>
+      <td width="22%" style="text-align: right; font-weight: bold; color: #065f46;">পৃষ্ঠা {PAGENO} / {nbpg}</td>
+    </tr>
+  </table>
+</htmlpagefooter>
+
+<table class="list" repeat_header="1" autosize="1">
   <thead>
     <tr>
       @foreach($cols as $k)
-        <th @if(in_array($k, ['sl', 'ph', 'bl', 'ts'])) class="c" @endif
-            @if($k === 'sl') width="8mm" @elseif($k === 'ph') width="14mm" @elseif($columns[$k][1] === 'blank') width="{{ $blankWidth }}" @endif>{{ $columns[$k][0] }}</th>
+        @php $w = $width($k); @endphp
+        <th style="text-align: {{ $align[$k] ?? (($columns[$k][1] ?? '') === 'blank' ? 'center' : 'left') }};@if($w) width: {{ $w }}mm;@endif">{{ $columns[$k][0] }}</th>
       @endforeach
-      @foreach($custom as $c)
-        <th width="{{ $blankWidth }}">{{ $c }}</th>
+      @foreach($custom as $ci => $c)
+        <th style="text-align: center; width: {{ $width('custom' . $ci) }}mm;">{{ $c }}</th>
       @endforeach
     </tr>
   </thead>
@@ -58,15 +120,16 @@
     @forelse($members as $i => $m)
       <tr class="{{ $i % 2 ? 'even' : '' }}">
         @foreach($cols as $k)
+          @php $al = $align[$k] ?? 'left'; @endphp
           @switch($k)
-            @case('sl')<td class="c">{{ bn_num($i + 1) }}</td>@break
+            @case('sl')<td style="text-align: {{ $al }}; color: #475569;">{{ bn_num($i + 1) }}</td>@break
             @case('ph')
               @php $local = $m->photo_path ? storage_path('app/public/' . $m->photo_path) : null; @endphp
-              <td class="c" style="padding: 2px;">
+              <td style="text-align: center; padding: 2px;">
                 @if($local && is_file($local))
-                  <img src="{{ $local }}" style="width: 11mm; height: 13mm;">
+                  <img src="{{ $local }}" style="width: 11mm; height: 13mm; border: 0.5px solid #cbd5e1;">
                 @else
-                  <table width="100%" style="border-collapse: collapse;"><tr><td class="ini c" style="border: 0; height: 13mm; padding: 0;">{{ mb_substr($m->name_bn ?: $m->name_en, 0, 1) }}</td></tr></table>
+                  <table width="100%" style="border-collapse: collapse;"><tr><td class="ini" style="text-align: center; height: 13mm; padding: 0; border: 0;">{{ mb_substr($m->name_bn ?: $m->name_en, 0, 1) }}</td></tr></table>
                 @endif
               </td>
             @break
@@ -77,27 +140,27 @@
                 @if(isset($posts[$m->id]))<div class="post">পদ: {{ $posts[$m->id]['designation'] }}</div>@endif
               </td>
             @break
-            @case('mo')<td style="white-space: nowrap;">{{ $m->phone }}</td>@break
-            @case('sh')<td style="font-size: 9pt;">{{ \App\Models\Member::SHIFTS_SHORT[$m->shift] ?? $m->shift_label }}</td>@break
-            @case('bl')<td class="c" style="color: #b91c1c; font-weight: bold;">{{ $m->blood_group ?? '-' }}</td>@break
-            @case('ts')<td class="c" style="font-weight: bold;">{{ $m->tshirt_size ?? '-' }}</td>@break
-            @case('gn')<td style="font-size: 9pt;">{{ ['male' => 'পুরুষ', 'female' => 'মহিলা', 'other' => 'অন্যান্য'][$m->gender] ?? '-' }}</td>@break
-            @case('dob')<td style="font-size: 9pt;">@if($m->dob){{ bn_num($m->dob->format('d/m/Y')) }}<br><span class="muted">{{ bn_num($m->dob->age) }} বছর</span>@else - @endif</td>@break
-            @case('em')<td style="font-size: 9pt;">{{ $m->emergency_contact_phone ?? '-' }}@if($m->emergency_contact_relation)<br><span class="muted">{{ $m->emergency_contact_relation }}</span>@endif</td>@break
-            @case('ad')<td style="font-size: 8.5pt;">{{ $m->present_address ?? '-' }}</td>@break
-            @case('st')<td style="font-size: 9pt;">{{ $m->status_badge['label_bn'] ?? $m->status }}</td>@break
-            @default<td></td>
+            @case('mo')<td style="text-align: {{ $al }}; white-space: nowrap;">{{ $m->phone }}</td>@break
+            @case('sh')<td style="text-align: {{ $al }}; font-size: 8.5pt;">{{ \App\Models\Member::SHIFTS_SHORT[$m->shift] ?? $m->shift_label }}</td>@break
+            @case('bl')<td style="text-align: {{ $al }}; color: #b91c1c; font-weight: bold;">{{ $m->blood_group ?? '—' }}</td>@break
+            @case('ts')<td style="text-align: {{ $al }}; font-weight: bold;">{{ $m->tshirt_size ?? '—' }}</td>@break
+            @case('gn')<td style="text-align: {{ $al }}; font-size: 8.5pt;">{{ ['male' => 'পুরুষ', 'female' => 'মহিলা', 'other' => 'অন্যান্য'][$m->gender] ?? '—' }}</td>@break
+            @case('dob')<td style="text-align: {{ $al }}; font-size: 8.5pt;">@if($m->dob){{ bn_num($m->dob->format('d/m/Y')) }}<br><span class="muted">{{ bn_num($m->dob->age) }} বছর</span>@else — @endif</td>@break
+            @case('em')<td style="text-align: {{ $al }}; font-size: 8.5pt;">{{ $m->emergency_contact_phone ?? '—' }}@if($m->emergency_contact_relation)<br><span class="muted">{{ $m->emergency_contact_relation }}</span>@endif</td>@break
+            @case('ad')<td style="font-size: 8pt;">{{ $m->present_address ?? '—' }}</td>@break
+            @case('st')<td style="text-align: {{ $al }}; font-size: 8.5pt;">{{ $m->status_badge['label_bn'] ?? $m->status }}</td>@break
+            @default<td style="height: 15mm;"></td>
           @endswitch
         @endforeach
         @foreach($custom as $c)
-          <td></td>
+          <td style="height: 15mm;"></td>
         @endforeach
       </tr>
     @empty
-      <tr><td colspan="{{ max(1, $colCount) }}" class="c" style="padding: 14px; color: #64748b;">এই ফিল্টারে কোনো সদস্য নেই।</td></tr>
+      <tr><td colspan="{{ max(1, count($cols) + count($custom)) }}" style="text-align: center; padding: 14px; color: #64748b;">এই ফিল্টারে কোনো সদস্য নেই।</td></tr>
     @endforelse
   </tbody>
 </table>
-<div class="muted" style="margin-top: 6px;">প্রস্তুতকারী: {{ auth()->user()->name }} • {{ bn_num(now('Asia/Dhaka')->format('d/m/Y h:i')) }} {{ now('Asia/Dhaka')->format('A') === 'AM' ? 'পূর্বাহ্ন' : 'অপরাহ্ন' }}</div>
+
 </body>
 </html>

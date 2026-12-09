@@ -166,8 +166,6 @@ class AdminController extends Controller
         $data = $this->listPdfData($request) + [
             'columns' => self::LIST_PDF_COLUMNS, 'cols' => $cols, 'custom' => $custom, 'title' => $title, 'landscape' => $landscape,
         ];
-        $html = view('admin.members.pdf-mpdf', $data)->render();
-
         @set_time_limit(300);
         @ini_set('memory_limit', '512M');
         $tmp = storage_path('app/mpdf');
@@ -176,22 +174,36 @@ class AdminController extends Controller
         }
         $defaults = (new \Mpdf\Config\ConfigVariables())->getDefaults();
         $fontDefaults = (new \Mpdf\Config\FontVariables())->getDefaults();
-        $mpdf = new \Mpdf\Mpdf([
-            'mode' => 'utf-8',
-            'format' => $landscape ? 'A4-L' : 'A4',
-            'margin_left' => 10, 'margin_right' => 10, 'margin_top' => 12, 'margin_bottom' => 14,
-            'tempDir' => $tmp,
-            'fontDir' => array_merge($defaults['fontDir'], [resource_path('fonts')]),
-            'fontdata' => $fontDefaults['fontdata'] + [
-                'hindsiliguri' => ['R' => 'HindSiliguri-Regular.ttf', 'B' => 'HindSiliguri-Bold.ttf', 'useOTL' => 0xFF],
-            ],
-            'default_font' => 'hindsiliguri',
-        ]);
-        $mpdf->SetTitle($title);
-        $mpdf->SetAuthor(setting('site_name_bn', 'চন্দ্রিমা ফিটনেস ক্লাব'));
-        $mpdf->SetFooter(setting('site_name_bn', 'চন্দ্রিমা ফিটনেস ক্লাব') . ' • গোপনীয়||পৃষ্ঠা {PAGENO}');
-        $mpdf->AddPage('', '', 1, 'bengali'); // page numbers in Bangla digits
-        $mpdf->WriteHTML($html);
+
+        // Built twice: the first pass counts the pages, so "পৃষ্ঠা ১ / ৩" can be printed fully in Bangla digits
+        $build = function (?int $total) use ($data, $landscape, $tmp, $defaults, $fontDefaults, $title) {
+            $html = view('admin.members.pdf-mpdf', $data)->render();
+            $html = strtr($html, [
+                '{PAGENO} / {nbpg}' => '{PAGENO} / ' . ($total ? bn_num($total) : '{nbpg}'),
+            ]);
+            $mpdf = new \Mpdf\Mpdf([
+                'mode' => 'utf-8',
+                'format' => $landscape ? 'A4-L' : 'A4',
+                'margin_left' => 10, 'margin_right' => 10, 'margin_top' => 36, 'margin_bottom' => 16,
+                'margin_header' => 8, 'margin_footer' => 6,
+                'tempDir' => $tmp,
+                'fontDir' => array_merge($defaults['fontDir'], [resource_path('fonts')]),
+                'fontdata' => $fontDefaults['fontdata'] + [
+                    'hindsiliguri' => ['R' => 'HindSiliguri-Regular.ttf', 'B' => 'HindSiliguri-Bold.ttf', 'useOTL' => 0xFF],
+                ],
+                'default_font' => 'hindsiliguri',
+            ]);
+            $mpdf->SetTitle($title);
+            $mpdf->SetAuthor(setting('site_name_bn', 'চন্দ্রিমা ফিটনেস ক্লাব'));
+            $mpdf->SetCreator(setting('site_name_bn', 'চন্দ্রিমা ফিটনেস ক্লাব'));
+            // page numbers ({PAGENO}) in Bangla digits from page 1
+            $mpdf->PageNumSubstitutions[] = ['from' => 1, 'reset' => 1, 'type' => 'bengali', 'suppress' => 'off'];
+            $mpdf->WriteHTML($html);
+
+            return $mpdf;
+        };
+        $first = $build(null);
+        $mpdf = $build(count($first->pages));
 
         $file = preg_replace('/[\\\\\/:*?"<>|]+/u', '-', $title) . '-' . now('Asia/Dhaka')->format('Y-m-d') . '.pdf';
 
