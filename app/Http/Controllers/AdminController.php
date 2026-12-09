@@ -212,7 +212,7 @@ class AdminController extends Controller
             $members = new \Illuminate\Pagination\LengthAwarePaginator($all->forPage($page, 15)->values(), $all->count(), 15, $page,
                 ['path' => $request->url(), 'query' => $request->query()]);
         } else {
-            $members = $query->latest()->paginate(15)->withQueryString();
+            $members = $query->committeeFirst()->latest()->paginate(15)->withQueryString();
         }
 
         // Members approved today, for the one-tap WhatsApp group post

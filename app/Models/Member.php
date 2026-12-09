@@ -291,4 +291,16 @@ class Member extends Model
 
         return (int) $today->diffInDays($next);
     }
+
+    /**
+     * Committee members (of an active committee) first, by their post rank; everyone else after,
+     * in whatever order is added next.
+     */
+    public function scopeCommitteeFirst($query)
+    {
+        $rank = '(SELECT MIN(cm.rank_order) FROM committee_members cm JOIN committees c ON c.id = cm.committee_id'
+            . ' WHERE cm.member_id = members.id AND c.is_active = 1)';
+
+        return $query->orderByRaw("CASE WHEN {$rank} IS NULL THEN 1 ELSE 0 END")->orderByRaw("COALESCE({$rank}, 0)");
+    }
 }

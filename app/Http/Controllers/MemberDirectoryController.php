@@ -35,7 +35,8 @@ class MemberDirectoryController extends Controller
 
         $perPage = in_array((int) $request->input('per_page'), [10, 20, 50, 100], true) ? (int) $request->input('per_page') : 12;
 
-        // Sort: random (default), newest approved first, oldest first, or by name
+        // Committee members always first (by post), then: random (default), newest, oldest or by name
+        $query->committeeFirst();
         $sort = $request->input('sort');
         if ($sort === 'new') {
             $query->orderByRaw('approved_at IS NULL, approved_at DESC')->orderByDesc('id');
