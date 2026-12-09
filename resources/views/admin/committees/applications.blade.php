@@ -8,10 +8,12 @@
         <h1 style="font-size: 24px; color: var(--text-dark); margin-bottom: 4px;">📩 কমিটি সদস্যপদ আবেদনসমূহ</h1>
         <p style="color: var(--text-muted); font-size: 14px;">সাধারণ সদস্যদের পক্ষ থেকে কমিটিতে দায়িত্ব পালনের জন্য জমাকৃত আবেদন</p>
     </div>
-    <div>
-        <a href="{{ route('admin.committees.index') }}" class="btn btn-secondary btn-sm">
-            🏛️ কমিটি তালিকা
-        </a>
+    @php $applyUrl = route('committee.apply'); @endphp
+    <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+        <a href="{{ $applyUrl }}" target="_blank" class="btn btn-primary btn-sm">📝 আবেদন ফর্ম খুলুন ↗</a>
+        <button type="button" class="btn btn-outline btn-sm" onclick="var b=this; navigator.clipboard.writeText({{ json_encode($applyUrl) }}).then(function(){ b.textContent='✓ লিংক কপি হয়েছে'; setTimeout(function(){ b.textContent='🔗 লিংক কপি'; }, 1800); });">🔗 লিংক কপি</button>
+        <a href="https://wa.me/?text={{ rawurlencode('চন্দ্রিমা ফিটনেস ক্লাবের কমিটিতে দায়িত্ব পালনে আগ্রহী সদস্যরা এই লিংকে আবেদন করুন: ' . $applyUrl) }}" target="_blank" rel="noopener" class="btn btn-sm" style="background: #25d366; color: #fff;">💬 WhatsApp-এ শেয়ার</a>
+        <a href="{{ route('admin.committees.index') }}" class="btn btn-secondary btn-sm">🏛️ কমিটি তালিকা</a>
     </div>
 </div>
 
