@@ -13,18 +13,32 @@ class AdminEventController extends Controller
     /**
      * Display all events
      */
-    public function index()
+    public function index(Request $request)
     {
-        $events = Event::withCount(['donations', 'participants'])
-            ->latest('event_date')
-            ->paginate(15);
+        $query = Event::withCount(['donations', 'participants'])->latest('event_date');
 
+        if (in_array($request->status, ['upcoming', 'active', 'completed', 'cancelled'], true)) {
+            $query->where('status', $request->status);
+        }
+        if ($request->filled('type')) {
+            $query->where('event_type', $request->type);
+        }
+        if ($request->filled('search')) {
+            $s = trim($request->search);
+            $query->where(fn ($q) => $q->where('title_bn', 'like', "%{$s}%")->orWhere('title_en', 'like', "%{$s}%")->orWhere('venue', 'like', "%{$s}%"));
+        }
+
+        $events = $query->paginate(12)->withQueryString();
+
+        $byStatus = Event::selectRaw('status, COUNT(*) as c')->groupBy('status')->pluck('c', 'status');
         $stats = [
-            'total_events' => Event::count(),
-            'upcoming' => Event::where('status', 'upcoming')->count(),
-            'active' => Event::where('status', 'active')->count(),
+            'total_events' => $byStatus->sum(),
+            'by_status' => $byStatus,
+            'upcoming' => (int) ($byStatus['upcoming'] ?? 0),
+            'active' => (int) ($byStatus['active'] ?? 0),
             'total_raised' => (float) EventDonation::where('status', 'verified')->sum('amount'),
             'pending_verifications' => EventDonation::where('status', 'pending')->count(),
+            'participants' => \App\Models\EventParticipant::count(),
         ];
 
         return view('admin.events.index', compact('events', 'stats'));
