@@ -141,6 +141,7 @@
             </select>
             <select name="sort" class="input-control" style="width: 150px;" onchange="this.form.submit()" title="সাজানোর ক্রম">
                 <option value="">🔢 নিবন্ধন ক্রম</option>
+                <option value="age" {{ request('sort') === 'age' ? 'selected' : '' }}>🙏 বয়স অনুযায়ী (বড়রা আগে)</option>
                 <option value="random" {{ request('sort') === 'random' ? 'selected' : '' }}>🔀 এলোমেলো</option>
                 <option value="new" {{ request('sort') === 'new' ? 'selected' : '' }}>🆕 নতুন আগে</option>
                 <option value="old" {{ request('sort') === 'old' ? 'selected' : '' }}>📜 পুরাতন আগে</option>

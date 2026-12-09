@@ -42,6 +42,9 @@ class MemberDirectoryController extends Controller
             $query->orderByRaw('approved_at IS NULL, approved_at DESC')->orderByDesc('id');
         } elseif ($sort === 'old') {
             $query->orderByRaw('approved_at IS NULL, approved_at ASC')->orderBy('id');
+        } elseif ($sort === 'age') {
+            // Elders first (respect by age); members without a birth date go last
+            $query->orderByRaw('dob IS NULL')->orderBy('dob')->orderBy('id');
         } elseif ($sort === 'name') {
             $query->orderBy('name_bn')->orderBy('id');
         } elseif ($sort === 'random') {
