@@ -32,19 +32,35 @@
     .ph .no { background: #ecfdf5; color: #059669; font-weight: 700; display: flex; align-items: center; justify-content: center; font-size: 16px; }
     .id { width: 118px; font-weight: 700; color: #065f46; font-size: 12.5px; }
     .id small { display: block; color: #64748b; font-weight: 500; font-size: 11px; }
+    .nm { min-width: 130px; }
     .nm b { display: block; font-size: 13.5px; } .nm span { font-size: 11.5px; color: #64748b; }
     .mo { width: 104px; white-space: nowrap; }
     .rm { width: 150px; }
     .ft { margin-top: 12px; font-size: 11.5px; color: #64748b; display: flex; justify-content: space-between; }
     .empty { text-align: center; padding: 30px; color: #64748b; }
+    .pick { max-width: 760px; margin: 0 auto 14px; background: #fff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 14px 16px; }
+    .pick h3 { font-size: 15px; margin-bottom: 8px; color: #065f46; }
+    .pick .grp { font-size: 12px; color: #64748b; font-weight: 700; margin: 10px 0 6px; }
+    .pick .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+    .pick label.c { display: inline-flex; align-items: center; gap: 6px; padding: 6px 11px; border: 1px solid #cbd5e1; border-radius: 20px; font-size: 13px; cursor: pointer; user-select: none; background: #fff; }
+    .pick label.c:has(input:checked) { background: #ecfdf5; border-color: #10b981; color: #065f46; font-weight: 700; }
+    .pick label.c input { accent-color: #059669; width: 15px; height: 15px; }
+    .pick .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-top: 8px; }
+    .pick input[type=text] { font-family: inherit; font-size: 13.5px; padding: 7px 10px; border: 1px solid #cbd5e1; border-radius: 8px; min-width: 0; flex: 1 1 200px; }
+    .pick button { font-family: inherit; font-weight: 700; font-size: 13px; padding: 7px 12px; border-radius: 8px; border: 0; cursor: pointer; background: #059669; color: #fff; }
+    .pick .x { background: #fee2e2; color: #b91c1c; padding: 0 6px; margin-left: 2px; border-radius: 10px; font-size: 12px; }
+    td.blank { min-width: 70px; }
+    thead th { white-space: nowrap; }
+    #sheet.land { width: 1060px; }
     @media print {
       body { background: #fff; padding: 0; }
-      .bar { display: none !important; }
+      .bar, .pick { display: none !important; }
       #sheet { box-shadow: none; border-radius: 0; padding: 0; width: 100%; }
       thead { display: table-header-group; }
       @page { size: A4; margin: 10mm; }
     }
   </style>
+  <style id="pageStyle"></style>
 </head>
 <body>
   <div class="bar">
@@ -53,11 +69,48 @@
     <button type="button" class="b-pdf" id="pdfBtn" onclick="downloadPdf()">⬇ PDF ডাউনলোড</button>
   </div>
 
+  @php
+    // Member details that can be shown (key => label, on by default?)
+    $dataCols = [
+      'sl' => ['ক্রমিক', true], 'ph' => ['ছবি', true], 'id' => ['আইডি নম্বর', true], 'nm' => ['নাম', true], 'mo' => ['মোবাইল', true],
+      'sh' => ['শিফট', false], 'bl' => ['রক্তের গ্রুপ', false], 'ts' => ['টি-শার্ট সাইজ', false], 'gn' => ['লিঙ্গ', false],
+      'dob' => ['জন্ম তারিখ / বয়স', false], 'em' => ['জরুরী নম্বর', false], 'ad' => ['ঠিকানা', false], 'st' => ['স্ট্যাটাস', false],
+    ];
+    // Empty columns to fill in by hand after printing
+    $blankCols = [
+      'food' => 'খাবার (Food)', 'att' => 'উপস্থিতি', 'pay' => 'টাকা / চাঁদা', 'tsg' => 'টি-শার্ট গ্রহণ', 'sig' => 'স্বাক্ষর', 'rm' => 'মন্তব্য (Remark)',
+    ];
+  @endphp
+  <div class="pick">
+    <h3>⚙️ PDF এ কোন কলাম থাকবে? (টিক দিন)</h3>
+    <div class="grp">সদস্যের তথ্য</div>
+    <div class="chips">
+      @foreach($dataCols as $k => [$label, $on])
+        <label class="c"><input type="checkbox" data-pick="{{ $k }}" {{ $on ? 'checked' : '' }}> {{ $label }}</label>
+      @endforeach
+    </div>
+    <div class="grp">খালি কলাম (প্রিন্টের পর হাতে লেখার জন্য)</div>
+    <div class="chips" id="blankChips">
+      @foreach($blankCols as $k => $label)
+        <label class="c"><input type="checkbox" data-pick="{{ $k }}" {{ $k === 'rm' ? 'checked' : '' }}> {{ $label }}</label>
+      @endforeach
+    </div>
+    <div class="row">
+      <input type="text" id="newCol" maxlength="30" placeholder="নিজের কলাম যোগ করুন, যেমন: গাড়ির সিট, রুম নম্বর">
+      <button type="button" onclick="addCustomCol()">+ কলাম যোগ</button>
+    </div>
+    <div class="grp">শিরোনাম ও পেজ</div>
+    <div class="row">
+      <input type="text" id="sheetTitle" maxlength="80" value="সদস্য তালিকা ও আবেদনসমূহ" placeholder="তালিকার শিরোনাম, যেমন: শীতকালীন পিকনিক — খাবার তালিকা">
+      <label class="c"><input type="checkbox" id="landscape"> পাশাপাশি (Landscape) পেজ</label>
+    </div>
+  </div>
+
   <div id="sheet">
     <div class="hd">
       <div>
         <h1>{{ setting('site_name_bn', 'চন্দ্রিমা ফিটনেস ক্লাব') }}</h1>
-        <div class="sub">সদস্য তালিকা ও আবেদনসমূহ</div>
+        <div class="sub" id="subTitle">সদস্য তালিকা ও আবেদনসমূহ</div>
       </div>
       <div class="meta">
         মোট: <b>{{ $members->count() }}</b> জন<br>
@@ -71,32 +124,52 @@
     <table>
       <thead>
         <tr>
-          <th class="sl">ক্র.</th>
-          <th class="ph">ছবি</th>
-          <th class="id">আইডি নম্বর</th>
-          <th>নাম</th>
-          <th class="mo">মোবাইল</th>
-          <th class="rm">মন্তব্য (Remark)</th>
+          <th class="sl" data-col="sl">ক্র.</th>
+          <th class="ph" data-col="ph">ছবি</th>
+          <th class="id" data-col="id">আইডি নম্বর</th>
+          <th data-col="nm">নাম</th>
+          <th class="mo" data-col="mo">মোবাইল</th>
+          <th data-col="sh">শিফট</th>
+          <th data-col="bl">রক্ত</th>
+          <th data-col="ts">টি-শার্ট</th>
+          <th data-col="gn">লিঙ্গ</th>
+          <th data-col="dob">জন্ম তারিখ</th>
+          <th data-col="em">জরুরী নম্বর</th>
+          <th data-col="ad">ঠিকানা</th>
+          <th data-col="st">স্ট্যাটাস</th>
+          @foreach($blankCols as $k => $label)
+            <th class="{{ $k === 'rm' ? 'rm' : '' }}" data-col="{{ $k }}">{{ $label }}</th>
+          @endforeach
         </tr>
       </thead>
       <tbody>
         @forelse($members as $i => $m)
           <tr>
-            <td class="sl">{{ $i + 1 }}</td>
-            <td class="ph">
+            <td class="sl" data-col="sl">{{ $i + 1 }}</td>
+            <td class="ph" data-col="ph">
               @if($m->photo_path)
                 <img src="{{ $m->photo_url }}" alt="">
               @else
                 <div class="no">{{ mb_substr($m->name_bn ?: $m->name_en, 0, 1) }}</div>
               @endif
             </td>
-            <td class="id">{{ $m->member_id ?: $m->form_id }}@if($m->member_id)<small>{{ $m->form_id }}</small>@endif</td>
-            <td class="nm"><b>{{ $m->name_bn }}</b><span>{{ $m->name_en }}</span></td>
-            <td class="mo">{{ $m->phone }}</td>
-            <td class="rm"></td>
+            <td class="id" data-col="id">{{ $m->member_id ?: $m->form_id }}@if($m->member_id)<small>{{ $m->form_id }}</small>@endif</td>
+            <td class="nm" data-col="nm"><b>{{ $m->name_bn }}</b><span>{{ $m->name_en }}</span></td>
+            <td class="mo" data-col="mo">{{ $m->phone }}</td>
+            <td data-col="sh" style="font-size: 12px; white-space: nowrap;">{{ \App\Models\Member::SHIFTS_SHORT[$m->shift] ?? $m->shift_label }}</td>
+            <td data-col="bl" style="font-weight: 700; color: #b91c1c; text-align: center;">{{ $m->blood_group ?? '-' }}</td>
+            <td data-col="ts" style="text-align: center; font-weight: 700;">{{ $m->tshirt_size ?? '-' }}</td>
+            <td data-col="gn" style="font-size: 12px;">{{ ['male' => 'পুরুষ', 'female' => 'মহিলা', 'other' => 'অন্যান্য'][$m->gender] ?? '-' }}</td>
+            <td data-col="dob" style="font-size: 12px; white-space: nowrap;">@if($m->dob){{ $m->dob->format('d/m/Y') }}<br><span style="color: #64748b;">{{ $m->dob->age }} বছর</span>@else - @endif</td>
+            <td data-col="em" style="font-size: 12px; white-space: nowrap;">{{ $m->emergency_contact_phone ?? '-' }}@if($m->emergency_contact_relation)<br><span style="color: #64748b;">{{ $m->emergency_contact_relation }}</span>@endif</td>
+            <td data-col="ad" style="font-size: 11.5px; max-width: 170px;">{{ $m->present_address ?? '-' }}</td>
+            <td data-col="st" style="font-size: 12px;">{{ $m->status_badge['label_bn'] ?? $m->status }}</td>
+            @foreach($blankCols as $k => $label)
+              <td class="blank {{ $k === 'rm' ? 'rm' : '' }}" data-col="{{ $k }}"></td>
+            @endforeach
           </tr>
         @empty
-          <tr><td colspan="6" class="empty">এই ফিল্টারে কোনো সদস্য নেই।</td></tr>
+          <tr><td colspan="30" class="empty">এই ফিল্টারে কোনো সদস্য নেই।</td></tr>
         @endforelse
       </tbody>
     </table>
@@ -109,20 +182,69 @@
 
   <script src="https://cdn.jsdelivr.net/npm/html2pdf.js@0.10.1/dist/html2pdf.bundle.min.js"></script>
   <script>
+  var PREF_KEY = 'cfc_list_pdf_cols';
+  function cells(key) { return document.querySelectorAll('#sheet [data-col="' + key + '"]'); }
+  function applyCol(key, on) { cells(key).forEach(function (c) { c.style.display = on ? '' : 'none'; }); }
+  function savePrefs() {
+    var on = {}; document.querySelectorAll('input[data-pick]').forEach(function (i) { on[i.dataset.pick] = i.checked; });
+    var custom = []; document.querySelectorAll('#sheet thead th[data-custom]').forEach(function (th) { custom.push(th.textContent); });
+    try { localStorage.setItem(PREF_KEY, JSON.stringify({ on: on, custom: custom, land: document.getElementById('landscape').checked })); } catch (e) {}
+  }
+  function addCustomCol(name, skipSave) {
+    var inp = document.getElementById('newCol');
+    name = (name || inp.value || '').trim();
+    if (!name) { inp.focus(); return; }
+    var key = 'c' + Math.random().toString(36).slice(2, 8);
+    var th = document.createElement('th'); th.textContent = name; th.dataset.col = key; th.dataset.custom = '1';
+    document.querySelector('#sheet thead tr').appendChild(th);
+    document.querySelectorAll('#sheet tbody tr').forEach(function (tr) {
+      if (tr.querySelector('.empty')) return;
+      var td = document.createElement('td'); td.className = 'blank'; td.dataset.col = key; tr.appendChild(td);
+    });
+    var lab = document.createElement('label'); lab.className = 'c';
+    lab.innerHTML = '<input type="checkbox" checked data-pick="' + key + '"> <span></span> <span class="x" title="মুছুন">✕</span>';
+    lab.querySelector('span').textContent = name;
+    lab.querySelector('input').addEventListener('change', function () { applyCol(key, this.checked); savePrefs(); });
+    lab.querySelector('.x').addEventListener('click', function (e) { e.preventDefault(); cells(key).forEach(function (c) { c.remove(); }); lab.remove(); savePrefs(); });
+    document.getElementById('blankChips').appendChild(lab);
+    inp.value = '';
+    if (!skipSave) savePrefs();
+  }
+  (function init() {
+    var prefs = {};
+    try { prefs = JSON.parse(localStorage.getItem(PREF_KEY) || '{}'); } catch (e) {}
+    (prefs.custom || []).forEach(function (n) { addCustomCol(n, true); });
+    document.querySelectorAll('input[data-pick]').forEach(function (i) {
+      if (prefs.on && i.dataset.pick in prefs.on) i.checked = prefs.on[i.dataset.pick];
+      applyCol(i.dataset.pick, i.checked);
+      i.addEventListener('change', function () { applyCol(i.dataset.pick, i.checked); savePrefs(); });
+    });
+    var land = document.getElementById('landscape');
+    land.checked = !!prefs.land;
+    document.getElementById('sheet').classList.toggle('land', land.checked);
+    function pageSize() { document.getElementById('pageStyle').textContent = land.checked ? '@page { size: A4 landscape; margin: 10mm; }' : ''; }
+    pageSize();
+    land.addEventListener('change', function () { document.getElementById('sheet').classList.toggle('land', land.checked); pageSize(); savePrefs(); });
+    var t = document.getElementById('sheetTitle'), sub = document.getElementById('subTitle');
+    t.addEventListener('input', function () { sub.textContent = t.value.trim() || 'সদস্য তালিকা ও আবেদনসমূহ'; });
+    document.getElementById('newCol').addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); addCustomCol(); } });
+  })();
+
   function downloadPdf() {
     var btn = document.getElementById('pdfBtn');
     if (typeof html2pdf === 'undefined') { window.print(); return; } // library blocked: print → Save as PDF
     var label = btn.textContent;
     btn.disabled = true; btn.textContent = '⏳ তৈরি হচ্ছে...';
     var sheet = document.getElementById('sheet');
-    sheet.style.width = '700px'; sheet.style.padding = '0'; sheet.style.boxShadow = 'none';
+    var land = document.getElementById('landscape').checked;
+    sheet.style.width = land ? '1030px' : '700px'; sheet.style.padding = '0'; sheet.style.boxShadow = 'none';
     (document.fonts ? document.fonts.ready : Promise.resolve()).then(function () {
       return html2pdf().set({
         margin: [10, 12, 10, 12],
-        filename: @json('CFC-Member-List-' . now('Asia/Dhaka')->format('Y-m-d') . '.pdf'),
+        filename: (document.getElementById('sheetTitle').value.trim() || 'CFC-Member-List').replace(/[\\/:*?"<>|]+/g, '-') + '-' + @json(now('Asia/Dhaka')->format('Y-m-d')) + '.pdf',
         image: { type: 'jpeg', quality: 0.95 },
         html2canvas: { scale: 2, useCORS: true, backgroundColor: '#ffffff' },
-        jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' },
+        jsPDF: { unit: 'mm', format: 'a4', orientation: land ? 'landscape' : 'portrait' },
         pagebreak: { mode: ['css', 'legacy'], avoid: ['tr'] }
       }).from(sheet).save();
     }).finally(function () {
