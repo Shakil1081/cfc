@@ -24,7 +24,7 @@
   .db-recent tr { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; border: 1px solid var(--border-color); border-radius: 12px; padding: 10px 12px; margin-bottom: 10px; }
   .db-recent td { display: block; padding: 0 !important; border: 0 !important; font-size: 12.5px; }
   .db-recent .r-nm { order: 1; flex: 1 1 0; min-width: 0; font-size: 14px; } .db-recent .r-ac { order: 2; flex-shrink: 0; }
-  .db-recent .r-ac .btn { padding: 5px 10px !important; font-size: 12px !important; }
+  .db-recent .r-ac summary.btn { padding: 5px 10px !important; font-size: 12px !important; }
   .db-recent .r-id { order: 3; flex-basis: 100%; }
   .db-recent .r-mo { order: 4; } .db-recent .r-bl { order: 6; } .db-recent .r-st { order: 7; }
   .db-recent tr:has(td[colspan]) { display: block; }
@@ -166,8 +166,30 @@
                             </span>
                         </td>
                         <td class="r-ac" style="text-align: right; white-space: nowrap;">
-                            <a href="{{ route('admin.members.show', $m->admin_key) }}" class="btn btn-sm btn-outline">বিস্তারিত</a>
-                            <a href="{{ route('print.form', $m->form_id) }}" target="_blank" class="btn btn-sm btn-secondary" title="প্রিন্ট ফরম">🖨️</a>
+                            @php $waNum = preg_match('/^01[3-9]\d{8}$/', (string) $m->phone) ? '88' . $m->phone : null; @endphp
+                            <details class="act-dd">
+                                <summary class="btn btn-sm btn-outline">অ্যাকশন ▾</summary>
+                                <div class="act-menu">
+                                    <a href="{{ route('admin.members.show', $m->admin_key) }}">👁️ বিস্তারিত</a>
+                                    <a href="{{ route('admin.members.edit', $m->admin_key) }}">✏️ সম্পাদনা</a>
+                                    <a href="{{ route('print.form', $m->form_id) }}" target="_blank">🖨️ ফরম প্রিন্ট</a>
+                                    @if($m->member_id)
+                                        <a href="{{ route('id.card', $m->member_id) }}" target="_blank">🪪 আইডি কার্ড</a>
+                                    @endif
+                                    <a href="tel:{{ $m->phone }}">📞 কল করুন</a>
+                                    @if($waNum)
+                                        <a href="https://wa.me/{{ $waNum }}?text={{ rawurlencode('আসসালামু আলাইকুম ' . ($m->name_bn ?: $m->name_en) . ",
+") }}" target="_blank" rel="noopener" style="color: #15803d;">💬 WhatsApp মেসেজ</a>
+                                    @endif
+                                    @if($m->status === 'pending')
+                                        <form action="{{ route('admin.members.status', $m->admin_key) }}" method="POST">
+                                            @csrf
+                                            <input type="hidden" name="status" value="verified">
+                                            <button type="submit" style="color: #047857; font-weight: 700;">✓ যাচাই করে অনুমোদন</button>
+                                        </form>
+                                    @endif
+                                </div>
+                            </details>
                         </td>
                     </tr>
                 @empty
@@ -179,4 +201,5 @@
         </table>
     </div>
 </div>
+@include('partials.action-dropdown')
 @endsection
