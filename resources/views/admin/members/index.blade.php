@@ -167,10 +167,34 @@ function downloadBdCard(id, name) {
 </script>
 @endif
 
+<style>
+/* Phones: each member becomes a card instead of a wide table that scrolls sideways */
+@media (max-width: 700px) {
+  .mem-wrap { padding: 10px !important; background: transparent !important; border: 0 !important; box-shadow: none !important; }
+  .mem-table, .mem-table tbody { display: block; width: 100%; min-width: 0 !important; }
+  .mem-table thead { display: none; }
+  .mem-table tr { display: grid; grid-template-columns: 54px 1fr 1fr auto; grid-template-areas:
+      "ph nm nm ac" "ph id id id" "mo mo db db" "sh sh bl fe" "st st st st";
+    gap: 6px 10px; background: #fff; border: 1px solid var(--border-color); border-radius: 14px; padding: 12px; margin-bottom: 12px;
+    box-shadow: 0 1px 3px rgba(0,0,0,.05); }
+  .mem-table td { display: block; padding: 0 !important; border: 0 !important; width: auto !important; text-align: left !important; min-width: 0; }
+  .mem-table td[data-label]::before { content: attr(data-label); display: block; font-size: 11px; color: var(--text-muted); font-weight: 600; margin-bottom: 2px; }
+  .mem-table .c-ph { grid-area: ph; } .mem-table .c-ph img, .mem-table .c-ph > div { width: 54px !important; height: 62px !important; }
+  .mem-table .c-nm { grid-area: nm; font-size: 15px; } .mem-table .c-id { grid-area: id; font-size: 12.5px; }
+  .mem-table .c-ac { grid-area: ac; } .mem-table .c-mo { grid-area: mo; font-weight: 600; }
+  .mem-table .c-db { grid-area: db; white-space: normal !important; } .mem-table .c-sh { grid-area: sh; }
+  .mem-table .c-bl { grid-area: bl; } .mem-table .c-fe { grid-area: fe; }
+  .mem-table .c-sh .badge { white-space: nowrap; }
+  .mem-table .c-st { grid-area: st; border-top: 1px dashed var(--border-color) !important; padding-top: 8px !important; }
+  .mem-table .c-st select { width: 100%; padding: 8px 10px !important; font-size: 13.5px !important; }
+  .mem-table tr:has(td[colspan]) { display: block; }
+}
+</style>
+
 <!-- Table Card -->
-<div style="background: #fff; border: 1px solid var(--border-color); border-radius: var(--radius-lg); padding: 18px; box-shadow: var(--shadow-sm);">
+<div class="mem-wrap" style="background: #fff; border: 1px solid var(--border-color); border-radius: var(--radius-lg); padding: 18px; box-shadow: var(--shadow-sm);">
     <div class="table-responsive">
-        <table class="data-table">
+        <table class="data-table mem-table">
             <thead>
                 <tr>
                     <th>ছবি</th>
@@ -188,7 +212,7 @@ function downloadBdCard(id, name) {
             <tbody>
                 @forelse($members as $m)
                     <tr>
-                        <td style="width: 50px;">
+                        <td class="c-ph" style="width: 50px;">
                             @if($m->photo_path)
                                 <img src="{{ $m->photo_url }}" alt="Photo" style="width: 40px; height: 45px; border-radius: 6px; object-fit: cover; border: 1px solid var(--border-color);">
                             @else
@@ -197,18 +221,18 @@ function downloadBdCard(id, name) {
                                 </div>
                             @endif
                         </td>
-                        <td>
+                        <td class="c-id">
                             <strong>{{ $m->form_id }}</strong>
                             @if($m->member_id)
                                 <br><span style="font-size: 11px; color: var(--primary); font-weight: bold;">{{ $m->member_id }}</span>
                             @endif
                         </td>
-                        <td>
+                        <td class="c-nm">
                             <strong>{{ $m->name_bn }}</strong>
                             <div style="font-size: 12px; color: var(--text-muted);">{{ $m->name_en }}</div>
                         </td>
-                        <td>{{ $m->phone }}</td>
-                        <td style="white-space: nowrap;">
+                        <td class="c-mo" data-label="মোবাইল"><a href="tel:{{ $m->phone }}" style="color: inherit; text-decoration: none;">{{ $m->phone }}</a></td>
+                        <td class="c-db" data-label="জন্ম তারিখ" style="white-space: nowrap;">
                             @if($m->dob)
                                 @if($m->dob->format('m-d') === now('Asia/Dhaka')->format('m-d'))
                                     <span class="badge" style="background: #fce7f3; color: #be185d; font-size: 11.5px; margin-bottom: 3px;">🎂 আজ জন্মদিন!</span><br>
@@ -223,10 +247,10 @@ function downloadBdCard(id, name) {
                                 -
                             @endif
                         </td>
-                        <td><span class="badge badge-secondary">{{ $m->shift_label }}</span></td>
-                        <td><strong style="color: #b91c1c;">{{ $m->blood_group ?? '-' }}</strong></td>
-                        <td style="font-weight: 600;">৳ {{ number_format($m->paid_amount, 0) }}</td>
-                        <td>
+                        <td class="c-sh" data-label="শিফট"><span class="badge badge-secondary">{{ $m->shift_label }}</span></td>
+                        <td class="c-bl" data-label="রক্ত"><strong style="color: #b91c1c;">{{ $m->blood_group ?? '-' }}</strong></td>
+                        <td class="c-fe" data-label="ফি" style="font-weight: 600;">৳ {{ number_format($m->paid_amount, 0) }}</td>
+                        <td class="c-st" data-label="স্ট্যাটাস">
                             <form action="{{ route('admin.members.status', $m->admin_key) }}" method="POST" style="display: inline;">
                                 @csrf
                                 <select name="status" onchange="this.form.submit()" style="padding: 4px 8px; border-radius: 20px; font-size: 12px; font-weight: 600; cursor: pointer; border: 1px solid var(--border-color); background: {{ $m->status_badge['bg'] }}; color: {{ $m->status_badge['color'] }};">
@@ -237,7 +261,7 @@ function downloadBdCard(id, name) {
                                 </select>
                             </form>
                         </td>
-                        <td style="text-align: right; white-space: nowrap;">
+                        <td class="c-ac" style="text-align: right; white-space: nowrap;">
                             <details class="act-dd">
                                 <summary class="btn btn-sm btn-outline">অ্যাকশন ▾</summary>
                                 <div class="act-menu">
