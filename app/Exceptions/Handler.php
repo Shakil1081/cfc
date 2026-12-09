@@ -49,6 +49,30 @@ class Handler extends ExceptionHandler
                 ->withErrors(['captcha' => 'পেজটি অনেকক্ষণ খোলা থাকায় মেয়াদ শেষ হয়ে গিয়েছিল। আপনার তথ্য রাখা আছে — ছবি আবার দিন, নিরাপত্তা প্রশ্নের উত্তর লিখে আবার জমা দিন।']);
         }
 
+        // Login form with an old token (double tap on a phone, a cached / back-button page, a long-open tab).
+        // A double tap means the first tap already logged in: just go on to the right page instead of "419".
+        if ($e instanceof \Illuminate\Session\TokenMismatchException && $request->isMethod('post')
+            && $request->routeIs('login.submit', 'admin.login.submit', 'logout', 'admin.logout')) {
+            $user = $request->user();
+            if ($request->routeIs('logout', 'admin.logout')) {
+                if ($user) {
+                    \Illuminate\Support\Facades\Auth::logout();
+                    $request->session()->invalidate();
+                    $request->session()->regenerateToken();
+                }
+                return redirect()->route('login');
+            }
+            if ($user) {
+                if ($user->isStaff()) {
+                    return redirect()->intended(route($user->isOnlyEventManager() ? 'admin.events.index' : 'admin.dashboard'));
+                }
+                return redirect()->intended(route('member.dashboard'));
+            }
+            return redirect()->route('login')
+                ->withInput($request->only('login'))
+                ->withErrors(['login' => 'পেজটির মেয়াদ শেষ হয়ে গিয়েছিল — পাসওয়ার্ড দিয়ে আবার লগইন করুন।']);
+        }
+
         try {
             $status = $e instanceof \Symfony\Component\HttpKernel\Exception\HttpExceptionInterface ? $e->getStatusCode() : null;
             if (in_array($status, [403, 429], true)) {

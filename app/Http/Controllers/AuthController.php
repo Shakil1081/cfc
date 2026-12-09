@@ -17,7 +17,8 @@ class AuthController extends Controller
         if (Auth::check()) {
             return $this->redirectAuthenticatedUser(Auth::user());
         }
-        return view('auth.login');
+        // never cache the login page: a phone re-showing an old copy would send an expired token (419)
+        return response()->view('auth.login')->header('Cache-Control', 'no-store, no-cache, must-revalidate, max-age=0');
     }
 
     /**

@@ -25,7 +25,7 @@
             </div>
         @endif
 
-        <form action="{{ route('login.submit') }}" method="POST">
+        <form action="{{ route('login.submit') }}" method="POST" onsubmit="if (this.dataset.sent) return false; this.dataset.sent = 1; var b = this.querySelector('button[type=submit]'); if (b) { b.style.opacity = .7; b.innerHTML = 'লগইন হচ্ছে...'; }">
             @csrf
 
             <div class="input-group" style="margin-bottom: 16px;">
