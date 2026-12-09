@@ -18,7 +18,8 @@ class CheckRole
     public function handle(Request $request, Closure $next, string $roles): Response
     {
         if (!Auth::check()) {
-            return redirect()->route('admin.login')->with('error', 'অ্যাডমিন প্যানেলে প্রবেশ করতে প্রথমে লগইন করুন।');
+            // remember the page, so after login the person comes straight back to it
+            return redirect()->guest(route('login'))->with('error', 'এই পেজে প্রবেশ করতে প্রথমে লগইন করুন।');
         }
 
         $user = Auth::user();

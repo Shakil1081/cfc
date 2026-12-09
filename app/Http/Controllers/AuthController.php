@@ -25,14 +25,8 @@ class AuthController extends Controller
      */
     public function showAdminLoginForm()
     {
-        if (Auth::check()) {
-            $user = Auth::user();
-            if ($user->isStaff()) {
-                return redirect()->route($user->isOnlyEventManager() ? 'admin.events.index' : 'admin.dashboard');
-            }
-            return redirect()->route('member.dashboard');
-        }
-        return view('admin.auth.login');
+        // One login page for everyone; the old admin address forwards there
+        return Auth::check() ? $this->redirectAuthenticatedUser(Auth::user()) : redirect()->route('login');
     }
 
     /**
@@ -48,7 +42,7 @@ class AuthController extends Controller
         $loginInput = trim($request->input('login'));
         $password = $request->input('password');
 
-        $user = $this->findLoginUser($loginInput, $password);
+        $user = $this->findLoginUser($loginInput, $password, true);
 
         if ($user && $this->attemptLogin($user, $password, $request->filled('remember'))) {
             if ($user->role === 'member' && !$user->is_active) {
@@ -63,7 +57,7 @@ class AuthController extends Controller
                 ->with('success', 'স্বাগতম, ' . $user->name . '! আপনি সফলভাবে লগইন করেছেন।');
         }
 
-        \App\Support\SecurityLog::write('ভুল লগইন (সদস্য পোর্টাল)', ['login' => $loginInput, 'account_found' => (bool) $user], $request);
+        \App\Support\SecurityLog::write('ভুল লগইন', ['login' => $loginInput, 'account_found' => (bool) $user], $request);
 
         return back()->withErrors([
             'login' => 'প্রদত্ত লগইন আইডি/ইমেইল অথবা পাসওয়ার্ড সঠিক নয়।',
@@ -75,40 +69,12 @@ class AuthController extends Controller
      */
     public function adminLogin(Request $request)
     {
-        $request->validate([
-            'login' => 'nullable|string',
-            'email' => 'nullable|string',
-            'password' => 'required|string',
-        ]);
-
-        $loginInput = trim($request->input('login', $request->input('email', '')));
-        $password = $request->input('password');
-
-        if (empty($loginInput)) {
-            return back()->withErrors(['login' => 'ইমেইল, মোবাইল নম্বর বা মেম্বার আইডি লিখুন।'])->onlyInput('login');
+        // Old admin login form: same single login (accepts the old "email" field too)
+        if (!$request->filled('login') && $request->filled('email')) {
+            $request->merge(['login' => $request->input('email')]);
         }
 
-        $user = $this->findLoginUser($loginInput, $password, true);
-
-        if ($user && $this->attemptLogin($user, $password, $request->filled('remember'))) {
-            if (!$user->isStaff()) {
-                Auth::logout();
-                \App\Support\SecurityLog::write('অ্যাডমিন প্যানেলে ঢোকার চেষ্টা (অনুমতি নেই)', ['login' => $loginInput, 'user_id' => $user->id], $request);
-                return back()->withErrors([
-                    'login' => 'এই পোর্টালে প্রবেশের জন্য আপনার প্রশাসনিক পারমিশন নেই। সাধারণ সদস্যদের জন্য মূল লগইন পেজ ব্যবহার করুন।',
-                ])->onlyInput('login');
-            }
-
-            $request->session()->regenerate();
-            return redirect()->route($user->isOnlyEventManager() ? 'admin.events.index' : 'admin.dashboard')
-                ->with('success', 'স্বাগতম, ' . $user->name . '! অ্যাডমিন প্যানেলে সফলভাবে প্রবেশ করেছেন।');
-        }
-
-        \App\Support\SecurityLog::write('ভুল লগইন (অ্যাডমিন)', ['login' => $loginInput, 'account_found' => (bool) $user], $request);
-
-        return back()->withErrors([
-            'login' => 'প্রদত্ত লগইন আইডি/মোবাইল/ইমেইল অথবা পাসওয়ার্ড সঠিক নয়।',
-        ])->onlyInput('login');
+        return $this->login($request);
     }
 
     /**
@@ -144,8 +110,8 @@ class AuthController extends Controller
         $request->session()->invalidate();
         $request->session()->regenerateToken();
 
-        return redirect()->route('admin.login')
-            ->with('success', 'অ্যাডমিন অ্যাকাউন্ট থেকে সফলভাবে লগআউট করা হয়েছে।');
+        return redirect()->route('login')
+            ->with('success', 'আপনি সফলভাবে লগআউট করেছেন।');
     }
 
     /**
