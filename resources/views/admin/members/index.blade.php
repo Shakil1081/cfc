@@ -8,7 +8,7 @@
         <h1 style="font-size: 24px; color: var(--text-dark); margin-bottom: 4px;">সদস্য তালিকা ও আবেদনসমূহ</h1>
         <p style="color: var(--text-muted); font-size: 14px;">সকল নিবন্ধিত স্থায়ী সদস্য ও আবেদনকারীর তালিকা</p>
     </div>
-    <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+    <div class="mem-actions" style="display: flex; gap: 10px; flex-wrap: wrap;">
         <a href="{{ route('admin.members.index', ['birthday' => 'upcoming']) }}" class="btn btn-sm" style="background: {{ request('birthday') === 'upcoming' ? '#be185d' : '#fff' }}; color: {{ request('birthday') === 'upcoming' ? '#fff' : '#be185d' }}; font-weight: 700; border: 1px solid #f9a8d4;" title="আগামী ৭ দিনে যাদের জন্মদিন">
             📅 আসন্ন জন্মদিন — ৭ দিন ({{ $birthdaysUpcoming }})
         </a>
@@ -51,8 +51,14 @@
     </div>
 </div>
 
+@php
+    $filtering = collect(request()->only(['search', 'shift', 'activity', 'status', 'blood_group']))->filter()->isNotEmpty();
+@endphp
+<button type="button" class="mem-filter-toggle {{ $filtering ? 'on' : '' }}" onclick="document.getElementById('memFilter').classList.toggle('open'); this.classList.toggle('on')">
+    🔍 খুঁজুন / ফিল্টার @if($filtering)<span style="font-size: 11px; background: #059669; color: #fff; border-radius: 20px; padding: 1px 8px; margin-left: 4px;">চালু</span>@endif <span class="chev">▾</span>
+</button>
 <!-- Search & Filter Bar -->
-<div style="background: #fff; border: 1px solid var(--border-color); border-radius: var(--radius-lg); padding: 18px; margin-bottom: 20px; box-shadow: var(--shadow-sm);">
+<div id="memFilter" class="mem-filter {{ $filtering ? 'open' : '' }}" style="background: #fff; border: 1px solid var(--border-color); border-radius: var(--radius-lg); padding: 18px; margin-bottom: 20px; box-shadow: var(--shadow-sm);">
     <form action="{{ route('admin.members.index') }}" method="GET" class="adm-filter" style="display: grid; grid-template-columns: 2fr 1fr 1fr 1fr auto; gap: 12px; align-items: end;">
         
         <div class="input-group">
@@ -168,6 +174,24 @@ function downloadBdCard(id, name) {
 @endif
 
 <style>
+.mem-filter-toggle { display: none; }
+@media (max-width: 700px) {
+  /* header: title smaller, buttons become one swipeable row of small chips */
+  h1 { font-size: 20px !important; }
+  .mem-actions { flex-wrap: nowrap !important; overflow-x: auto; gap: 6px !important; width: 100%; padding-bottom: 4px; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+  .mem-actions::-webkit-scrollbar { display: none; }
+  .mem-actions > a, .mem-actions > form button, .mem-actions .btn { padding: 6px 11px !important; font-size: 12.5px !important; white-space: nowrap; flex-shrink: 0; border-radius: 20px !important; box-shadow: none !important; }
+  /* search & filters folded behind one button */
+  .mem-filter-toggle { display: flex; align-items: center; gap: 6px; width: 100%; padding: 11px 14px; margin-bottom: 12px; background: #fff; border: 1px solid var(--border-color);
+    border-radius: 12px; font-weight: 700; font-size: 14px; color: #0f172a; cursor: pointer; font-family: inherit; }
+  .mem-filter-toggle .chev { margin-left: auto; transition: transform .2s; }
+  .mem-filter-toggle.on .chev { transform: rotate(180deg); }
+  .mem-filter { display: none; padding: 12px !important; }
+  .mem-filter.open { display: block; }
+  .mem-filter label { font-size: 12px !important; }
+  .mem-filter .input-control, .mem-filter select, .mem-filter input { padding: 8px 10px !important; font-size: 13.5px !important; min-height: 0 !important; height: auto !important; }
+  .mem-filter .btn { padding: 8px 14px !important; font-size: 13.5px !important; }
+}
 /* Phones: each member becomes a card instead of a wide table that scrolls sideways */
 @media (max-width: 700px) {
   .mem-wrap { padding: 10px !important; background: transparent !important; border: 0 !important; box-shadow: none !important; }
