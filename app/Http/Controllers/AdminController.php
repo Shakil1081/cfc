@@ -170,7 +170,7 @@ class AdminController extends Controller
         if ($request->filled('birthday')) $parts[] = ['today' => 'আজকের জন্মদিন', 'tomorrow' => 'আগামীকাল জন্মদিন', 'upcoming' => 'আসন্ন জন্মদিন (৭ দিন)'][$request->input('birthday')] ?? '';
 
         // People added by hand on the PDF page (guests etc.): "name|phone|note", shown after the members
-        $extra = collect((array) $request->input('extra', []))->take(200)->map(function ($line) {
+        $extra = collect((array) $request->input('extra', []))->values()->take(200)->map(function ($line, $i) {
             [$name, $phone, $note] = array_pad(explode('|', (string) $line, 3), 3, '');
             $name = mb_substr(trim(strip_tags($name)), 0, 60);
             if ($name === '') {
@@ -183,11 +183,19 @@ class AdminController extends Controller
             ]);
             $m->setAttribute('extra_note', mb_substr(trim(strip_tags($note)), 0, 30) ?: 'অতিথি');
             $m->setAttribute('is_extra', true);
+            $m->setAttribute('list_key', 'x' . $i);
 
             return $m;
         })->filter()->values();
         if ($extra->isNotEmpty()) {
             $members = $members->concat($extra)->values();
+        }
+
+        // Order set by dragging on the PDF page: "12.5.x0" (member ids, x0 = first added person). Anyone not named follows in the usual order.
+        $order = $request->input('order');
+        if (is_string($order) && $order !== '') {
+            $place = array_flip(array_values(array_unique(explode('.', $order))));
+            $members = $members->sortBy(fn ($m) => $place[$m->list_key ?? (string) $m->id] ?? PHP_INT_MAX)->values();
         }
 
         return ['members' => $members, 'posts' => $posts, 'filterText' => implode(' • ', array_filter($parts))];

@@ -60,6 +60,12 @@
     #sheet.hide-off tr.off { display: none; }
     tr.extra td { background: #fffbeb !important; }
     .gst { display: block; color: #b45309; font-weight: 700; font-size: 11.5px; }
+    /* drag a person up or down (screen only) */
+    .mv { float: right; margin-left: 5px; border: 0; background: #e2e8f0; color: #334155; font-weight: 700; border-radius: 6px; padding: 1px 9px; cursor: grab; font-size: 13px; font-family: inherit; touch-action: none; user-select: none; -webkit-user-select: none; }
+    tr.lift td { opacity: .4; }
+    tr.drop-t td { box-shadow: inset 0 5px 0 #f59e0b; } tr.drop-b td { box-shadow: inset 0 -5px 0 #f59e0b; }
+    #ghost { position: fixed; z-index: 50; pointer-events: none; background: #065f46; color: #fff; font-size: 13px; font-weight: 700; padding: 6px 12px; border-radius: 8px; box-shadow: 0 4px 14px rgba(0,0,0,.25); white-space: nowrap; }
+    @media print { .mv, #ghost { display: none !important; } }
     @media print { .rx { display: none !important; } tr.off { display: none !important; } }
     thead th { white-space: nowrap; }
     /* name and ID: two ticks, one column (added guests have no ID, so their name always stays) */
@@ -145,6 +151,10 @@
       কাউকে বাদ দিতে নিচের তালিকায় নামের পাশে <b style="color: #b91c1c;">✕</b> চাপুন (আবার চাপলে ফিরে আসবে)। বাদ দেওয়া: <b id="offCount">০</b> জন
       <label class="c" style="margin-left: 6px; padding: 3px 9px;"><input type="checkbox" id="hideOff"> বাদ দেওয়াদের লুকান</label>
     </div>
+    <div style="font-size: 12.5px; color: #475569; margin-bottom: 6px;">
+      কাউকে আগে-পরে নিতে নামের পাশে <b>☰</b> ধরে টেনে সরান। অনেক দূরে নিতে <b>☰</b> চেপে নম্বর লিখুন।
+      <button type="button" class="lite" id="rowReset" style="display: none; margin-left: 6px; padding: 4px 10px;" onclick="resetRows()">↺ সদস্যদের আগের ক্রম</button>
+    </div>
     <div class="row">
       <input type="text" id="exName" maxlength="60" placeholder="নতুন নাম যোগ করুন (যেমন: অতিথি / পরিবারের সদস্য)" style="flex: 2 1 200px;">
       <input type="text" id="exPhone" maxlength="20" inputmode="tel" placeholder="মোবাইল (ঐচ্ছিক)" style="flex: 1 1 120px;">
@@ -206,6 +216,7 @@
               @endif
             </td>
             <td class="nm" data-col="nm">
+              <button type="button" class="mv" title="টেনে উপরে-নিচে সরান, অথবা চাপ দিয়ে নম্বর লিখুন" aria-label="সরান">☰</button>
               <button type="button" class="rx" title="তালিকা থেকে বাদ দিন / ফিরিয়ে আনুন" onclick="toggleOff(this)">✕</button>
               <b>{{ $m->name_bn ?: $m->name_en }}</b>
               <span class="idn">{{ $m->member_id ?: $m->form_id }}</span>
@@ -398,6 +409,91 @@
   }
   document.getElementById('hideOff').addEventListener('change', function () { document.getElementById('sheet').classList.toggle('hide-off', this.checked); });
 
+  // ---- drag people up and down; the PDF follows this order
+  var rowBody = document.querySelector('#sheet tbody'), rowSeq = 0;
+  function rows() { return Array.prototype.filter.call(rowBody.children, function (tr) { return !tr.querySelector('.empty'); }); }
+  rows().forEach(function (tr) { tr.dataset.n = rowSeq++; }); // usual place; people added by hand come after
+  function rowsMoved() { return rows().some(function (tr, i, a) { return i && +a[i - 1].dataset.n > +tr.dataset.n; }); }
+  function rowsChanged() { renumber(); document.getElementById('rowReset').style.display = rowsMoved() ? '' : 'none'; }
+  function resetRows() {
+    rows().sort(function (a, b) { return a.dataset.n - b.dataset.n; }).forEach(function (tr) { rowBody.appendChild(tr); });
+    rowsChanged();
+  }
+  function placeRow(tr, target, after) {
+    if (tr === target) return;
+    rowBody.insertBefore(tr, after ? target.nextSibling : target);
+    rowsChanged();
+  }
+  var justDragged = false;
+  rowBody.addEventListener('pointerdown', function (e) {
+    var h = e.target.closest('.mv');
+    if (!h || e.button > 0 || !e.isPrimary) return;
+    var tr = h.closest('tr'), sx = e.clientX, sy = e.clientY, x = sx, y = sy, ghost = null, over = null, after = false, timer = null;
+    justDragged = false;
+    function clear() { if (over) over.classList.remove('drop-t', 'drop-b'); over = null; }
+    function mark() {
+      ghost.style.left = (x + 14) + 'px'; ghost.style.top = (y - 14) + 'px';
+      clear();
+      var el = document.elementFromPoint(x, y), t = el && el.closest('#sheet tbody tr');
+      if (!t || t === tr || t.querySelector('.empty')) return;
+      var r = t.getBoundingClientRect();
+      after = y > r.top + r.height / 2; over = t; t.classList.add(after ? 'drop-b' : 'drop-t');
+    }
+    function move(ev) {
+      if (ev.pointerId !== e.pointerId) return;
+      x = ev.clientX; y = ev.clientY;
+      if (!ghost) {
+        if (Math.abs(x - sx) + Math.abs(y - sy) < 6) return;
+        justDragged = true;
+        ghost = document.createElement('div'); ghost.id = 'ghost'; ghost.textContent = tr.querySelector('.nm b').textContent;
+        document.body.appendChild(ghost); tr.classList.add('lift');
+        // long list: scroll while held near the top or bottom of the screen
+        timer = setInterval(function () {
+          var d = y < 70 ? y - 70 : (y > innerHeight - 70 ? y - innerHeight + 70 : 0);
+          if (d) { scrollBy(0, Math.max(-28, Math.min(28, d / 2))); mark(); }
+        }, 16);
+      }
+      mark();
+    }
+    function end(ev) {
+      if (ev.pointerId !== e.pointerId) return;
+      document.removeEventListener('pointermove', move);
+      document.removeEventListener('pointerup', end);
+      document.removeEventListener('pointercancel', end);
+      clearInterval(timer); tr.classList.remove('lift'); if (ghost) ghost.remove();
+      var t = over; clear();
+      if (t && ev.type === 'pointerup') placeRow(tr, t, after);
+      setTimeout(function () { justDragged = false; }, 50);
+    }
+    document.addEventListener('pointermove', move);
+    document.addEventListener('pointerup', end);
+    document.addEventListener('pointercancel', end);
+  });
+  // A plain tap on the handle: type the new number
+  rowBody.addEventListener('click', function (e) {
+    var h = e.target.closest('.mv'); if (!h || justDragged) return;
+    var tr = h.closest('tr'), others = rows().filter(function (r) { return r !== tr && !r.classList.contains('off'); });
+    var v = prompt(tr.querySelector('.nm b').textContent + ' — কত নম্বরে নিতে চান? (১ - ' + bn(others.length + 1) + ')');
+    if (!v) return;
+    var n = parseInt(v.replace(/[০-৯]/g, function (d) { return '০১২৩৪৫৬৭৮৯'.indexOf(d); }), 10);
+    if (!n || n < 1 || !others.length) return;
+    if (n > others.length) placeRow(tr, others[others.length - 1], true); else placeRow(tr, others[n - 1], false);
+    tr.scrollIntoView({ block: 'center' });
+  });
+  rowBody.addEventListener('keydown', function (e) {
+    var h = e.target.closest('.mv'); if (!h || (e.key !== 'ArrowUp' && e.key !== 'ArrowDown')) return;
+    var down = e.key === 'ArrowDown', tr = h.closest('tr'), sib = down ? tr.nextElementSibling : tr.previousElementSibling;
+    e.preventDefault(); if (sib) { placeRow(tr, sib, down); h.focus(); }
+  });
+  // Only what is needed: the tail that is still in its usual order is left out, so the link stays short
+  function rowOrder() {
+    if (!rowsMoved()) return '';
+    var list = rows().filter(function (tr) { return !tr.classList.contains('off'); }), x = 0;
+    var keys = list.map(function (tr) { return tr.dataset.extra ? 'x' + x++ : tr.dataset.mid; }), cut = list.length - 1;
+    while (cut > 0 && +list[cut - 1].dataset.n < +list[cut].dataset.n) cut--;
+    return keys.slice(0, cut).join('.');
+  }
+
   function addExtra() {
     var nameEl = document.getElementById('exName'), name = nameEl.value.trim();
     if (!name) { nameEl.focus(); return; }
@@ -413,10 +509,10 @@
       if (k === 'ph') { td.className = 'ph'; td.innerHTML = '<div class="no"></div>'; td.firstChild.textContent = name.charAt(0); }
       else if (k === 'nm') {
         td.className = 'nm';
-        td.innerHTML = '<button type="button" class="rx" title="মুছুন">✕</button><b></b><span class="gst"></span>';
+        td.innerHTML = '<button type="button" class="mv" title="টেনে উপরে-নিচে সরান, অথবা চাপ দিয়ে নম্বর লিখুন" aria-label="সরান">☰</button> <button type="button" class="rx" title="মুছুন">✕</button><b></b><span class="gst"></span>';
         td.querySelector('b').textContent = name;
         td.querySelector('.gst').textContent = note || 'অতিথি';
-        td.querySelector('.rx').addEventListener('click', function () { tr.remove(); renumber(); });
+        td.querySelector('.rx').addEventListener('click', function () { tr.remove(); rowsChanged(); });
       }
       else if (k === 'mo') { td.className = 'mo'; td.textContent = phone; }
       else if (k === 'sl') { td.className = 'sl'; }
@@ -425,6 +521,7 @@
     });
     var body = document.querySelector('#sheet tbody'), empty = body.querySelector('.empty');
     if (empty) empty.closest('tr').remove();
+    tr.dataset.n = rowSeq++;
     body.appendChild(tr);
     ['exName', 'exPhone', 'exNote'].forEach(function (id) { document.getElementById(id).value = ''; });
     nameEl.focus();
@@ -472,6 +569,7 @@
     document.querySelectorAll('#sheet tbody tr.extra').forEach(function (tr) {
       var x = JSON.parse(tr.dataset.extra); p.append('extra[]', [x.name, x.phone, x.note].join('|'));
     });
+    var order = rowOrder(); if (order) p.set('order', order);
     if (document.getElementById('landscape').checked) p.set('land', '1');
     var btn = document.getElementById('pdfBtn'), label = btn.textContent;
     btn.disabled = true; btn.textContent = '⏳ তৈরি হচ্ছে...';
