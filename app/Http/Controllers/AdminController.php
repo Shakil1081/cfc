@@ -206,6 +206,14 @@ class AdminController extends Controller
     {
         abort_unless(auth()->user()->isSuperAdmin(), 403, 'শুধুমাত্র সুপার অ্যাডমিন সদস্য তালিকা ডাউনলোড করতে পারেন।');
 
+        // Why the list is taken: required, printed on the PDF and kept in the security log
+        $purpose = $request->input('purpose');
+        $purpose = is_string($purpose) ? mb_substr(trim(preg_replace('/\s+/u', ' ', strip_tags($purpose)) ?? ''), 0, 100) : '';
+        if ($purpose === '') {
+            return redirect()->route('admin.members.pdf', $request->only(['search', 'shift', 'activity', 'status', 'blood_group', 'birthday', 'joined']))
+                ->with('error', 'আগে উদ্দেশ্য লিখুন, তারপর পিডিএফ ডাউনলোড করুন।');
+        }
+
         $cols = array_values(array_intersect(array_keys(self::LIST_PDF_COLUMNS), (array) $request->input('cols', [])));
         if (!$cols) {
             $cols = ['sl', 'ph', 'nm', 'mo', 'rm'];
@@ -216,7 +224,7 @@ class AdminController extends Controller
         $landscape = $request->boolean('land');
 
         $data = $this->listPdfData($request) + [
-            'columns' => self::LIST_PDF_COLUMNS, 'cols' => $cols, 'custom' => $custom, 'title' => $title, 'landscape' => $landscape,
+            'columns' => self::LIST_PDF_COLUMNS, 'cols' => $cols, 'custom' => $custom, 'title' => $title, 'landscape' => $landscape, 'purpose' => $purpose,
         ];
         @set_time_limit(300);
         @ini_set('memory_limit', '512M');
@@ -256,6 +264,8 @@ class AdminController extends Controller
         };
         $first = $build(null);
         $mpdf = $build(count($first->pages));
+
+        \App\Support\SecurityLog::write('member list PDF downloaded', ['purpose' => $purpose, 'members' => $data['members']->count()], $request);
 
         $file = preg_replace('/[\\\\\/:*?"<>|]+/u', '-', $title) . '-' . now('Asia/Dhaka')->format('Y-m-d') . '.pdf';
 

@@ -104,6 +104,8 @@
   </table>
 </htmlpagefooter>
 
+<div style="font-size: 9pt; margin-bottom: 2mm;"><b style="color: #065f46;">উদ্দেশ্য:</b> {{ $purpose }}</div>
+
 <table class="list" repeat_header="1" autosize="1">
   <thead>
     <tr>

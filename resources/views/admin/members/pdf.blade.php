@@ -76,7 +76,7 @@
 <body>
   <div class="bar">
     <a href="{{ url()->previous() !== url()->current() ? url()->previous() : route('admin.members.index') }}" class="b-back">← ফিরে যান</a>
-    <button type="button" class="b-print" onclick="window.print()">🖨️ প্রিন্ট</button>
+    <button type="button" class="b-print" onclick="printSheet()">🖨️ প্রিন্ট</button>
     <button type="button" class="b-pdf" id="pdfBtn" onclick="downloadPdf()">⬇ পিডিএফ ডাউনলোড</button>
   </div>
 
@@ -92,6 +92,20 @@
       'food' => 'খাবার', 'att' => 'উপস্থিতি', 'pay' => 'টাকা / চাঁদা', 'tsg' => 'টি-শার্ট গ্রহণ', 'sig' => 'স্বাক্ষর', 'rm' => 'মন্তব্য',
     ];
   @endphp
+  <div class="pick" id="purposeBox">
+    <h3>📝 কী উদ্দেশ্যে তালিকাটি নিচ্ছেন? <span style="color: #dc2626;">*</span></h3>
+    <div class="row" style="margin-top: 0;">
+      <input type="text" id="purpose" maxlength="100" autocomplete="off" placeholder="উদ্দেশ্য লিখুন, যেমন: ১১ ডিসেম্বরের ইভেন্টের খাবার বিতরণ">
+    </div>
+    <div class="chips" style="margin-top: 8px;">
+      @foreach(['ইভেন্টের উপস্থিতি', 'খাবার বিতরণ', 'টি-শার্ট বিতরণ', 'চাঁদা সংগ্রহ', 'কমিটির মিটিং', 'অফিস রেকর্ড'] as $q)
+        <label class="c" onclick="setPurpose(this.textContent.trim())">{{ $q }}</label>
+      @endforeach
+    </div>
+    <div id="purposeErr" role="alert" style="{{ session('error') ? '' : 'display: none; ' }}margin-top: 8px; font-size: 13px; font-weight: 700; color: #b91c1c;">{{ session('error') ?: 'আগে উদ্দেশ্য লিখুন, তারপর ডাউনলোড বা প্রিন্ট করুন।' }}</div>
+    <div style="margin-top: 8px; font-size: 12px; color: #64748b;">উদ্দেশ্যটি পিডিএফ-এ ছাপা হবে। কে, কখন, কী উদ্দেশ্যে ডাউনলোড করেছেন তা সিস্টেম লগে থাকবে।</div>
+  </div>
+
   <div class="pick">
     <h3>⚙️ পিডিএফ-এ কোন কলাম থাকবে? (টিক দিন)</h3>
     <div class="grp">সদস্যের তথ্য</div>
@@ -142,6 +156,7 @@
     @if($filterText)
       <div class="flt">ফিল্টার: {{ $filterText }}</div>
     @endif
+    <div class="flt" id="purposeLine" style="display: none;"><b>উদ্দেশ্য:</b> <span></span></div>
 
     <table>
       <thead>
@@ -310,7 +325,30 @@
     document.getElementById(id).addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); addExtra(); } });
   });
 
+  // ---- purpose: needed before a download or print, shown on the sheet
+  var purposeEl = document.getElementById('purpose');
+  function showPurpose() {
+    var v = purposeEl.value.trim(), line = document.getElementById('purposeLine');
+    line.style.display = v ? '' : 'none';
+    line.querySelector('span').textContent = v;
+    if (v) { document.getElementById('purposeErr').style.display = 'none'; purposeEl.style.borderColor = ''; }
+  }
+  function setPurpose(v) { purposeEl.value = v; showPurpose(); purposeEl.focus(); }
+  function hasPurpose() {
+    showPurpose();
+    if (purposeEl.value.trim()) return true;
+    document.getElementById('purposeErr').style.display = '';
+    purposeEl.style.borderColor = '#dc2626';
+    document.getElementById('purposeBox').scrollIntoView({ block: 'center' });
+    purposeEl.focus();
+    return false;
+  }
+  purposeEl.addEventListener('input', showPurpose);
+  showPurpose();
+  function printSheet() { if (hasPurpose()) window.print(); }
+
   function downloadPdf() {
+    if (!hasPurpose()) return;
     var p = new URLSearchParams({!! json_encode((object) request()->only(['search', 'shift', 'activity', 'status', 'blood_group', 'birthday', 'joined']), JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP) !!});
     document.querySelectorAll('input[data-pick]').forEach(function (i) {
       if (i.checked && !/^c[a-z0-9]+$/.test(i.dataset.pick)) p.append('cols[]', i.dataset.pick);
@@ -319,6 +357,7 @@
       var i = lab.querySelector('input');
       if (i && /^c[a-z0-9]+$/.test(i.dataset.pick) && i.checked) p.append('custom[]', lab.querySelector('span').textContent);
     });
+    p.set('purpose', purposeEl.value.trim());
     p.set('title', document.getElementById('sheetTitle').value.trim());
     document.querySelectorAll('#sheet tbody tr.off[data-mid]').forEach(function (tr) { p.append('exclude[]', tr.dataset.mid); });
     document.querySelectorAll('#sheet tbody tr.extra').forEach(function (tr) {
