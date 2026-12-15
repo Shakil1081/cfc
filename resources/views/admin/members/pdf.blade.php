@@ -102,7 +102,7 @@
     ];
     // Empty columns to fill in by hand after printing
     $blankCols = [
-      'food' => 'খাবার', 'att' => 'উপস্থিতি', 'pay' => 'টাকা / চাঁদা', 'tsg' => 'টি-শার্ট গ্রহণ', 'sig' => 'স্বাক্ষর', 'rm' => 'মন্তব্য',
+      'food' => 'খাবার', 'att' => 'উপস্থিতি', 'pay' => 'জমার পরিমাণ', 'tsg' => 'টি-শার্ট গ্রহণ', 'sig' => 'স্বাক্ষর', 'rm' => 'মন্তব্য',
     ];
   @endphp
   <div class="pick" id="purposeBox">
@@ -111,7 +111,7 @@
       <input type="text" id="purpose" maxlength="100" autocomplete="off" placeholder="উদ্দেশ্য লিখুন, যেমন: ১১ ডিসেম্বরের ইভেন্টের খাবার বিতরণ">
     </div>
     <div class="chips" style="margin-top: 8px;">
-      @foreach(['ইভেন্টের উপস্থিতি', 'খাবার বিতরণ', 'টি-শার্ট বিতরণ', 'চাঁদা সংগ্রহ', 'কমিটির মিটিং', 'অফিস রেকর্ড'] as $q)
+      @foreach(['ইভেন্টের উপস্থিতি', 'খাবার বিতরণ', 'টি-শার্ট বিতরণ', 'ফি সংগ্রহ', 'কমিটির মিটিং', 'অফিস রেকর্ড'] as $q)
         <label class="c" onclick="setPurpose(this.textContent.trim())">{{ $q }}</label>
       @endforeach
     </div>
