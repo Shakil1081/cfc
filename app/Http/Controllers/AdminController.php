@@ -214,17 +214,23 @@ class AdminController extends Controller
                 ->with('error', 'আগে উদ্দেশ্য লিখুন, তারপর পিডিএফ ডাউনলোড করুন।');
         }
 
-        $cols = array_values(array_intersect(array_keys(self::LIST_PDF_COLUMNS), (array) $request->input('cols', [])));
+        // Columns come in the order chosen on the page; "custom0", "custom1"... point at custom[0], custom[1]...
+        $asked = array_values(array_unique(array_filter((array) $request->input('cols', []), 'is_string')));
+        $cols = array_values(array_intersect($asked, array_keys(self::LIST_PDF_COLUMNS)));
         if (!$cols) {
             $cols = ['sl', 'ph', 'nm', 'mo', 'rm'];
+            $asked = $cols;
         }
         $custom = collect((array) $request->input('custom', []))
-            ->map(fn ($c) => mb_substr(trim(strip_tags((string) $c)), 0, 30))->filter()->take(8)->values()->all();
+            ->map(fn ($c) => mb_substr(trim(strip_tags((string) $c)), 0, 30))->filter()->take(8)->all();
+        $customKeys = array_map(fn ($i) => 'custom' . $i, array_keys($custom));
+        $order = array_values(array_intersect($asked, array_merge($cols, $customKeys)));
+        $order = array_merge($order, array_values(array_diff($customKeys, $order)));
         $title = mb_substr(trim(strip_tags((string) $request->input('title'))), 0, 80) ?: 'সদস্য তালিকা ও আবেদনসমূহ';
         $landscape = $request->boolean('land');
 
         $data = $this->listPdfData($request) + [
-            'columns' => self::LIST_PDF_COLUMNS, 'cols' => $cols, 'custom' => $custom, 'title' => $title, 'landscape' => $landscape, 'purpose' => $purpose,
+            'columns' => self::LIST_PDF_COLUMNS, 'cols' => $cols, 'order' => $order, 'custom' => $custom, 'title' => $title, 'landscape' => $landscape, 'purpose' => $purpose,
         ];
         @set_time_limit(300);
         @ini_set('memory_limit', '512M');

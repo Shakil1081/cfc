@@ -62,6 +62,16 @@
     .gst { display: block; color: #b45309; font-weight: 700; font-size: 11.5px; }
     @media print { .rx { display: none !important; } tr.off { display: none !important; } }
     thead th { white-space: nowrap; }
+    /* drag to change the column order */
+    .ord { display: flex; flex-wrap: wrap; gap: 6px; }
+    .ord .o { display: inline-flex; align-items: center; gap: 6px; padding: 7px 12px; border-radius: 8px; background: #065f46; color: #fff; font-size: 13px; font-weight: 600; cursor: grab; user-select: none; -webkit-user-select: none; touch-action: none; }
+    .ord .o i { font-style: normal; opacity: .6; letter-spacing: -2px; }
+    .ord .o:focus-visible { outline: 3px solid #fbbf24; outline-offset: 1px; }
+    #sheet thead th { cursor: grab; user-select: none; -webkit-user-select: none; touch-action: none; }
+    .dragging { opacity: .55; position: relative; z-index: 5; pointer-events: none; }
+    .drop-l { box-shadow: -4px 0 0 #f59e0b; } .drop-r { box-shadow: 4px 0 0 #f59e0b; }
+    #sheet thead th.drop-l { box-shadow: inset 5px 0 0 #f59e0b; } #sheet thead th.drop-r { box-shadow: inset -5px 0 0 #f59e0b; }
+    .pick button.lite { background: #e2e8f0; color: #1e293b; }
     #sheet.land { width: 1060px; }
     @media print {
       body { background: #fff; padding: 0; }
@@ -124,6 +134,9 @@
       <input type="text" id="newCol" maxlength="30" placeholder="নিজের কলাম যোগ করুন, যেমন: গাড়ির সিট, রুম নম্বর">
       <button type="button" onclick="addCustomCol()">+ কলাম যোগ</button>
     </div>
+    <div class="grp">কলামের ক্রম — টেনে আগে-পরে সরান (নিচের তালিকার শিরোনাম ধরেও টানা যায়)</div>
+    <div class="ord" id="ordStrip"></div>
+    <div class="row"><button type="button" class="lite" onclick="resetOrder()">↺ আগের ক্রমে ফেরান</button></div>
     <div class="grp">তালিকায় কে থাকবে</div>
     <div style="font-size: 12.5px; color: #475569; margin-bottom: 6px;">
       কাউকে বাদ দিতে নিচের তালিকায় নামের পাশে <b style="color: #b91c1c;">✕</b> চাপুন (আবার চাপলে ফিরে আসবে)। বাদ দেওয়া: <b id="offCount">০</b> জন
@@ -223,11 +236,84 @@
   <script>
   var PREF_KEY = 'cfc_list_pdf_cols';
   function cells(key) { return document.querySelectorAll('#sheet [data-col="' + key + '"]'); }
-  function applyCol(key, on) { cells(key).forEach(function (c) { c.style.display = on ? '' : 'none'; }); }
+  function applyCol(key, on) { cells(key).forEach(function (c) { c.style.display = on ? '' : 'none'; }); drawOrder(); }
+
+  // ---- column order: the order of the table headings is the one that counts
+  function heads() { return Array.prototype.slice.call(document.querySelectorAll('#sheet thead th')); }
+  var DEFAULT_ORDER = heads().map(function (th) { return th.dataset.col; });
+  function orderName(th) { return th.dataset.custom ? '+' + th.textContent : th.dataset.col; } // own columns get a new key each time, so they are saved by name
+  function setOrder(keys) {
+    document.querySelectorAll('#sheet table tr').forEach(function (tr) {
+      var by = {};
+      Array.prototype.forEach.call(tr.children, function (c) { if (c.dataset.col) by[c.dataset.col] = c; });
+      keys.forEach(function (k) { if (by[k]) tr.appendChild(by[k]); });
+    });
+    drawOrder();
+  }
+  function moveCol(key, target, after) {
+    if (key === target) return;
+    var keys = heads().map(function (th) { return th.dataset.col; }).filter(function (k) { return k !== key; });
+    keys.splice(keys.indexOf(target) + (after ? 1 : 0), 0, key);
+    setOrder(keys); savePrefs();
+  }
+  function resetOrder() {
+    var own = heads().map(function (th) { return th.dataset.col; }).filter(function (k) { return DEFAULT_ORDER.indexOf(k) < 0; });
+    setOrder(DEFAULT_ORDER.concat(own)); savePrefs();
+  }
+  function drawOrder() {
+    var strip = document.getElementById('ordStrip'); strip.textContent = '';
+    heads().forEach(function (th) {
+      if (th.style.display === 'none') return;
+      var o = document.createElement('span'); o.className = 'o'; o.dataset.ord = th.dataset.col; o.tabIndex = 0;
+      o.title = 'টেনে সরান (কিবোর্ডে ← →)';
+      o.innerHTML = '<i>⋮⋮</i><span></span>'; o.lastChild.textContent = th.textContent;
+      strip.appendChild(o);
+    });
+  }
+  function dragKey(el) { return el.dataset.ord || el.dataset.col; }
+  function dragItem(node) { return node && node.closest ? node.closest('#ordStrip .o, #sheet thead th') : null; }
+  // Pointer events: the same code for mouse and finger
+  document.addEventListener('pointerdown', function (e) {
+    var el = dragItem(e.target);
+    if (!el || e.button > 0 || !e.isPrimary) return;
+    var sx = e.clientX, sy = e.clientY, moved = false, over = null, after = false;
+    function clear() { if (over) over.classList.remove('drop-l', 'drop-r'); over = null; }
+    function move(ev) {
+      if (ev.pointerId !== e.pointerId) return;
+      if (!moved && Math.abs(ev.clientX - sx) + Math.abs(ev.clientY - sy) < 6) return;
+      moved = true; el.classList.add('dragging');
+      if (el.dataset.ord) el.style.transform = 'translate(' + (ev.clientX - sx) + 'px,' + (ev.clientY - sy) + 'px)';
+      clear();
+      var t = dragItem(document.elementFromPoint(ev.clientX, ev.clientY));
+      if (!t || dragKey(t) === dragKey(el)) return;
+      var r = t.getBoundingClientRect();
+      after = ev.clientX > r.left + r.width / 2; over = t;
+      t.classList.add(after ? 'drop-r' : 'drop-l');
+    }
+    function end(ev) {
+      if (ev.pointerId !== e.pointerId) return;
+      document.removeEventListener('pointermove', move);
+      document.removeEventListener('pointerup', end);
+      document.removeEventListener('pointercancel', end);
+      el.classList.remove('dragging'); el.style.transform = '';
+      var target = over && dragKey(over); clear();
+      if (moved && target && ev.type === 'pointerup') moveCol(dragKey(el), target, after);
+    }
+    document.addEventListener('pointermove', move);
+    document.addEventListener('pointerup', end);
+    document.addEventListener('pointercancel', end);
+  });
+  document.getElementById('ordStrip').addEventListener('keydown', function (e) {
+    var el = dragItem(e.target); if (!el || (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight')) return;
+    var next = e.key === 'ArrowRight', sib = next ? el.nextElementSibling : el.previousElementSibling, key = dragKey(el);
+    e.preventDefault(); if (!sib) return;
+    moveCol(key, dragKey(sib), next);
+    document.querySelector('#ordStrip [data-ord="' + key + '"]').focus();
+  });
   function savePrefs() {
     var on = {}; document.querySelectorAll('input[data-pick]').forEach(function (i) { on[i.dataset.pick] = i.checked; });
     var custom = []; document.querySelectorAll('#sheet thead th[data-custom]').forEach(function (th) { custom.push(th.textContent); });
-    try { localStorage.setItem(PREF_KEY, JSON.stringify({ on: on, custom: custom, land: document.getElementById('landscape').checked })); } catch (e) {}
+    try { localStorage.setItem(PREF_KEY, JSON.stringify({ on: on, custom: custom, order: heads().map(orderName), land: document.getElementById('landscape').checked })); } catch (e) {}
   }
   function addCustomCol(name, skipSave) {
     var inp = document.getElementById('newCol');
@@ -244,15 +330,24 @@
     lab.innerHTML = '<input type="checkbox" checked data-pick="' + key + '"> <span></span> <span class="x" title="মুছুন">✕</span>';
     lab.querySelector('span').textContent = name;
     lab.querySelector('input').addEventListener('change', function () { applyCol(key, this.checked); savePrefs(); });
-    lab.querySelector('.x').addEventListener('click', function (e) { e.preventDefault(); cells(key).forEach(function (c) { c.remove(); }); lab.remove(); savePrefs(); });
+    lab.querySelector('.x').addEventListener('click', function (e) { e.preventDefault(); cells(key).forEach(function (c) { c.remove(); }); lab.remove(); drawOrder(); savePrefs(); });
     document.getElementById('blankChips').appendChild(lab);
     inp.value = '';
+    drawOrder();
     if (!skipSave) savePrefs();
   }
   (function init() {
     var prefs = {};
     try { prefs = JSON.parse(localStorage.getItem(PREF_KEY) || '{}'); } catch (e) {}
     (prefs.custom || []).forEach(function (n) { addCustomCol(n, true); });
+    if (Array.isArray(prefs.order)) {
+      var rest = heads(), keys = [];
+      prefs.order.forEach(function (n) {
+        var i = rest.findIndex(function (th) { return orderName(th) === n; });
+        if (i >= 0) keys.push(rest.splice(i, 1)[0].dataset.col);
+      });
+      setOrder(keys.concat(rest.map(function (th) { return th.dataset.col; })));
+    }
     document.querySelectorAll('input[data-pick]').forEach(function (i) {
       if (prefs.on && i.dataset.pick in prefs.on) i.checked = prefs.on[i.dataset.pick];
       applyCol(i.dataset.pick, i.checked);
@@ -350,12 +445,11 @@
   function downloadPdf() {
     if (!hasPurpose()) return;
     var p = new URLSearchParams({!! json_encode((object) request()->only(['search', 'shift', 'activity', 'status', 'blood_group', 'birthday', 'joined']), JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP) !!});
-    document.querySelectorAll('input[data-pick]').forEach(function (i) {
-      if (i.checked && !/^c[a-z0-9]+$/.test(i.dataset.pick)) p.append('cols[]', i.dataset.pick);
-    });
-    document.querySelectorAll('#blankChips label.c').forEach(function (lab) {
-      var i = lab.querySelector('input');
-      if (i && /^c[a-z0-9]+$/.test(i.dataset.pick) && i.checked) p.append('custom[]', lab.querySelector('span').textContent);
+    var own = 0;
+    heads().forEach(function (th) { // left to right, as on the page
+      if (th.style.display === 'none') return;
+      if (th.dataset.custom) { p.append('custom[]', th.textContent); p.append('cols[]', 'custom' + own++); }
+      else p.append('cols[]', th.dataset.col);
     });
     p.set('purpose', purposeEl.value.trim());
     p.set('title', document.getElementById('sheetTitle').value.trim());

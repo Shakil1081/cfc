@@ -109,19 +109,20 @@
 <table class="list" repeat_header="1" autosize="1">
   <thead>
     <tr>
-      @foreach($cols as $k)
-        @php $w = $width($k); @endphp
-        <th style="text-align: {{ $align[$k] ?? (($columns[$k][1] ?? '') === 'blank' ? 'center' : 'left') }};@if($w) width: {{ $w }}mm;@endif">{{ $columns[$k][0] }}</th>
-      @endforeach
-      @foreach($custom as $ci => $c)
-        <th style="text-align: center; width: {{ $width('custom' . $ci) }}mm;">{{ $c }}</th>
+      @foreach($order as $k)
+        @php
+          $w = $width($k);
+          $label = str_starts_with($k, 'custom') ? $custom[(int) substr($k, 6)] : $columns[$k][0];
+          $blank = str_starts_with($k, 'custom') || $columns[$k][1] === 'blank';
+        @endphp
+        <th style="text-align: {{ $align[$k] ?? ($blank ? 'center' : 'left') }};@if($w) width: {{ $w }}mm;@endif">{{ $label }}</th>
       @endforeach
     </tr>
   </thead>
   <tbody>
     @forelse($members as $i => $m)
       <tr class="{{ $i % 2 ? 'even' : '' }}">
-        @foreach($cols as $k)
+        @foreach($order as $k)
           @php $al = $align[$k] ?? 'left'; @endphp
           @if($m->is_extra && in_array($k, ['sh', 'bl', 'ts', 'gn', 'dob', 'em', 'ad', 'st'], true))
             <td></td>
@@ -161,9 +162,6 @@
             @default<td style="height: 10mm;"></td>
           @endswitch
           @endif
-        @endforeach
-        @foreach($custom as $c)
-          <td style="height: 10mm;"></td>
         @endforeach
       </tr>
     @empty
