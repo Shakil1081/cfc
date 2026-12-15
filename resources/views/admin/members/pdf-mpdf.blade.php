@@ -141,13 +141,13 @@
             @break
             @case('nm')
               <td>
-                <div class="nm">{{ $m->name_bn ?: $m->name_en }}</div>
+                @if($nameShow !== 'id' || $m->is_extra)<div class="nm">{{ $m->name_bn ?: $m->name_en }}</div>@endif
                 @if($m->is_extra)
                   <div class="post">{{ $m->extra_note }}</div>
-                @else
-                  <div class="idn">{{ $m->member_id ?: $m->form_id }}</div>
+                @elseif($nameShow !== 'name')
+                  <div class="idn"@if($nameShow === 'id') style="font-size: 9pt;"@endif>{{ $m->member_id ?: $m->form_id }}</div>
                 @endif
-                @if(isset($posts[$m->id]))<div class="post">পদ: {{ $posts[$m->id]['designation'] }}</div>@endif
+                @if($nameShow !== 'id' && isset($posts[$m->id]))<div class="post">পদ: {{ $posts[$m->id]['designation'] }}</div>@endif
               </td>
             @break
             @case('mo')<td style="text-align: {{ $al }}; white-space: nowrap;">{{ $m->phone }}</td>@break

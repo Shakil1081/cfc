@@ -229,8 +229,13 @@ class AdminController extends Controller
         $title = mb_substr(trim(strip_tags((string) $request->input('title'))), 0, 80) ?: 'সদস্য তালিকা ও আবেদনসমূহ';
         $landscape = $request->boolean('land');
 
+        // Name and ID are ticked separately but share one column
+        $nameShow = in_array($request->input('nm_show'), ['name', 'id'], true) ? $request->input('nm_show') : 'both';
+        $columns = self::LIST_PDF_COLUMNS;
+        $columns['nm'][0] = ['name' => 'নাম', 'id' => 'আইডি', 'both' => $columns['nm'][0]][$nameShow];
+
         $data = $this->listPdfData($request) + [
-            'columns' => self::LIST_PDF_COLUMNS, 'cols' => $cols, 'order' => $order, 'custom' => $custom, 'title' => $title, 'landscape' => $landscape, 'purpose' => $purpose,
+            'columns' => $columns, 'nameShow' => $nameShow, 'cols' => $cols, 'order' => $order, 'custom' => $custom, 'title' => $title, 'landscape' => $landscape, 'purpose' => $purpose,
         ];
         @set_time_limit(300);
         @ini_set('memory_limit', '512M');

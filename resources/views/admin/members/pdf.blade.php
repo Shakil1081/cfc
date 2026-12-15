@@ -62,6 +62,9 @@
     .gst { display: block; color: #b45309; font-weight: 700; font-size: 11.5px; }
     @media print { .rx { display: none !important; } tr.off { display: none !important; } }
     thead th { white-space: nowrap; }
+    /* name and ID: two ticks, one column (added guests have no ID, so their name always stays) */
+    #sheet.no-id .nm .idn, #sheet.no-name tr:not(.extra) .nm b, #sheet.no-name .nm .post { display: none; }
+    #sheet.no-name .nm .idn { font-size: 13px; }
     /* drag to change the column order */
     .ord { display: flex; flex-wrap: wrap; gap: 6px; }
     .ord .o { display: inline-flex; align-items: center; gap: 6px; padding: 7px 12px; border-radius: 8px; background: #065f46; color: #fff; font-size: 13px; font-weight: 600; cursor: grab; user-select: none; -webkit-user-select: none; touch-action: none; }
@@ -93,7 +96,7 @@
   @php
     // Member details that can be shown (key => label, on by default?)
     $dataCols = [
-      'sl' => ['ক্রমিক', true], 'ph' => ['ছবি', true], 'nm' => ['নাম ও আইডি', true], 'mo' => ['মোবাইল', true],
+      'sl' => ['ক্রমিক', true], 'ph' => ['ছবি', true], 'nm' => ['নাম', true], 'id' => ['আইডি', true], 'mo' => ['মোবাইল', true],
       'sh' => ['শিফট', false], 'bl' => ['রক্তের গ্রুপ', false], 'ts' => ['টি-শার্ট সাইজ', false], 'gn' => ['লিঙ্গ', false],
       'dob' => ['জন্ম তারিখ / বয়স', false], 'em' => ['জরুরী নম্বর', false], 'ad' => ['ঠিকানা', false], 'st' => ['স্ট্যাটাস', false],
     ];
@@ -236,7 +239,17 @@
   <script>
   var PREF_KEY = 'cfc_list_pdf_cols';
   function cells(key) { return document.querySelectorAll('#sheet [data-col="' + key + '"]'); }
-  function applyCol(key, on) { cells(key).forEach(function (c) { c.style.display = on ? '' : 'none'; }); drawOrder(); }
+  function picked(key) { return document.querySelector('input[data-pick="' + key + '"]').checked; }
+  function applyCol(key, on) {
+    if (key === 'nm' || key === 'id') {
+      var n = picked('nm'), d = picked('id'), sheet = document.getElementById('sheet');
+      sheet.classList.toggle('no-name', !n); sheet.classList.toggle('no-id', !d);
+      document.querySelector('#sheet thead [data-col="nm"]').textContent = n && d ? 'নাম ও আইডি' : (d ? 'আইডি' : 'নাম');
+      key = 'nm'; on = n || d;
+    }
+    cells(key).forEach(function (c) { c.style.display = on ? '' : 'none'; });
+    drawOrder();
+  }
 
   // ---- column order: the order of the table headings is the one that counts
   function heads() { return Array.prototype.slice.call(document.querySelectorAll('#sheet thead th')); }
@@ -339,6 +352,7 @@
   (function init() {
     var prefs = {};
     try { prefs = JSON.parse(localStorage.getItem(PREF_KEY) || '{}'); } catch (e) {}
+    if (prefs.on && prefs.on.nm === false && !('id' in prefs.on)) prefs.on.id = false; // saved before name and ID had separate ticks
     (prefs.custom || []).forEach(function (n) { addCustomCol(n, true); });
     if (Array.isArray(prefs.order)) {
       var rest = heads(), keys = [];
@@ -451,6 +465,7 @@
       if (th.dataset.custom) { p.append('custom[]', th.textContent); p.append('cols[]', 'custom' + own++); }
       else p.append('cols[]', th.dataset.col);
     });
+    if (picked('nm') !== picked('id')) p.set('nm_show', picked('nm') ? 'name' : 'id');
     p.set('purpose', purposeEl.value.trim());
     p.set('title', document.getElementById('sheetTitle').value.trim());
     document.querySelectorAll('#sheet tbody tr.off[data-mid]').forEach(function (tr) { p.append('exclude[]', tr.dataset.mid); });
