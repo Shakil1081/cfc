@@ -343,7 +343,7 @@
     <div class="header">
       <div class="club-info">
         <h1>চন্দ্রিমা ফিটনেস ক্লাব</h1>
-        <h2>CF CLUB (COMMUNITY FITNESS CLUB)</h2>
+        <h2>{{ strtoupper(setting('site_name_en', 'Chandrima Fitness Club')) }}</h2>
         <div class="tagline">স্বাস্থ্যই সম্পদ — সুস্থ থাকুন, প্রাণবন্ত থাকুন</div>
         <div class="address">এভিনিউ-০১, গ্রীন সিটি, মোহাম্মদপুর, ঢাকা-১২০৭</div>
       </div>

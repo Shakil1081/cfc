@@ -260,7 +260,7 @@
     <div class="id-card">
       <div class="card-header">
         <h2>{{ setting('site_name_bn', 'চন্দ্রিমা ফিটনেস ক্লাব') }}</h2>
-        <span>CF CLUB (COMMUNITY FITNESS CLUB)</span>
+        <span>{{ strtoupper(setting('site_name_en', 'Chandrima Fitness Club')) }}</span>
       </div>
 
       <div class="card-body">

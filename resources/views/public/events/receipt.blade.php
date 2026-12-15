@@ -153,7 +153,7 @@
     <div class="receipt-header">
       <div>
         <h1 style="font-size: 22px; color: #064e3b; margin-bottom: 2px;">চন্দ্রিমা ফিটনেস ক্লাব</h1>
-        <h2 style="font-size: 13px; color: #059669; font-weight: 700; letter-spacing: 0.5px;">CF CLUB (COMMUNITY FITNESS CLUB)</h2>
+        <h2 style="font-size: 13px; color: #059669; font-weight: 700; letter-spacing: 0.5px;">{{ strtoupper(setting('site_name_en', 'Chandrima Fitness Club')) }}</h2>
         <div style="font-size: 11.5px; color: #64748b;">এভিনিউ-০১, গ্রীন সিটি, মোহাম্মদপুর, ঢাকা-১২০৭</div>
       </div>
 
